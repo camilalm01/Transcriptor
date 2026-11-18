@@ -1,125 +1,79 @@
-import {
-  Download,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { useState } from "react";
+import { Download, Ellipsis, Eye, EyeOff } from "lucide-react";
 
-import { useAuth } from "../../../contexts/auth/useAuth";
-import { useRecordingActions } from "../hooks/useRecordingActions";
-
-import {recordingsService} from "../services/recordingsService";
+import Button from "../../../shared/components/ui/buttons/Button";
+import { isExportable } from "../../../shared/utils/format";
+import ExportModal from "./ExportModal";
+import MoreActionsModal from "./MoreActionsModal";
+import VisibilityModal from "./VisibilityModal";
+import type { Recording } from "../types/recordings.types";
 
 interface Props {
-  recordingId: string;
+  recording: Recording;
 }
 
-export default function RecordingActions({
-  recordingId,
-}: Props) {
+type Open = "export" | "visibility" | "more" | null;
 
-  const { role } = useAuth();
+/**
+ * Acciones de una grabación.
+ * - Exportar: cualquiera con acceso (si el espacio lo permite).
+ * - Visibilidad y Más: solo el dueño.
+ */
+export default function RecordingActions({ recording }: Props) {
+  const [open, setOpen] = useState<Open>(null);
 
-  const {deleteRecording} = useRecordingActions();
+  const isOwner = recording.myRole === "OWNER";
+  const canExport = isExportable(recording.status);
+  const hasSpace = Boolean(recording.space?.id ?? recording.spaceId);
+  const isPrivate = recording.visibility === "PRIVATE";
 
-  async function handleExport() {
-    const blob =
-      await recordingsService.exportRecording(
-        recordingId,
-        "pdf"
-      );
-
-    const url = URL.createObjectURL(blob);
-
-    window.open(
-      url,
-      "_blank"
-    );
-  }
-
-  async function handleDelete() {
-    if (
-      !confirm(
-        "¿Eliminar grabación?"
-      )
-    ) {
-      return;
-    }
-
-    await deleteRecording.mutateAsync(
-      recordingId
-    );
-  }
+  const close = () => setOpen(null);
 
   return (
     <div className="space-y-3">
+      {canExport && (
+        <Button fullWidth icon={Download} onClick={() => setOpen("export")}>
+          Exportar
+        </Button>
+      )}
 
-      <button
-        type="button"
-        onClick={handleExport}
-        className="
-          w-full
-          rounded-2xl
-          bg-(--primary)
-          py-4
-          font-semibold
-          text-white
-        "
-      >
-        <span
-          className="
-            flex
-            items-center
-            justify-center
-            gap-2
-          "
-        >
-          <Download size={18} />
-          Exportar transcripción
-        </span>
-      </button>
+      {isOwner && recording.status !== "RECORDING" && (
+        <div className="flex gap-3">
+          {hasSpace && (
+            <Button
+              fullWidth
+              variant="secondary"
+              icon={isPrivate ? EyeOff : Eye}
+              onClick={() => setOpen("visibility")}
+            >
+              {isPrivate ? "Privada" : "Visibilidad"}
+            </Button>
+          )}
 
-      {role === "speaker" && (
-        <div
-          className="
-            flex
-            gap-3
-          "
-        >
-          <button
-            type="button"
-            disabled
-            className="
-              flex-1
-              rounded-2xl
-              border
-              py-4
-            "
+          <Button
+            fullWidth
+            variant="secondary"
+            icon={Ellipsis}
+            aria-label="Más acciones"
+            onClick={() => setOpen("more")}
           >
-            <Pencil
-              size={18}
-              className="mx-auto"
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="
-              flex-1
-              rounded-2xl
-              bg-red-500
-              py-4
-              text-white
-            "
-          >
-            <Trash2
-              size={18}
-              className="mx-auto"
-            />
-          </button>
+            Más
+          </Button>
         </div>
       )}
 
+      {/* Se montan solo abiertos: así su estado interno parte siempre de los datos actuales */}
+      {open === "export" && (
+        <ExportModal recording={recording} isOpen onClose={close} />
+      )}
+
+      {open === "visibility" && (
+        <VisibilityModal recording={recording} isOpen onClose={close} />
+      )}
+
+      {open === "more" && (
+        <MoreActionsModal recording={recording} isOpen onClose={close} />
+      )}
     </div>
   );
 }

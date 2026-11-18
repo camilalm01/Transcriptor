@@ -42,14 +42,7 @@ export default function RecordingCardStandard({
 
     return (
         <BaseCard
-            onClick={() => {
-                console.log(
-                    "CLICK",
-                    recording.id
-                );
-
-                onOpen?.();
-            }}
+            onClick={onOpen}
         >      <div className="flex items-center gap-4">
 
                 <button

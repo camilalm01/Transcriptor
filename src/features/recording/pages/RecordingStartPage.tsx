@@ -13,7 +13,12 @@ import RecordingReminderCard from "../components/RecordingReminderCard";
 export default function RecordingStartPage() {
     const navigate = useNavigate();
     const { settings } = useAccessibility();
-    const { ready } = useMicrophone();
+    const {
+        ready,
+        loading,
+        error,
+        requestMicrophone,
+    } = useMicrophone();
     const isSimple =
         settings.navigationMode ===
         "simple";
@@ -47,6 +52,9 @@ export default function RecordingStartPage() {
 
                 <MicrophoneStatusCard
                     ready={ready}
+                    loading={loading}
+                    error={error}
+                    onRetry={requestMicrophone}
                 />
 
                 <Button
@@ -56,6 +64,15 @@ export default function RecordingStartPage() {
                     onClick={() => navigate("/recording/setup")}
                 >
                     Iniciar grabación
+                </Button>
+                
+                <Button
+                    fullWidth
+                    size="lg"
+                    variant="secondary"
+                    onClick={() => navigate("/recording/upload")}
+                >
+                    Subir un audio existente
                 </Button>
 
                 <Button

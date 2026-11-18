@@ -11,6 +11,7 @@ import RenameModal from "../../../../shared/components/ui/modals/RenameModal";
 import RecordingTabs from "../../../recordings/components/RecordingTabs";
 import RecordingCardSimple from "../../../recordings/components/RecordingCardSimple";
 import SpaceInfoCard from "../../../recordings/components/SpaceInfoCard";
+import InviteModal from "../../../spaces/components/InviteModal";
 
 import { useSpace } from "../../../spaces/hooks/useSpace";
 import { useSpaceActions } from "../../../spaces/hooks/useSpaceActions";
@@ -28,17 +29,15 @@ export default function SpeakerSimpleRecordingsView() {
 
   const { spaceId } = useParams();
 
-  const [tab, setTab] =
-    useState<RecordingTab>("published");
+  const [tab, setTab] = useState<RecordingTab>("published");
 
-  const [renameOpen, setRenameOpen] =
-    useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
 
-  const [deleteOpen, setDeleteOpen] =
-    useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
 
-  const [selectedSpace, setSelectedSpace] =
-    useState<Space | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
 
   const { data: space } = useSpace(spaceId);
 
@@ -98,6 +97,8 @@ export default function SpeakerSimpleRecordingsView() {
         {space && (
           <SpaceInfoCard
             spaceCode={space.invite?.code ?? "----"}
+            onShowInvite={() => setInviteOpen(true)}
+
           />
         )}
 
@@ -220,6 +221,13 @@ export default function SpeakerSimpleRecordingsView() {
           setDeleteOpen(false);
         }}
       />
+      {space && inviteOpen && (
+        <InviteModal
+          space={space}
+          isOpen
+          onClose={() => setInviteOpen(false)}
+        />
+      )}
     </MainLayout>
   );
 }

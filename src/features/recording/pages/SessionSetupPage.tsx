@@ -45,6 +45,7 @@ export default function SessionSetupPage() {
   const [sessionName, setSessionName] = useState("");
   const [commentValue, setCommentValue] = useState("");
   const [hasConsent, setHasConsent] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const handleContinue = async () => {
     if (!sessionName.trim()) {
@@ -53,7 +54,8 @@ export default function SessionSetupPage() {
     if (!hasConsent) {
       return;
     }
-    setSessionTitle(sessionName);
+    setFormError(null);
+    setSessionTitle(sessionName.trim());
     setComment(commentValue);
 
     try {
@@ -64,6 +66,7 @@ export default function SessionSetupPage() {
         );
 
         if (!space) {
+          setFormError("Elige una reunión de la lista o escribe el nombre de una nueva.");
           return;
         }
 
@@ -72,7 +75,7 @@ export default function SessionSetupPage() {
         setSpaceName(space.name);
       } else {
         const newSpace =
-          await createSpace.mutateAsync(newSpaceName);
+          await createSpace.mutateAsync(newSpaceName.trim());
 
         setSpaceId(newSpace.id);
         setInviteCode(
@@ -85,7 +88,11 @@ export default function SessionSetupPage() {
 
       navigate("/recording/live");
     } catch (error) {
-      console.error(error);
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo crear la reunión."
+      );
     }
   };
 
@@ -149,7 +156,7 @@ export default function SessionSetupPage() {
 
             {!isLoading &&
               spaces.length === 0 && (
-                <option>
+                <option value="" disabled>
                   No existen Reuniones
                 </option>
               )}
@@ -301,9 +308,16 @@ export default function SessionSetupPage() {
           </span>
         </label>
 
+        {formError && (
+          <p role="alert" className="text-red-600">
+            {formError}
+          </p>
+        )}
+
         <Button
           fullWidth
           size="lg"
+          loading={createSpace.isPending}
           disabled={
             !sessionName.trim() ||
             !hasConsent ||

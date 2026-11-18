@@ -3,10 +3,13 @@ import Button from "../../../shared/components/ui/buttons/Button";
 
 interface Props {
   code: string;
+  /** Abre el modal con el QR y el enlace de la reunión. */
+  onShowQr?: () => void;
 }
 
 export default function MeetingCodeCard({
   code,
+  onShowQr,
 }: Props) {
   return (
     <div
@@ -56,6 +59,7 @@ export default function MeetingCodeCard({
             text-(--primary)"
         variant="secondary"
         icon={QrCode}
+        onClick={onShowQr}
       >
         Mostrar QR
       </Button>

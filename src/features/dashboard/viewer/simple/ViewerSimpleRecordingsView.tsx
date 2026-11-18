@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import MainLayout from "../../../../app/layouts/MainLayout";
+import Header from "../../../../shared/components/ui/navigation/Header";
+
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
 import SpaceInfoCard from "../../../recordings/components/SpaceInfoCard";
 import RecordingCardSimple from "../../../recordings/components/RecordingCardSimple";
 
-import { useRecordings } from "../../../recordings/hooks/useRecordings";
+import { useFilteredRecordings } from "../../../recordings/hooks/useFilteredRecordings";
 import { useSpace } from "../../../spaces/hooks/useSpace";
 
 import type {
@@ -15,23 +18,17 @@ import type {
 export default function ViewerSimpleRecordingsView() {
   const navigate = useNavigate();
   const { spaceId } = useParams();
-
-  const [search, setSearch] =
-    useState("");
-
-  const { data: space } =
-    useSpace(spaceId);
+  const [search, setSearch] = useState("");
+  const { data: space } = useSpace(spaceId);
 
   const {
-    data: recordings = [],
+    recordings,
     isLoading,
-  } = useRecordings({
-    spaceId,
-    visibility: "PUBLISHED",
-    q: search,
+  } = useFilteredRecordings({
+    spaceId: spaceId ?? "",
+    tab: "published", // el espectador solo ve lo publicado y ya procesado
+    search,
   });
-
-  console.log(recordings);
 
   if (!spaceId) {
     return null;
@@ -42,6 +39,11 @@ export default function ViewerSimpleRecordingsView() {
   }
 
   return (
+    <MainLayout>
+      <Header
+              title={space?.name ?? "Reunión"}
+              showBackButton
+            />
     <div className="space-y-6">
 
       <SpaceInfoCard
@@ -88,5 +90,6 @@ export default function ViewerSimpleRecordingsView() {
       </div>
 
     </div>
+    </MainLayout>
   );
 }

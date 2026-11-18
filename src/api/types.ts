@@ -37,3 +37,11 @@ export interface LoginResponse {
 export interface MessageResponse {
   message: string;
 }
+/** Perfil con la cuota mensual de transcripción (GET /users/me). */
+export interface Me extends ApiUser {
+  quota: {
+    monthlyMinutes: number;
+    usedMinutes: number;
+    periodStart: string;
+  };
+}

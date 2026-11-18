@@ -1,10 +1,23 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { ScanLine } from "lucide-react";
 
 import Modal from "../../../shared/components/ui/modals/Modal";
 import Input from "../../../shared/components/ui/forms/Input";
 import Button from "../../../shared/components/ui/buttons/Button";
 
 import { useJoinSpace } from "../hooks/useSpaceActions";
+import QrScannerModal from "./QrScannerModal";
+
+/** El QR trae el enlace /join/<código>; también se acepta el código suelto. */
+function extractCode(scanned: string): string {
+  const match = scanned.match(/\/join\/([^/?#\s]+)/);
+
+  try {
+    return decodeURIComponent(match ? match[1] : scanned.trim());
+  } catch {
+    return match ? match[1] : scanned.trim();
+  }
+}
 
 interface JoinSpaceModalProps {
   isOpen: boolean;
@@ -13,7 +26,14 @@ interface JoinSpaceModalProps {
 
 export default function JoinSpaceModal({ isOpen, onClose }: JoinSpaceModalProps) {
   const [code, setCode] = useState("");
+  const [scanning, setScanning] = useState(false);
   const join = useJoinSpace();
+
+  const handleScanned = useCallback((scanned: string) => {
+    setCode(extractCode(scanned));
+  }, []);
+
+  const handleScannerClose = useCallback(() => setScanning(false), []);
 
   const handleClose = () => {
     setCode("");
@@ -56,6 +76,16 @@ export default function JoinSpaceModal({ isOpen, onClose }: JoinSpaceModalProps)
             />
           </div>
 
+          <Button
+            type="button"
+            fullWidth
+            variant="secondary"
+            icon={ScanLine}
+            onClick={() => setScanning(true)}
+          >
+            Escanear código QR
+          </Button>
+
           {join.error && (
             <p role="alert" className="text-sm text-red-600">
               {join.error.message}
@@ -72,6 +102,12 @@ export default function JoinSpaceModal({ isOpen, onClose }: JoinSpaceModalProps)
           </Button>
         </form>
       )}
+
+      <QrScannerModal
+        open={scanning}
+        onClose={handleScannerClose}
+        onCodeScanned={handleScanned}
+      />
     </Modal>
   );
 }

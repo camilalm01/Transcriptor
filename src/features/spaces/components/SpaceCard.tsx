@@ -1,16 +1,23 @@
-import { Folder, MoreVertical, UsersRound, Pencil, Trash2 } from "lucide-react";
+import { Folder, MoreVertical, UsersRound, Pencil, Trash2, Settings } from "lucide-react";
 
 import BaseCard from "../../../shared/components/ui/cards/BaseCard";
 import DropdownMenu from "../../../shared/components/ui/navigation/DropdownMenu";
 import Button from "../../../shared/components/ui/buttons/Button";
+import FavoriteButton from "./FavoriteButton";
+import { spaceColorHex } from "../constants";
+import type { Space } from "../types/spaces.types";
 
 interface SpaceCardProps {
   title: string;
   secondaryInfo: string;
   sessions?: number;
 
+  /** Si viene, la tarjeta muestra el color de carpeta y la estrella de favoritos. */
+  space?: Pick<Space, "id" | "name" | "isFavorite" | "color">;
+
   onClick?: () => void;
   onManage?: () => void;
+  onSettings?: () => void;
   onRename?: () => void;
   onDelete?: () => void;
 }
@@ -19,8 +26,10 @@ export default function SpaceCard({
   title,
   secondaryInfo,
   sessions,
+  space,
   onClick,
   onManage,
+  onSettings,
   onRename,
   onDelete,
 }: SpaceCardProps) {
@@ -47,6 +56,7 @@ export default function SpaceCard({
             
             text-(--primary)
           "
+          style={space?.color ? { color: spaceColorHex(space.color) } : undefined}
         >
           <Folder size={28} strokeWidth={3} />
         </div>
@@ -87,6 +97,8 @@ export default function SpaceCard({
           className="flex items-center gap-2"
           onClick={(e) => e.stopPropagation()}
         >
+          {space && <FavoriteButton space={space} />}
+
           {onManage && (
             <Button
               variant="secondary"
@@ -103,6 +115,16 @@ export default function SpaceCard({
               <MoreVertical size={18} />
             }
             items={[
+              ...(onSettings
+                ? [
+                    {
+                      id: "settings",
+                      label: "Ajustes",
+                      icon: <Settings size={16} />,
+                      onClick: () => onSettings(),
+                    },
+                  ]
+                : []),
               {
                 id: "rename",
                 label: "Renombrar",

@@ -20,6 +20,20 @@ export interface SpaceSettings {
   glossary?: string[];
 }
 
+export type SpaceColor =
+  | "blue"
+  | "purple"
+  | "pink"
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "mint"
+  | "cyan"
+  | "indigo"
+  | "brown"
+  | "gray";
+
 export interface Space {
   id: string;
   name: string;
@@ -28,6 +42,10 @@ export interface Space {
   owner: { id: string; name: string };
   settings: SpaceSettings;
   status: "ACTIVE" | "DISABLED_BY_ADMIN";
+  /** Favorito del usuario que consulta (es personal). */
+  isFavorite?: boolean;
+  /** Color de la carpeta PARA ESTE usuario (personal; por defecto "blue"). */
+  color?: SpaceColor;
   /** Solo para el dueño */
   memberCounts?: { approved: number; pending: number };
   /** Solo para el dueño */
@@ -92,4 +110,20 @@ export type MemberAction =
 export interface BulkDecisionResult {
   updated: string[];
   skipped: string[];
+}
+
+export type MembershipEventType =
+  | "JOIN_REQUESTED"
+  | "APPROVED"
+  | "REJECTED"
+  | "REMOVED"
+  | "BLOCKED"
+  | "UNBLOCKED"
+  | "LEFT";
+
+export interface MembershipEvent {
+  type: MembershipEventType;
+  user: { id?: string; name?: string };
+  actor: { id?: string; name?: string };
+  at: string;
 }

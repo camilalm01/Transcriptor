@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
           Recuperar contraseña
         </h1>
 
-        <p className="mb-6 text-center text-[var(--text-secondary)]">
+        <p className="mb-6 text-center text-(--text-secondary)">
           Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
         </p>
 

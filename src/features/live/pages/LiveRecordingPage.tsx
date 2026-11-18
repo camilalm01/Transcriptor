@@ -12,7 +12,7 @@ import { useRecordingSummary } from "../hooks/useLiveRecordings";
 export default function LiveRecordingPage() {
   const { spaceId = "", recordingId = "" } = useParams();
 
-  const { space } = useSpace(spaceId);
+  const { data: space } = useSpace(spaceId);
   const { data: recording } = useRecordingSummary(recordingId);
   const live = useLiveCaptions(recordingId);
 
@@ -35,6 +35,9 @@ export default function LiveRecordingPage() {
           status={live.status}
           connected={live.connected}
           isFinal={live.isFinal}
+          subscribedAt={live.subscribedAt}
+          lastCaptionAt={live.lastCaptionAt}
+          blocksReceived={live.blocksReceived}
         />
       </div>
     </MainLayout>

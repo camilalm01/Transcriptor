@@ -1,7 +1,7 @@
-import {
-  useMemo,
-  useState,
-} from "react";
+import { useMemo, useState} from "react";
+
+import MainLayout from "../../../../app/layouts/MainLayout";
+import Header from "../../../../shared/components/ui/navigation/Header";
 
 import { useNavigate, useParams } from "react-router-dom";
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
@@ -10,9 +10,11 @@ import SortSelector from "../../../../shared/components/filters/SortSelector";
 import type {
   SortOption,
 } from "../../../../shared/utils/sortByDate";
+import { sortByDate } from "../../../../shared/utils/sortByDate";
 
 import RecordingCardStandard from "../../../recordings/components/RecordingCardStandard";
-import { useRecordings } from "../../../recordings/hooks/useRecordings";
+import { useFilteredRecordings } from "../../../recordings/hooks/useFilteredRecordings";
+import { useSpace } from "../../../spaces/hooks/useSpace";
 import type {
   Recording,
 } from "../../../recordings/types/recordings.types";
@@ -25,48 +27,32 @@ export default function ViewerStandardRecordingsView() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("newest");
 
-  const {
-    data: recordings = [],
-    isLoading,
-  } = useRecordings({
-    spaceId,
-    q: search,
-  });
+  const { data: space } = useSpace(spaceId);
 
-  console.log(recordings);
-  const sorted =
-    useMemo(() => {
+const {
+  recordings,
+  isLoading,
+} = useFilteredRecordings({
+  spaceId: spaceId ?? "",
+  tab: "published",
+  search,
+});
 
-      const data = [...recordings,];
-
-      data.sort((a, b) =>
-        sort === "newest"
-          ? Date.parse(
-            b.createdAt
-          ) -
-          Date.parse(
-            a.createdAt
-          )
-          : Date.parse(
-            a.createdAt
-          ) -
-          Date.parse(
-            b.createdAt
-          )
-      );
-
-      return data;
-
-    }, [
-      recordings,
-      sort,
-    ]);
+  const sorted = useMemo(
+    () => sortByDate(recordings, sort),
+    [recordings, sort]
+  );
 
   if (isLoading) {
     return <div>Cargando...</div>;
   }
 
   return (
+    <MainLayout>
+      <Header
+              title={space?.name ?? "Reunión"}
+              showBackButton
+            />
     <div className="space-y-5">
 
       <SearchInput
@@ -110,5 +96,6 @@ export default function ViewerStandardRecordingsView() {
       </div>
 
     </div>
+    </MainLayout>
   );
 }

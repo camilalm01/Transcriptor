@@ -1,9 +1,11 @@
-import {Pause, Play, Square, Mic} from "lucide-react";
+import {Pause, Play, Square, Mic, LoaderCircle} from "lucide-react";
 import IconButton from "../../../shared/components/ui/buttons/IconButton";
 
 interface RecordingControlsProps {
   recording: boolean;
   paused: boolean;
+  /** Mientras se sube lo pendiente y se cierra la grabación. */
+  stopping?: boolean;
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -13,6 +15,7 @@ interface RecordingControlsProps {
 export default function RecordingControls({
   recording,
   paused,
+  stopping = false,
 
   onStart,
   onPause,
@@ -26,10 +29,7 @@ export default function RecordingControls({
         <IconButton
           icon={Mic}
           aria-label="Iniciar grabación"
-          onClick={() => {
-    console.log("MIC CLICK");
-    onStart();
-  }}
+          onClick={onStart}
           className="
             h-20
             w-20
@@ -54,6 +54,7 @@ export default function RecordingControls({
         <IconButton
           icon={Play}
           aria-label="Continuar grabación"
+          disabled={stopping}
           onClick={onResume}
           className="
             h-16
@@ -66,6 +67,7 @@ export default function RecordingControls({
         <IconButton
           icon={Pause}
           aria-label="Pausar grabación"
+          disabled={stopping}
           onClick={onPause}
           className="
             h-16
@@ -78,8 +80,10 @@ export default function RecordingControls({
       )}
 
       <IconButton
-        icon={Square}
-        aria-label="Detener grabación"
+        icon={stopping ? LoaderCircle : Square}
+        aria-label={stopping ? "Deteniendo grabación" : "Detener grabación"}
+        aria-busy={stopping}
+        disabled={stopping}
         onClick={onStop}
         className="
           h-16

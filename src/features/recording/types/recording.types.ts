@@ -1,9 +1,8 @@
 export interface UploadRecordingRequest {
   audioBlob: Blob;
-
-  spaceId: string;
-
+  spaceId?: string;
   title: string;
+  language?: string;
 }
 
 export interface CreateRecordingResponse {
@@ -11,10 +10,9 @@ export interface CreateRecordingResponse {
 }
 
 export interface StartRecordingRequest {
-  spaceId: string;
-
+  spaceId?: string;
   title: string;
-
+  language?: string;
   consent: boolean;
 
   /** Difundir subtítulos en vivo a los miembros del espacio */

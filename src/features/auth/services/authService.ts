@@ -85,6 +85,13 @@ export const authService = {
     );
   },
 
+  changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    return api<void>("/users/me/password", {
+      method: "POST",
+      json: { currentPassword, newPassword },
+    });
+  },
+
   resetPassword(token: string, newPassword: string
   ): Promise<MessageResponse> {
     return api<MessageResponse>("/auth/reset-password",

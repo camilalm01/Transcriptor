@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LayoutGrid, Plus } from "lucide-react";
+import { ClipboardList, LayoutGrid, Plus } from "lucide-react";
 
 import MainLayout from "../../../../app/layouts/MainLayout";
 
@@ -14,8 +14,7 @@ import { useDebouncedValue } from "../../../../shared/hooks/useDebouncedValue";
 import { useAuth } from "../../../../contexts/auth/useAuth";
 import { useSpaces } from "../../../spaces/hooks/useSpaces";
 import JoinSpaceModal from "../../../spaces/components/JoinSpaceModal";
-import MembershipRequests from "../../../spaces/components/MembershipRequests";
-import LiveNowList from "../../../live/components/LiveNowList";
+import { useMyMemberships } from "../../../spaces/hooks/useSpaceActions";
 
 export default function ViewerStandardSpacesView() {
 
@@ -27,6 +26,9 @@ export default function ViewerStandardSpacesView() {
   const [joinOpen, setJoinOpen] = useState(false);
 
   const q = useDebouncedValue(search.trim(), 300);
+
+  const { data: memberships = [] } = useMyMemberships();
+  const pendingCount = memberships.filter((m) => m.status === "PENDING").length;
 
   const {
     data: spaces = [],
@@ -68,9 +70,14 @@ export default function ViewerStandardSpacesView() {
           Unirse a una reunión
         </Button>
 
-        <LiveNowList />
-
-        <MembershipRequests />
+        <Button
+            fullWidth
+            variant="secondary"
+            icon={ClipboardList}
+            onClick={() => navigate("/spaces/requests")}
+          >
+            Solicitudes de acceso{pendingCount > 0 ? ` (${pendingCount})` : ""}
+          </Button>
 
         <SearchInput
           placeholder="Buscar reuniones..."

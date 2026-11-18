@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import MainLayout from "../../../app/layouts/MainLayout";
@@ -8,9 +9,13 @@ import { useRecording } from "../hooks/useRecording";
 import { useRecordingContext } from "../../../contexts/recording/useRecordingContext";
 
 import MeetingCodeCard from "../components/InviteCodeCard";
+import InviteModal from "../../spaces/components/InviteModal";
+import { useSpace } from "../../spaces/hooks/useSpace";
 import RecordingControls from "../components/RecordingControls";
 import RecordingTimer from "../components/RecordingTimer";
 import RecordingStatus from "../components/RecordingStatus";
+import type { RecordingState } from "../components/RecordingStatus";
+import { speak } from "../../../shared/utils/speak";
 
 export default function RecordingPage() {
 
@@ -21,9 +26,15 @@ export default function RecordingPage() {
 
     const { recording: recordingData } = useRecordingContext();
 
+    const [qrOpen, setQrOpen] = useState(false);
+    const { data: space } = useSpace(recordingData.spaceId ?? undefined);
+
     const {
         recording,
         paused,
+        stopping,
+        error,
+        pendingChunks,
 
         elapsedSeconds,
 
@@ -35,17 +46,17 @@ export default function RecordingPage() {
 
     const handleStop = () => {
         stopRecording(() => {
+            // La página siguiente se abre al instante: el aviso se dice aquí
+            speak("Grabación detenida");
             navigate("/recording/saved");
         });
     };
 
-    console.log("RecordingPage render");
-
-console.log({
-  recording,
-  paused,
-  elapsedSeconds,
-});
+    const state: RecordingState = stopping
+        ? "stopping"
+        : paused
+            ? "paused"
+            : "recording";
 
     return (
         <MainLayout>
@@ -66,7 +77,9 @@ console.log({
             >
                 {recordingData.inviteCode && (
                     <MeetingCodeCard
-                        code={recordingData.inviteCode} />
+                        code={recordingData.inviteCode}
+                        onShowQr={space ? () => setQrOpen(true) : undefined}
+                    />
                 )}
 
                 <RecordingTimer
@@ -77,6 +90,7 @@ console.log({
                 <RecordingControls
                     recording={recording}
                     paused={paused}
+                    stopping={stopping}
                     onStart={startRecording}
                     onPause={pauseRecording}
                     onResume={resumeRecording}
@@ -85,10 +99,24 @@ console.log({
 
                 {recording && (
                     <RecordingStatus
-                        paused={paused}
+                        state={state}
+                        pendingChunks={pendingChunks}
                     />
                 )}
+
+                {error && (
+                    <p role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800">
+                        {error}
+                    </p>
+                )}
             </div>
+            {space && qrOpen && (
+                <InviteModal
+                    space={space}
+                    isOpen
+                    onClose={() => setQrOpen(false)}
+                />
+            )}
         </MainLayout>
     );
 }

@@ -15,7 +15,7 @@ export default function JoinPage() {
 
   const goToMeetings = () => {
     setRole("viewer");
-    navigate("/meetings", { replace: true });
+    navigate("/spaces", { replace: true });
   };
 
   return (
@@ -28,7 +28,7 @@ export default function JoinPage() {
             <p role="status" className="text-green-700">
               {join.data.message}
             </p>
-            <p className="text-[var(--text-secondary)]">
+            <p className="text-(--text-secondary)">
               Reunión: <strong>{join.data.spaceName}</strong>
             </p>
             <Button fullWidth size="lg" onClick={goToMeetings}>
@@ -37,7 +37,7 @@ export default function JoinPage() {
           </>
         ) : (
           <>
-            <p className="text-[var(--text-secondary)]">
+            <p className="text-(--text-secondary)">
               Vas a solicitar acceso con el código
             </p>
             <p className="text-3xl font-bold tracking-wider">{code}</p>
@@ -57,7 +57,7 @@ export default function JoinPage() {
               {join.isPending ? "Enviando..." : "Solicitar acceso"}
             </Button>
 
-            <Button fullWidth variant="secondary" onClick={() => navigate("/meetings")}>
+            <Button fullWidth variant="secondary" onClick={() => navigate("/spaces")}>
               Cancelar
             </Button>
           </>

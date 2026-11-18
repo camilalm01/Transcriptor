@@ -1,7 +1,9 @@
 export type RecordingStatus =
   | "RECORDING"
+  | "PENDING_UPLOAD"
   | "UPLOADED"
   | "TRANSCRIBING"
+  | "TRANSCRIBED"
   | "SUMMARIZING"
   | "READY"
   | "PARTIAL"
@@ -21,8 +23,14 @@ export type RecordingTab =
   | "processing";
   
 export interface RecordingProgress {
-  transcript: number;
-  summary: number;
+  /** Avance total del procesamiento, de 0 a 100. */
+  percent?: number;
+  chunksReceived?: number;
+  chunksTranscribed?: number;
+  chunksFailed?: number;
+  expectedChunks?: number | null;
+  transcript?: number;
+  summary?: number;
 }
 
 export interface Recording {
@@ -40,6 +48,22 @@ export interface Recording {
   topics?: string[]
   source?: string;
   audioUrl?: string;
+
+  /* Campos que devuelve el backend y usan las pantallas de gestión */
+  space?: { id: string; name: string } | null;
+  owner?: { id: string; name: string };
+  language?: string;
+  liveCaptions?: boolean;
+  error?: { code: string; message: string } | null;
+  hasGaps?: boolean;
+  /** Solo dueño, en la papelera. */
+  deletedAt?: string | null;
+  /** Solo dueño: ids de miembros que NO la ven. */
+  hiddenFrom?: string[];
+  /** Solo dueño: si el audio original sigue guardado. */
+  audioAvailable?: boolean;
+  /** Solo dueño: el administrador la ocultó a los miembros. */
+  adminDisabled?: boolean;
 }
 
 export interface RecordingPageResponse {
@@ -66,7 +90,14 @@ export interface TranscriptSegment {
 }
 
 export interface TranscriptResponse {
-  id: string;
+  id?: string;
+
+  /** "edited" si el dueño la corrigió; "original" es la de la IA. */
+  version?: "original" | "edited";
+
+  wordCount?: number;
+
+  text?: string;
 
   segments: TranscriptSegment[];
 }
@@ -107,6 +138,58 @@ export interface SummaryResponse {
   basedOn: string;
   createdAt: string;
   content: SummaryContent;
+}
+
+export interface SummaryVersion {
+  version: number;
+  source: "AI" | "EDITED";
+  basedOn: "original" | "edited";
+  isCurrent: boolean;
+  createdAt: string;
+  model?: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Audio original (solo dueño)                                        */
+/* ------------------------------------------------------------------ */
+
+export interface AudioPart {
+  seq: number | null;
+  /** Ruta relativa a la API (con un token de audio de 10 min). */
+  url: string;
+  mimeType: string;
+  startSec: number;
+  durationSec: number;
+}
+
+export interface AudioParts {
+  expiresAt: string;
+  parts: AudioPart[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Exportación                                                        */
+/* ------------------------------------------------------------------ */
+
+export type ExportFormat = "pdf" | "txt" | "srt" | "vtt";
+
+export type ExportContent = "summary" | "transcript" | "both";
+
+/* ------------------------------------------------------------------ */
+/* Cambios que puede hacer el dueño                                   */
+/* ------------------------------------------------------------------ */
+
+export interface UpdateRecordingData {
+  title?: string;
+  spaceId?: string | null;
+  visibility?: RecordingVisibility;
+  liveCaptions?: boolean;
+}
+
+export interface UploadRecordingData {
+  title: string;
+  spaceId?: string;
+  language?: string;
 }
 
 /* ------------------------------------------------------------------ */

@@ -8,7 +8,10 @@ export function isPublished(
 ) {
   return (
     recording.status === "READY" &&
-    recording.visibility === "PUBLISHED"
+    (
+      recording.visibility === "PUBLISHED" ||
+      recording.myRole === "MEMBER"
+    )
   );
 }
 
@@ -26,8 +29,10 @@ export function isProcessing(
 ) {
   return [
     "RECORDING",
+    "PENDING_UPLOAD",
     "UPLOADED",
     "TRANSCRIBING",
+    "TRANSCRIBED",
     "SUMMARIZING",
   ].includes(recording.status);
 }
@@ -38,19 +43,13 @@ export function filterRecordings(
 ) {
   switch (tab) {
     case "published":
-      return recordings.filter(
-        isPublished
-      );
+      return recordings.filter(isPublished);
 
     case "draft":
-      return recordings.filter(
-        isDraft
-      );
+      return recordings.filter(isDraft);
 
     case "processing":
-      return recordings.filter(
-        isProcessing
-      );
+      return recordings.filter(isProcessing);
 
     default:
       return recordings;

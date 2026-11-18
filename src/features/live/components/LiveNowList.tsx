@@ -6,13 +6,24 @@ import { useLiveRecordings } from "../hooks/useLiveRecordings";
 interface LiveNowListProps {
   /** Si se indica, solo muestra las clases de esa reunión */
   spaceId?: string;
+  /** Si se indica, se muestra este texto cuando no hay clases en vivo (en vez de nada). */
+  emptyMessage?: string;
 }
 
-export default function LiveNowList({ spaceId }: LiveNowListProps) {
+export default function LiveNowList({ spaceId, emptyMessage }: LiveNowListProps) {
   const navigate = useNavigate();
   const { data: live = [] } = useLiveRecordings(spaceId);
 
-  if (live.length === 0) return null;
+  if (live.length === 0) {
+    return emptyMessage ? (
+      <p
+        role="status"
+        className="rounded-2xl border border-(--border) bg-(--surface) p-6 text-center text-(--text-secondary)"
+      >
+        {emptyMessage}
+      </p>
+    ) : null;
+  }
 
   return (
     <section aria-label="Clases en vivo ahora" className="space-y-3">
@@ -40,7 +51,7 @@ export default function LiveNowList({ spaceId }: LiveNowListProps) {
             size="sm"
             aria-label={`Ver subtítulos en vivo de ${recording.title}`}
             onClick={() =>
-              navigate(`/meetings/${recording.space?.id}/live/${recording.id}`)
+              navigate(`/spaces/${recording.space?.id}/live/${recording.id}`)
             }
           >
             Ver en vivo

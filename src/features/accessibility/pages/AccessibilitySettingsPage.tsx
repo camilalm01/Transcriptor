@@ -67,17 +67,6 @@ export default function AccessibilitySettingsPage() {
                                 onChange={setTheme}
                             />
 
-                            <ThemeSelector
-                                value={settings.theme}
-                                onChange={setTheme}
-                            />
-                        
-
-                            <ThemeSelector
-                                value={settings.theme}
-                                onChange={setTheme}
-                            />
-
                     </div>
                 </div>
 

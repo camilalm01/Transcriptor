@@ -5,11 +5,13 @@ import type {
   BulkDecisionResult,
   JoinResult,
   MemberAction,
+  MembershipEvent,
   MembershipStatus,
   MyMembership,
   Space,
   SpaceFilters,
   SpaceInvite,
+  SpaceColor,
   SpaceMember,
   SpaceSettings,
 } from "../types/spaces.types";
@@ -43,7 +45,7 @@ export const spacesService = {
     return api<void>(`/spaces/${id}/leave`, { method: "POST" });
   },
 
-  updateSettings(id: string, settings: SpaceSettings): Promise<Space> {
+  updateSettings(id: string, settings: Partial<SpaceSettings>): Promise<Space> {
     return api<Space>(`/spaces/${id}`, { method: "PATCH", json: { settings } });
   },
 
@@ -55,7 +57,32 @@ export const spacesService = {
     return api<void>(`/spaces/${id}`, {method: "DELETE"});
   }, 
 
+  /* ---------------- Preferencias personales ---------------- */
+
+  /** Idempotente. Máximo 50 favoritos por usuario. */
+  addFavorite(id: string): Promise<void> {
+    return api<void>(`/spaces/${id}/favorite`, { method: "PUT" });
+  },
+
+  removeFavorite(id: string): Promise<void> {
+    return api<void>(`/spaces/${id}/favorite`, { method: "DELETE" });
+  },
+
+  /** Color de la carpeta SOLO para mí. */
+  setColor(id: string, color: SpaceColor): Promise<void> {
+    return api<void>(`/spaces/${id}/color`, { method: "PUT", json: { color } });
+  },
+
   /* ---------------- Miembros (solo dueño) ---------------- */
+
+  /** Historial: quién pidió unirse, quién aprobó, expulsiones y abandonos. */
+  async listMemberEvents(spaceId: string): Promise<MembershipEvent[]> {
+    const page = await api<{ items: MembershipEvent[] }>(
+      `/spaces/${spaceId}/members/events?limit=50`
+    );
+    return page.items;
+  },
+
 
   listMembers(spaceId: string, status?: MembershipStatus): Promise<SpaceMember[]> {
     return fetchAllPages<SpaceMember>(`/spaces/${spaceId}/members`, { status });

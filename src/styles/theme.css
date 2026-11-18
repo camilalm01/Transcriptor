@@ -10,6 +10,10 @@
 
   --border: #cad0d8;
 
+  /* Hover */
+  --surface-hover: #f1f5f9;
+  --primary-hover: #4f6dd1;
+  --danger-hover: #fee2e2;
 }
 
 [data-theme="dark"] {
@@ -22,18 +26,26 @@
   --primary: #7ea0ff;
 
   --border: #334155;
+
+  /* Hover */
+  --surface-hover: #2a2a2a;
+  --primary-hover: #97b2ff;
+  --danger-hover: #3b1f1f;
 }
 
 [data-theme="high-contrast"] {
   --background: #000000;
-
   --surface: #000000;
 
   --text: #ffffff;
-
   --text-secondary: #ffffff;
 
   --primary: #ffd400;
 
   --border: #ffffff;
+
+  /* Hover */
+  --surface-hover: #1a1a1a;
+  --primary-hover: #fff066;
+  --danger-hover: #333333;
 }

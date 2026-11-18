@@ -1,11 +1,7 @@
 import { useMemo } from "react";
 import { useRecordings } from "./useRecordings";
 
-import {
-  isDraft,
-  isProcessing,
-  isPublished,
-} from "../utils/recordingFilters";
+import { filterRecordings } from "../utils/recordingFilters";
 
 import type {
   RecordingTab,
@@ -32,25 +28,7 @@ export function useFilteredRecordings({
   });
 
   const filtered = useMemo(() => {
-    switch (tab) {
-      case "published":
-        return recordings.filter(
-          isPublished
-        );
-
-      case "draft":
-        return recordings.filter(
-          isDraft
-        );
-
-      case "processing":
-        return recordings.filter(
-          isProcessing
-        );
-
-      default:
-        return recordings;
-    }
+    return filterRecordings(recordings, tab);
   }, [recordings, tab]);
 
   return {

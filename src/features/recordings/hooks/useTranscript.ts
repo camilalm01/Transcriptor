@@ -1,22 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { recordingsService }
-  from "../services/recordingsService";
+import { recordingsService } from "../services/recordingsService";
 
+/**
+ * Transcripción de una grabación.
+ * `version: "original"` (solo dueño) trae la de la IA, sin las correcciones.
+ */
 export function useTranscript(
-  recordingId?: string
+  recordingId?: string,
+  version?: "original",
+  enabled = true
 ) {
   return useQuery({
-    queryKey: [
-      "transcript",
-      recordingId,
-    ],
+    queryKey: ["transcript", recordingId, version ?? "current"],
 
-    queryFn: () =>
-      recordingsService.getTranscript(
-        recordingId!
-      ),
+    queryFn: () => recordingsService.getTranscript(recordingId!, version),
 
-    enabled: !!recordingId,
+    enabled: !!recordingId && enabled,
+
+    // TRANSCRIPT_HIDDEN (403) y similares no se arreglan reintentando
+    retry: false,
   });
 }

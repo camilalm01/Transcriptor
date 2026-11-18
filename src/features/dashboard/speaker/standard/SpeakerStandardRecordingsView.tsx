@@ -7,6 +7,7 @@ import Header from "../../../../shared/components/ui/navigation/Header";
 import Button from "../../../../shared/components/ui/buttons/Button";
 
 import SpaceInfoCard from "../../../recordings/components/SpaceInfoCard";
+import InviteModal from "../../../spaces/components/InviteModal";
 
 import { useSpace } from "../../../spaces/hooks/useSpace";
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
@@ -37,6 +38,7 @@ export default function SpeakerStandardRecordingsView() {
     const [sort, setSort] = useState<SortOption>("newest");
     const [selectedRecording, setSelectedRecording] = useState<Recording | null>(null);
     const [renameOpen, setRenameOpen] = useState(false);
+    const [inviteOpen, setInviteOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const { updateRecording, deleteRecording } = useRecordingActions();
 
@@ -123,6 +125,7 @@ export default function SpeakerStandardRecordingsView() {
                     spaceCode={
                         space.invite?.code ?? "----"
                     }
+                    onShowInvite={() => setInviteOpen(true)}
                 />
             )}
 
@@ -250,6 +253,13 @@ export default function SpeakerStandardRecordingsView() {
             />
 
         </div>
+                {space && inviteOpen && (
+                <InviteModal
+                    space={space}
+                    isOpen
+                    onClose={() => setInviteOpen(false)}
+                />
+            )}
         </MainLayout>
     );
 }

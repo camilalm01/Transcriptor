@@ -10,6 +10,10 @@ interface LiveCaptionsProps {
   connected: boolean;
   /** true cuando son los subtítulos definitivos de una clase terminada */
   isFinal?: boolean;
+  /** Cuándo se aceptó la suscripción y cuándo llegó el último bloque (ms), para orientar al esperar. */
+  subscribedAt?: number | null;
+  lastCaptionAt?: number | null;
+  blocksReceived?: number;
 }
 
 const TEXT_SIZES = [
@@ -33,10 +37,24 @@ export default function LiveCaptions({
   status,
   connected,
   isFinal = false,
+  subscribedAt = null,
+  lastCaptionAt = null,
+  blocksReceived = 0,
 }: LiveCaptionsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [stickToBottom, setStickToBottom] = useState(true);
   const [sizeIndex, setSizeIndex] = useState(2);
+
+  // Reloj para los avisos de espera (cada 5 s basta)
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const waitedSec = subscribedAt ? Math.round((now - subscribedAt) / 1000) : 0;
+  const sinceLastSec = lastCaptionAt ? Math.round((now - lastCaptionAt) / 1000) : null;
 
   // Auto-scroll: se pausa si la persona sube a releer.
   useEffect(() => {
@@ -112,8 +130,26 @@ export default function LiveCaptions({
         {segments.length === 0 ? (
           <p className="text-(--text-secondary)">
             {status === "live"
-              ? "Esperando las primeras palabras. Los subtítulos aparecen unos segundos después de que el orador habla."
+              ? "Esperando las primeras palabras. El texto llega por bloques: cada 30 segundos de clase se envía un bloque y se transcribe, así que el primero puede tardar cerca de 1 minuto."
               : "Aún no hay texto."}
+
+            {status === "live" && blocksReceived > 0 && (
+              <span className="mt-2 block text-sm">
+                Se recibieron {blocksReceived}{" "}
+                {blocksReceived === 1 ? "bloque" : "bloques"}, pero sin voz
+                detectada. Si el orador está hablando, el audio puede ser muy bajo.
+              </span>
+            )}
+
+            {status === "live" && blocksReceived === 0 && waitedSec >= 90 && (
+              <span className="mt-2 block text-sm">
+                Llevas {waitedSec} s conectado y aún no llega ningún bloque.
+                Comprueba que el orador siga grabando (la grabación no está pausada)
+                y que el servicio de transcripción del servidor esté funcionando.
+                Si entraste con la clase ya empezada, solo verás lo que se diga
+                a partir de ahora.
+              </span>
+            )}
           </p>
         ) : (
           segments.map((segment, index) => (
@@ -126,6 +162,12 @@ export default function LiveCaptions({
           ))
         )}
       </div>
+
+      {status === "live" && sinceLastSec !== null && (
+        <p className="text-sm text-(--text-secondary)">
+          Último bloque recibido hace {sinceLastSec} s.
+        </p>
+      )}
 
       {!stickToBottom && (
         <Button fullWidth variant="secondary" onClick={() => setStickToBottom(true)}>

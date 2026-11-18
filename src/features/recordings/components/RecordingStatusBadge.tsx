@@ -20,8 +20,10 @@ export default function RecordingStatusBadge({
   else if (
     [
       "RECORDING",
+      "PENDING_UPLOAD",
       "UPLOADED",
       "TRANSCRIBING",
+      "TRANSCRIBED",
       "SUMMARIZING",
     ].includes(recording.status)
   ) {
