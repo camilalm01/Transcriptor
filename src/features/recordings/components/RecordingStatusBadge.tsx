@@ -1,80 +1,34 @@
+import { isProcessing } from "../../../shared/utils/format";
+import { isPublished } from "../utils/recordingFilters";
 import type { Recording } from "../types/recordings.types";
 
 interface Props {
   recording: Recording;
 }
 
-export default function RecordingStatusBadge({
-  recording,
-}: Props) {
+function describe(recording: Recording): { label: string; styles: string } {
+  const { status } = recording;
 
-  let label = "";
-  let styles = "";
+  if (status === "FAILED") return { label: "Error", styles: "bg-red-100 text-red-700" };
+  if (status === "READY" || status === "PARTIAL") {
+    const partial = status === "PARTIAL";
 
-  if (recording.status === "FAILED") {
-    label = "Error";
-    styles =
-      "bg-red-100 text-red-700";
+    // Para el dueño, "Por publicar" = terminada pero no visible para los miembros.
+    if (!isPublished(recording)) return { label: "Por publicar", styles: "bg-blue-100 text-blue-700" };
+
+    return partial
+      ? { label: "Parcial", styles: "bg-orange-100 text-orange-700" }
+      : { label: "Publicada", styles: "bg-green-100 text-green-700" };
   }
+  if (isProcessing(status)) return { label: "Procesando", styles: "bg-yellow-100 text-yellow-700" };
 
-  else if (
-    [
-      "RECORDING",
-      "PENDING_UPLOAD",
-      "UPLOADED",
-      "TRANSCRIBING",
-      "TRANSCRIBED",
-      "SUMMARIZING",
-    ].includes(recording.status)
-  ) {
-    label = "Procesando";
+  return { label: status, styles: "bg-(--surface-hover) text-(--text-secondary)" };
+}
 
-    styles =
-      "bg-yellow-100 text-yellow-700";
-  }
-
-  else if (recording.status === "READY") {
-
-    const isPublished =
-      recording.myRole === "MEMBER" ||
-      recording.visibility ===
-      "PUBLISHED";
-
-    label = isPublished
-      ? "Publicada"
-      : "Por publicar";
-
-    styles = isPublished
-      ? "bg-green-100 text-green-700"
-      : "bg-blue-100 text-blue-700";
-  }
-  else if (recording.status === "PARTIAL") {
-    label = "Parcial";
-
-    styles =
-      "bg-orange-100 text-orange-700";
-  }
-
-  else {
-    label = recording.status;
-
-    styles =
-      "bg-slate-100 text-slate-700";
-  }
-
+export default function RecordingStatusBadge({ recording }: Props) {
+  const { label, styles } = describe(recording);
 
   return (
-    <span
-      className={`
-        rounded-full
-        px-3
-        py-1
-        text-xs
-        font-semibold
-        ${styles}
-      `}
-    >
-      {label}
-    </span>
+    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${styles}`}>{label}</span>
   );
 }

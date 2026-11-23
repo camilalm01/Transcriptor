@@ -1,74 +1,38 @@
-import {
-  Play,
-  ChevronRight,
-  Upload,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
-import BaseCard from "../../../shared/components/ui/cards/BaseCard";
 import type { Recording } from "../types/recordings.types";
 import RecordingStatusBadge from "./RecordingStatusBadge";
+import RecordingCardMenu from "./RecordingCardMenu";
+import type { RecordingCardActions } from "../utils/recordingMenu";
 
-interface Props {
+interface Props extends RecordingCardActions {
   recording: Recording;
   onOpen?: () => void;
-  onPublish?: () => void;
 }
 
-export default function RecordingCardSimple({
-  recording,
-  onOpen,
-  onPublish,
-}: Props) {
-  const isPublished =
-    recording.visibility === "PUBLISHED";
-
+export default function RecordingCardSimple({ recording, onOpen, ...actions }: Props) {
   return (
-    <BaseCard onClick={onOpen}>
-      <div className="flex items-center gap-4">
-
+    <article className="w-full space-y-3 rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-(--shadow-card) transition-colors hover:bg-(--surface-hover)">
+      <div className="flex items-center gap-2">
         <button
-          className="
-            flex
-            h-10
-            w-10
-            items-center
-            justify-center
-            rounded-full
-            bg-black
-            text-white
-          "
+          type="button"
+          onClick={onOpen}
+          className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <Play size={18} fill="currentColor" />
+          <span className="min-w-0 flex-1">
+            <span className="block wrap-break-words text-lg font-bold">{recording.title}</span>
+            <span className="block text-(--text-secondary)">
+              {new Date(recording.createdAt).toLocaleDateString()}
+            </span>
+          </span>
+          
+          <RecordingStatusBadge recording={recording} />
+
+          <ChevronRight size={24} className="shrink-0" aria-hidden="true" />
+          <span className="sr-only">Abrir</span>
         </button>
-
-        <div className="flex-1">
-          <h3 className="font-bold">
-            {recording.title}
-          </h3>
-
-          <p className="text-sm text-(--text-secondary)">
-            {new Date(
-              recording.createdAt
-            ).toLocaleDateString()}
-          </p>
-        </div>
-
-        {isPublished ? (
-          <button onClick={onOpen}>
-            <ChevronRight size={24} />
-          </button>
-        ) : (
-          <button onClick={onPublish}>
-            <Upload size={24} />
-          </button>
-        )}
       </div>
 
-      <div className="mt-3">
-        <RecordingStatusBadge
-          recording={recording}
-        />
-      </div>
-    </BaseCard>
+    </article>
   );
 }

@@ -47,7 +47,7 @@ export default function SummaryPage() {
     <button
       type="button"
       onClick={() => navigate(-1)}
-      className="flex items-center gap-2"
+      className="flex min-h-12 items-center gap-2"
     >
       <ArrowLeft size={20} />
       Volver
@@ -136,7 +136,7 @@ export default function SummaryPage() {
         </div>
 
         {isOwner && !viewingOld && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
               Editar
             </Button>
@@ -157,7 +157,7 @@ export default function SummaryPage() {
             Estás viendo la versión {summary.version}, del {when(summary.createdAt)}.
           </p>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => setVersion(undefined)}>
               Ver la vigente
             </Button>

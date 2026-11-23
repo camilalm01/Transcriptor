@@ -3,6 +3,8 @@ import type {
   ApiUser,
   LoginResponse,
   MessageResponse,
+  MfaEnableResponse,
+  MfaSetupResponse,
   SessionResponse,
 } from "../../../api/types";
 
@@ -12,24 +14,81 @@ export interface RegisterRequest {
   password: string;
 }
 
+/**
+ * Resultado del primer paso del login:
+ * - session: usuario normal, la sesión ya está abierta.
+ * - mfa: superadmin. La contraseña era correcta, falta el 2.º paso
+ *   (`setup` = primera vez, hay que escanear el QR).
+ */
+export type LoginResult =
+  | { kind: "session"; user: ApiUser }
+  | { kind: "mfa"; mfaToken: string; setup: boolean };
+
+function openSession(data: LoginResponse): ApiUser {
+  if (!data.accessToken || !data.user) {
+    throw new ApiError(
+      500,
+      "INVALID_SESSION",
+      "El servidor no devolvió una sesión válida."
+    );
+  }
+
+  setAccessToken(data.accessToken);
+  return data.user;
+}
+
 export const authService = {
-  async login(email: string, password: string): Promise<ApiUser> {
+  async login(email: string, password: string): Promise<LoginResult> {
     const data = await api<LoginResponse>("/auth/login", {
       method: "POST",
       json: { email, password },
     });
 
-    // El superadmin recibe mfaToken en vez de sesión: este front no maneja ese flujo.
-    if (!data.accessToken || !data.user) {
-      throw new ApiError(
-        403,
-        "MFA_NOT_SUPPORTED",
-        "Las cuentas de administrador no pueden iniciar sesión desde esta aplicación."
-      );
+    // El superadmin recibe mfaToken (vale 5 minutos) en vez de sesión.
+    if (data.mfaToken) {
+      return {
+        kind: "mfa",
+        mfaToken: data.mfaToken,
+        setup: Boolean(data.mfaSetupRequired),
+      };
     }
 
-    setAccessToken(data.accessToken);
-    return data.user;
+    return { kind: "session", user: openSession(data) };
+  },
+
+  /** 2.º paso: código TOTP de 6 dígitos o código de respaldo de 10 caracteres. */
+  async loginMfa(mfaToken: string, code: string): Promise<ApiUser> {
+    const data = await api<LoginResponse>("/auth/login/mfa", {
+      method: "POST",
+      json: { mfaToken, code },
+    });
+
+    return openSession(data);
+  },
+
+  /** Primera vez: pide el QR para la app autenticadora (idempotente mientras no esté activo). */
+  mfaSetup(mfaToken: string): Promise<MfaSetupResponse> {
+    return api<MfaSetupResponse>("/auth/mfa/setup", {
+      method: "POST",
+      json: { mfaToken },
+    });
+  },
+
+  /**
+   * Confirma el primer código y activa el 2FA. NO abre la sesión local:
+   * primero hay que mostrar los códigos de respaldo (solo salen una vez).
+   */
+  mfaEnable(mfaToken: string, code: string): Promise<MfaEnableResponse> {
+    return api<MfaEnableResponse>("/auth/mfa/enable", {
+      method: "POST",
+      json: { mfaToken, code },
+    });
+  },
+
+  /** Guarda el token de acceso devuelto por mfaEnable una vez vistos los códigos. */
+  completeMfaSetup(session: SessionResponse): ApiUser {
+    setAccessToken(session.accessToken);
+    return session.user;
   },
 
   async refresh(): Promise<ApiUser> {

@@ -1,13 +1,19 @@
-import { Folder } from "lucide-react";
+import { ChevronRight, Folder } from "lucide-react";
 
-import BaseCard from "../../../shared/components/ui/cards/BaseCard";
+import FavoriteButton from "./FavoriteButton";
+import { spaceColorHex } from "../constants";
+import type { Space } from "../types/spaces.types";
 
 interface SpaceCardSimpleProps {
   title: string;
   participants?: number;
   pendingRequests?: number;
   sessions?: number;
+  /** Con la reunión, muestra el color de la carpeta y la estrella de favoritos. */
+  space?: Pick<Space, "id" | "name" | "isFavorite" | "color">;
   onClick?: () => void;
+  /** Abre los ajustes (color, favorito). */
+  onSettings?: () => void;
 }
 
 export default function SpaceCardSimple({
@@ -15,50 +21,49 @@ export default function SpaceCardSimple({
   participants = 0,
   pendingRequests = 0,
   sessions,
+  space,
   onClick,
+  onSettings,
 }: SpaceCardSimpleProps) {
   return (
-    <BaseCard onClick={onClick}>
-      <div className="flex items-center gap-3">
-        <div
-          className="
-            flex
-            items-center
-            justify-center
-            h-10
-            w-10
-            shrink-0
-            text-(--primary)
-          "
-        >
-          <Folder size={28} strokeWidth={3} />
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <h3
-            className="
-              truncate
-              text-md
-              font-bold
-              text-(--text)
-            "
+    <article className="w-full rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-(--shadow-card) transition-colors hover:bg-(--surface-hover)">
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={onClick} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left">
+          <span
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--primary-surface) text-(--primary)"
+            style={space?.color ? { color: spaceColorHex(space.color) } : undefined}
           >
-            {title}
-          </h3>
+            <Folder size={24} strokeWidth={2} aria-hidden="true" />
+          </span>
 
-          {sessions !== undefined && (
-            <p className="text-sm text-(--text-secondary)">
-              {sessions} sesiones
-            </p>
-          )}
+          <span className="min-w-0 flex-1">
+            <span className="block break-words text-lg font-semibold">{title}</span>
 
-          <p className="text-sm text-(--text-secondary)">
-            {participants} participantes
-            {pendingRequests > 0 &&
-              ` · ${pendingRequests} solicitudes`}
-          </p>
-        </div>
+            {sessions !== undefined && (
+              <span className="block text-sm text-(--text-secondary)">{sessions} sesiones</span>
+            )}
+
+            <span className="block text-sm text-(--text-secondary)">
+              {participants} participantes
+              {pendingRequests > 0 && ` · ${pendingRequests} solicitudes`}
+            </span>
+          </span>
+        </button>
+
+        {space && <FavoriteButton space={space} />}
+        <ChevronRight size={24} className="shrink-0" aria-hidden="true" />
+          <span className="sr-only">Abrir</span>
       </div>
-    </BaseCard>
+
+      {onSettings && (
+        <button
+          type="button"
+          onClick={onSettings}
+          className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl border border-(--border) font-semibold text-(--primary) hover:bg-(--surface-hover)"
+        >
+          Color y ajustes
+        </button>
+      )}
+    </article>
   );
 }

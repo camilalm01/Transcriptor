@@ -28,6 +28,9 @@ export interface StartRecordingResponse {
 
   maxChunks: number;
 
+  /** true si el límite lo pone la cuota del mes y no las 2 horas. */
+  limitedByQuota?: boolean;
+
   uploadUrlTemplate: string;
 }
 

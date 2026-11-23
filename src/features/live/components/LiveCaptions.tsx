@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import Button from "../../../shared/components/ui/buttons/Button";
 import type { CaptionSegment, LiveStatus } from "../types/live.types";
+import LiveTranscript from "./LiveTranscript";
 
 interface LiveCaptionsProps {
   segments: CaptionSegment[];
@@ -14,6 +15,8 @@ interface LiveCaptionsProps {
   subscribedAt?: number | null;
   lastCaptionAt?: number | null;
   blocksReceived?: number;
+  /** Inicio de la grabación (ISO): permite estimar el retraso del texto. */
+  startedAt?: string;
 }
 
 const TEXT_SIZES = [
@@ -40,9 +43,8 @@ export default function LiveCaptions({
   subscribedAt = null,
   lastCaptionAt = null,
   blocksReceived = 0,
+  startedAt,
 }: LiveCaptionsProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [stickToBottom, setStickToBottom] = useState(true);
   const [sizeIndex, setSizeIndex] = useState(2);
 
   // Reloj para los avisos de espera (cada 5 s basta)
@@ -56,17 +58,13 @@ export default function LiveCaptions({
   const waitedSec = subscribedAt ? Math.round((now - subscribedAt) / 1000) : 0;
   const sinceLastSec = lastCaptionAt ? Math.round((now - lastCaptionAt) / 1000) : null;
 
-  // Auto-scroll: se pausa si la persona sube a releer.
-  useEffect(() => {
-    const el = containerRef.current;
-    if (el && stickToBottom) el.scrollTop = el.scrollHeight;
-  }, [segments, stickToBottom, sizeIndex]);
-
-  const handleScroll = () => {
-    const el = containerRef.current;
-    if (!el) return;
-    setStickToBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80);
-  };
+  // Retraso estimado: tiempo desde que empezó la clase − final del último texto recibido.
+  const lastEnd = segments.at(-1)?.end;
+  const delay =
+    lastEnd !== undefined && startedAt
+      ? Math.round((now - new Date(startedAt).getTime()) / 1000 - lastEnd)
+      : null;
+  const showDelay = delay !== null && delay > 0 && delay < 600;
 
   const statusLabel = !connected && status !== "ended"
     ? "Reconectando..."
@@ -117,51 +115,48 @@ export default function LiveCaptions({
         </div>
       </div>
 
-      <div
-        ref={containerRef}
-        onScroll={handleScroll}
-        role="log"
-        aria-live="polite"
-        aria-relevant="additions"
-        aria-label="Transcripción"
-        tabIndex={0}
-        className="h-[55dvh] overflow-y-auto rounded-3xl border border-(--border) bg-(--surface) p-5"
-      >
-        {segments.length === 0 ? (
-          <p className="text-(--text-secondary)">
-            {status === "live"
-              ? "Esperando las primeras palabras. El texto llega por bloques: cada 30 segundos de clase se envía un bloque y se transcribe, así que el primero puede tardar cerca de 1 minuto."
-              : "Aún no hay texto."}
+      <LiveTranscript
+        segments={segments}
+        live={isLive}
+        textClass={TEXT_SIZES[sizeIndex]}
+        emptyContent={
+          status === "live" ? (
+            <>
+              <p>
+                Esperando el primer texto: llega unos 10 s después de que el
+                orador empieza a hablar.
+              </p>
 
-            {status === "live" && blocksReceived > 0 && (
-              <span className="mt-2 block text-sm">
-                Se recibieron {blocksReceived}{" "}
-                {blocksReceived === 1 ? "bloque" : "bloques"}, pero sin voz
-                detectada. Si el orador está hablando, el audio puede ser muy bajo.
-              </span>
-            )}
+              {blocksReceived > 0 && (
+                <span className="mt-2 block text-sm">
+                  Se recibieron {blocksReceived}{" "}
+                  {blocksReceived === 1 ? "bloque" : "bloques"}, pero sin voz
+                  detectada. Si el orador está hablando, el audio puede ser muy
+                  bajo.
+                </span>
+              )}
 
-            {status === "live" && blocksReceived === 0 && waitedSec >= 90 && (
-              <span className="mt-2 block text-sm">
-                Llevas {waitedSec} s conectado y aún no llega ningún bloque.
-                Comprueba que el orador siga grabando (la grabación no está pausada)
-                y que el servicio de transcripción del servidor esté funcionando.
-                Si entraste con la clase ya empezada, solo verás lo que se diga
-                a partir de ahora.
-              </span>
-            )}
-          </p>
-        ) : (
-          segments.map((segment, index) => (
-            <p
-              key={`${segment.start}-${index}`}
-              className={`${TEXT_SIZES[sizeIndex]} mb-3 leading-relaxed`}
-            >
-              {segment.text}
-            </p>
-          ))
-        )}
-      </div>
+              {blocksReceived === 0 && waitedSec >= 90 && (
+                <span className="mt-2 block text-sm">
+                  Llevas {waitedSec} s conectado y aún no llega ningún bloque.
+                  Comprueba que el orador siga grabando (sin pausa) y que el
+                  servicio de transcripción del servidor esté funcionando. Si
+                  entraste con la clase ya empezada, solo verás lo que se diga a
+                  partir de ahora.
+                </span>
+              )}
+            </>
+          ) : (
+            <p>Aún no hay texto.</p>
+          )
+        }
+      />
+
+      {status === "live" && showDelay && (
+        <p className="text-sm text-(--text-secondary)">
+          ≈ {delay} s de retraso respecto a lo que se dice en la clase.
+        </p>
+      )}
 
       {status === "live" && sinceLastSec !== null && (
         <p className="text-sm text-(--text-secondary)">
@@ -169,11 +164,6 @@ export default function LiveCaptions({
         </p>
       )}
 
-      {!stickToBottom && (
-        <Button fullWidth variant="secondary" onClick={() => setStickToBottom(true)}>
-          Ir al final
-        </Button>
-      )}
     </section>
   );
 }

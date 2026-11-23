@@ -44,7 +44,7 @@ export default function MicrophoneStatusCard({
       </span>
 
       {error && (
-        <p role="alert" className="text-center text-sm text-red-600">
+        <p role="alert" className="text-center text-sm text-red-600 break-words">
           {error}
         </p>
       )}
@@ -55,7 +55,7 @@ export default function MicrophoneStatusCard({
           variant="secondary"
           onClick={onRetry}
         >
-          Solicitar acceso al micrófono
+          {error ? "Volver a intentar" : "Solicitar acceso al micrófono"}
         </Button>
       )}
     </div>

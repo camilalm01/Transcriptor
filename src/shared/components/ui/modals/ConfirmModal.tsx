@@ -50,12 +50,12 @@ export default function ConfirmModal({
               flex-1
               rounded-xl
               py-3
-              text-white
+              font-bold
 
               ${
                 danger
-                  ? "bg-red-600"
-                  : "bg-(--primary)"
+                  ? "bg-(--danger) text-(--text-on-danger)"
+                  : "bg-(--primary) text-(--text-on-primary)"
               }
             `}
           >

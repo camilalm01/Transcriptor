@@ -34,6 +34,17 @@ export interface LoginResponse {
   mfaToken?: string;
 }
 
+/** GET-like POST /auth/mfa/setup: QR para la app autenticadora (superadmin, primera vez). */
+export interface MfaSetupResponse {
+  otpauthUri: string;
+  qrDataUrl: string;
+}
+
+/** POST /auth/mfa/enable: abre la sesión y entrega los códigos de respaldo (una sola vez). */
+export interface MfaEnableResponse extends SessionResponse {
+  backupCodes: string[];
+}
+
 export interface MessageResponse {
   message: string;
 }

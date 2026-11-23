@@ -4,6 +4,8 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import Button from "../../../shared/components/ui/buttons/Button";
 import SearchInput from "../../../shared/components/ui/forms/SearchInput";
+import Tabs from "../../../shared/components/ui/navigation/Tabs";
+import TranscriptFullText from "../components/TranscriptFullText";
 import { ApiError } from "../../../api/client";
 import AudioPlayer from "../components/AudioPlayer";
 import type { PlayerHandle } from "../components/AudioPlayer";
@@ -13,6 +15,13 @@ import { useRecordingActions } from "../hooks/useRecordingActions";
 import { useRecordingDetails } from "../hooks/useRecordingDetails";
 import { useTranscript } from "../hooks/useTranscript";
 import { isExportable } from "../../../shared/utils/format";
+
+type TranscriptView = "minute" | "full";
+
+const VIEWS: { value: TranscriptView; label: string }[] = [
+  { value: "minute", label: "Minuto a minuto" },
+  { value: "full", label: "Texto completo" },
+];
 
 const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -25,6 +34,7 @@ export default function TranscriptPage() {
   const playerRef = useRef<PlayerHandle>(null);
 
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<TranscriptView>("minute");
   const [showOriginal, setShowOriginal] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [playing, setPlaying] = useState<number | null>(null);
@@ -81,7 +91,7 @@ export default function TranscriptPage() {
     <button
       type="button"
       onClick={() => navigate(-1)}
-      className="flex items-center gap-2"
+      className="flex min-h-12 items-center gap-2"
     >
       <ArrowLeft size={20} />
       Volver
@@ -156,7 +166,7 @@ export default function TranscriptPage() {
               </Button>
             )}
 
-            {!showOriginal && (
+            {!showOriginal && view === "minute" && (
               <Button
                 size="sm"
                 variant={editMode ? "primary" : "secondary"}
@@ -180,6 +190,17 @@ export default function TranscriptPage() {
         />
       )}
 
+      <Tabs
+        label="Formato de la transcripción"
+        value={view}
+        options={VIEWS}
+        onChange={(next) => {
+          setView(next);
+          // Editar frases solo tiene sentido en la vista minuto a minuto
+          if (next === "full") setEditMode(false);
+        }}
+      />
+
       <SearchInput
         placeholder="Buscar en la transcripción"
         aria-label="Buscar en la transcripción"
@@ -187,13 +208,13 @@ export default function TranscriptPage() {
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      {query && (
+      {query && view === "minute" && (
         <p role="status" className="text-sm text-(--text-secondary)">
           {visible.length} {visible.length === 1 ? "resultado" : "resultados"}
         </p>
       )}
 
-      {editMode && (
+      {editMode && view === "minute" && (
         <p className="text-sm text-(--text-secondary)">
           Pulsa una frase para corregirla. Intro guarda · Esc cancela.
         </p>
@@ -212,7 +233,11 @@ export default function TranscriptPage() {
         </p>
       )}
 
-      <div className="space-y-4">
+      {view === "full" && segments.length > 0 && (
+        <TranscriptFullText segments={segments} query={query} />
+      )}
+
+      <div className={view === "minute" ? "space-y-4" : "hidden"}>
         {visible.map(({ segment, index }) => (
           <div key={`${segment.start}-${index}`} id={`segment-${index}`}>
             <TranscriptSegmentCard

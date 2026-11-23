@@ -9,7 +9,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      devOptions: { enabled: true },
+      // En desarrollo el service worker guarda versiones viejas de los archivos y obliga a recargar
+      // para ver los cambios: solo se activa en la versión compilada (npm run build / preview).
+      devOptions: { enabled: false },
       manifest: {
         name: 'Transcriptor',
         short_name: 'Transcriptor',
@@ -46,5 +48,20 @@ export default defineConfig({
         ]
       }
     })
-  ]
+  ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Las librerías cambian poco: en archivos aparte el navegador las guarda en caché
+        // y no las vuelve a descargar cada vez que se actualiza la aplicación.
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'react';
+          if (/[\\/]node_modules[\\/]@tanstack[\\/]/.test(id)) return 'query';
+          if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'icons';
+          return undefined;
+        }
+      }
+    }
+  }
 });

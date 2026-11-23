@@ -1,10 +1,11 @@
 import { useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent } from "react";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 
 import Button from "../../../shared/components/ui/buttons/Button";
 import { clock } from "../../../shared/utils/format";
 import type { TranscriptSegment } from "../types/recordings.types";
+import Highlight from "./Highlight";
 
 interface Props {
   segment: TranscriptSegment;
@@ -29,31 +30,6 @@ interface Props {
 }
 
 const GAP = /^\[fragmento no transcrito/i;
-
-const normalize = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-/** Resalta lo buscado sin importar tildes ni mayúsculas. */
-function Highlight({ text, query }: { text: string; query: string }): ReactNode {
-  const nq = normalize(query.trim());
-  if (!nq) return text;
-
-  const nt = normalize(text);
-  const parts: ReactNode[] = [];
-  let from = 0;
-
-  for (let at = nt.indexOf(nq); at !== -1; at = nt.indexOf(nq, at + nq.length)) {
-    parts.push(
-      text.slice(from, at),
-      <mark key={at}>{text.slice(at, at + nq.length)}</mark>
-    );
-    from = at + nq.length;
-  }
-
-  parts.push(text.slice(from));
-
-  return parts;
-}
 
 export default function TranscriptSegmentCard({
   segment,
@@ -93,7 +69,7 @@ export default function TranscriptSegmentCard({
       aria-current={playing ? "true" : undefined}
       className={`rounded-2xl border p-4 ${
         playing
-          ? "border-(--primary) bg-(--surface) ring-2 ring-(--primary)"
+          ? "border-(--highlight) bg-(--highlight) text-(--highlight-text)"
           : "border-(--border) bg-(--surface)"
       }`}
     >
@@ -103,7 +79,7 @@ export default function TranscriptSegmentCard({
             type="button"
             onClick={onSeek}
             aria-label={`Escuchar desde ${clock(segment.start)}`}
-            className="font-semibold text-(--primary) underline"
+            className="min-h-11 min-w-11 font-semibold text-(--primary) underline"
           >
             {clock(segment.start)}
           </button>
@@ -148,7 +124,7 @@ export default function TranscriptSegmentCard({
             className="w-full rounded-xl border border-(--border) bg-(--surface) p-3 text-(--text)"
           />
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => setDraft(null)}>
               Cancelar
             </Button>

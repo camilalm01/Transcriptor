@@ -1,95 +1,62 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import MainLayout from "../../../../app/layouts/MainLayout";
 import Header from "../../../../shared/components/ui/navigation/Header";
-
+import PageLoader from "../../../../shared/components/ui/feedback/PageLoader";
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
-import SpaceInfoCard from "../../../recordings/components/SpaceInfoCard";
-import RecordingCardSimple from "../../../recordings/components/RecordingCardSimple";
 
+import SpaceInfoCard from "../../../recordings/components/SpaceInfoCard";
+import RecordingList from "../../../recordings/components/RecordingList";
 import { useFilteredRecordings } from "../../../recordings/hooks/useFilteredRecordings";
 import { useSpace } from "../../../spaces/hooks/useSpace";
-
-import type {
-  Recording,
-} from "../../../recordings/types/recordings.types";
+import InviteModal from "../../../spaces/components/InviteModal";
 
 export default function ViewerSimpleRecordingsView() {
-  const navigate = useNavigate();
-  const { spaceId } = useParams();
+  const { spaceId = "" } = useParams();
+
   const [search, setSearch] = useState("");
+  const [inviteOpen, setInviteOpen] = useState(false);
+
   const { data: space } = useSpace(spaceId);
 
-  const {
-    recordings,
-    isLoading,
-  } = useFilteredRecordings({
-    spaceId: spaceId ?? "",
-    tab: "published", // el espectador solo ve lo publicado y ya procesado
-    search,
-  });
-
-  if (!spaceId) {
-    return null;
-  }
-
-  if (isLoading) {
-    return <div>Cargando...</div>;
-  }
+  const { recordings, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useFilteredRecordings({ spaceId, tab: "published", search });
 
   return (
     <MainLayout>
-      <Header
-              title={space?.name ?? "Reunión"}
-              showBackButton
-            />
-    <div className="space-y-6">
+      <Header title={space?.name ?? "Reunión"} showBackButton />
 
-      <SpaceInfoCard
-        spaceCode={
-          space?.invite?.code ?? "----"
-        }
-      />
+      <div className="space-y-6 p-4">
+        {space && (
+          <SpaceInfoCard
+            spaceCode={space.invite?.code ?? "----"}
+            onShowInvite={() => setInviteOpen(true)}
+          />
+        )}
+        <SearchInput
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar grabaciones..."
+        />
 
-      <SearchInput
-        value={search}
-        onChange={(e) =>
-          setSearch(
-            e.target.value
-          )
-        }
-        placeholder="Buscar grabaciones..."
-      />
+        <h2 className="text-2xl font-bold">Sesiones</h2>
 
-      <h2
-        className="
-          text-2xl
-          font-bold
-        "
-      >
-        Sesiones
-      </h2>
-
-      <div className="space-y-3">
-        {recordings.map(
-          (
-            recording: Recording
-          ) => (
-            <RecordingCardSimple
-              key={recording.id}
-              recording={recording}
-              onOpen={() =>
-                navigate(
-                  `/recordings/${recording.id}/details`
-                )
-              }
-            />
-          )
+        {isLoading ? (
+          <PageLoader label="Cargando grabaciones..." />
+        ) : (
+          <RecordingList
+            variant="simple"
+            recordings={recordings}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            onLoadMore={() => void fetchNextPage()}
+          />
         )}
       </div>
-
-    </div>
+      {space && inviteOpen && (
+        <InviteModal space={space} isOpen onClose={() => setInviteOpen(false)} />
+      )}
     </MainLayout>
   );
 }

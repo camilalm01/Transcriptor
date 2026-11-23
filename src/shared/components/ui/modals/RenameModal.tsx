@@ -93,7 +93,9 @@ function RenameModalForm({
             rounded-xl
             bg-(--primary)
             py-3
-            text-white
+            font-bold
+            text-(--text-on-primary)
+            disabled:opacity-50
           "
         >
           Guardar

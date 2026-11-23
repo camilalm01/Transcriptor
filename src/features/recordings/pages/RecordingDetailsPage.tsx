@@ -1,4 +1,5 @@
-import { ArrowLeft, Calendar, Clock3 } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Calendar, Clock3, Link2 } from "lucide-react";
 
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -7,6 +8,10 @@ import ProcessingCard from "../components/ProcessingCard";
 import SummaryCard from "../components/SummaryCard";
 import TranscriptPreview from "../components/TranscriptPreview";
 import RecordingActions from "../components/RecordingActions";
+import ResourceLinksList from "../components/ResourceLinksList";
+import ResourceLinksModal from "../components/ResourceLinksModal";
+import PageLoader from "../../../shared/components/ui/feedback/PageLoader";
+import { isPublished } from "../utils/recordingFilters";
 
 import { useRecordingActions } from "../hooks/useRecordingActions";
 import { useRecordingDetails } from "../hooks/useRecordingDetails";
@@ -30,9 +35,10 @@ export default function RecordingDetailsPage() {
   const { data: summary } = useSummary(recordingId, undefined, hasSummary);
 
   const { retry } = useRecordingActions();
+  const [resourcesOpen, setResourcesOpen] = useState(false);
 
   if (isLoading) {
-    return <div className="p-5">Cargando...</div>;
+    return <PageLoader label="Cargando grabación..." />;
   }
 
   if (error || !recording) {
@@ -51,9 +57,9 @@ export default function RecordingDetailsPage() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2"
+        className="flex min-h-12 items-center gap-2"
       >
-        <ArrowLeft size={20} />
+        <ArrowLeft size={20} aria-hidden="true" />
         Volver
       </button>
 
@@ -97,6 +103,27 @@ export default function RecordingDetailsPage() {
           text={transcriptText}
           onOpen={() => navigate(`/recordings/${recording.id}/transcript`)}
         />
+      )}
+
+      <ResourceLinksList recordingId={recording.id} />
+
+      {isOwner && isPublished(recording) && (
+        <>
+          <button
+            type="button"
+            onClick={() => setResourcesOpen(true)}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-(--border) px-4 font-semibold text-(--primary) hover:bg-(--surface-hover)"
+          >
+            <Link2 size={18} aria-hidden="true" />
+            Añadir enlace de recursos
+          </button>
+
+          <ResourceLinksModal
+            recording={recording}
+            isOpen={resourcesOpen}
+            onClose={() => setResourcesOpen(false)}
+          />
+        </>
       )}
 
       <RecordingActions recording={recording} />

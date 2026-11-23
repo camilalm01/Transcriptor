@@ -1,11 +1,8 @@
 import { useMemo } from "react";
+
 import { useRecordings } from "./useRecordings";
-
 import { filterRecordings } from "../utils/recordingFilters";
-
-import type {
-  RecordingTab,
-} from "../types/recordings.types";
+import type { RecordingTab } from "../types/recordings.types";
 
 interface Params {
   spaceId: string;
@@ -13,27 +10,27 @@ interface Params {
   search?: string;
 }
 
-export function useFilteredRecordings({
-  spaceId,
-  tab,
-  search,
-}: Params) {
+export function useFilteredRecordings({ spaceId, tab, search }: Params) {
   const {
     data: recordings = [],
     isLoading,
     error,
-  } = useRecordings({
-    spaceId,
-    q: search,
-  });
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useRecordings({ spaceId, q: search });
 
-  const filtered = useMemo(() => {
-    return filterRecordings(recordings, tab);
-  }, [recordings, tab]);
+  const filtered = useMemo(
+    () => filterRecordings(recordings, tab),
+    [recordings, tab]
+  );
 
   return {
     recordings: filtered,
     isLoading,
     error,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
   };
 }

@@ -1,5 +1,6 @@
 import { api, apiFetch } from "../../../api/client";
-import { fetchAllPages } from "../../../api/pagination";
+import { buildQuery, fetchAllPages } from "../../../api/pagination";
+import type { Page } from "../../../api/pagination";
 
 import type {
   BulkDecisionResult,
@@ -20,6 +21,18 @@ export const spacesService = {
   /** role=owner → reuniones que dirijo; role=member → reuniones a las que pertenezco. */
   list(role: "owner" | "member", filters: SpaceFilters = {}): Promise<Space[]> {
     return fetchAllPages<Space>("/spaces", { role, ...filters });
+  },
+
+  /** Una página de reuniones (paginación por cursor) para las listas largas. */
+  listPage(
+    role: "owner" | "member",
+    filters: SpaceFilters = {},
+    cursor: string | null = null,
+    limit = 20
+  ): Promise<Page<Space>> {
+    return api<Page<Space>>(
+      `/spaces${buildQuery({ role, ...filters, limit, cursor })}`
+    );
   },
 
   getById(id: string): Promise<Space> {

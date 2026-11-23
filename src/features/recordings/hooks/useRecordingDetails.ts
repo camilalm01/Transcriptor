@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { recordingsService } from "../services/recordingsService";
 import { isProcessing } from "../../../shared/utils/format";
+import { queryKeys } from "../../../lib/queryKeys";
 
 /**
  * Detalle de una grabación. Mientras se está procesando, vuelve a pedirla cada
@@ -9,7 +10,7 @@ import { isProcessing } from "../../../shared/utils/format";
  */
 export function useRecordingDetails(recordingId?: string) {
   return useQuery({
-    queryKey: ["recording", recordingId],
+    queryKey: queryKeys.recordings.detail(recordingId),
     queryFn: () => recordingsService.getRecordingById(recordingId!),
     enabled: !!recordingId,
     refetchInterval: (query) => {

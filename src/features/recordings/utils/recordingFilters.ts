@@ -1,57 +1,25 @@
-import type {
-  Recording,
-  RecordingTab,
-} from "../types/recordings.types";
+import { isProcessing } from "../../../shared/utils/format";
+import type { Recording, RecordingTab } from "../types/recordings.types";
 
-export function isPublished(
-  recording: Recording
-) {
-  return (
-    recording.status === "READY" &&
-    (
-      recording.visibility === "PUBLISHED" ||
-      recording.myRole === "MEMBER"
-    )
-  );
-}
+/** Terminada: ya tiene transcripción (completa o parcial) y no se está procesando. */
+export const isFinished = (recording: Recording) =>
+  recording.status === "READY" || recording.status === "PARTIAL";
 
-export function isDraft(
-  recording: Recording
-) {
-  return (
-    recording.status === "READY" &&
-    recording.visibility === "PRIVATE"
-  );
-}
+/** Visible para los miembros: terminada y publicada (quien no es dueño solo ve publicadas). */
+export const isPublished = (recording: Recording) =>
+  isFinished(recording) &&
+  (recording.visibility === "PUBLISHED" || recording.myRole === "MEMBER");
 
-export function isProcessing(
-  recording: Recording
-) {
-  return [
-    "RECORDING",
-    "PENDING_UPLOAD",
-    "UPLOADED",
-    "TRANSCRIBING",
-    "TRANSCRIBED",
-    "SUMMARIZING",
-  ].includes(recording.status);
-}
+/** "Por publicar": terminada, pero el dueño la tiene como no visible. */
+export const isDraft = (recording: Recording) =>
+  isFinished(recording) && recording.visibility === "PRIVATE" && recording.myRole === "OWNER";
 
-export function filterRecordings(
-  recordings: Recording[],
-  tab: RecordingTab
-) {
-  switch (tab) {
-    case "published":
-      return recordings.filter(isPublished);
+const PREDICATES: Record<RecordingTab, (recording: Recording) => boolean> = {
+  published: isPublished,
+  draft: isDraft,
+  processing: (recording) => isProcessing(recording.status),
+};
 
-    case "draft":
-      return recordings.filter(isDraft);
-
-    case "processing":
-      return recordings.filter(isProcessing);
-
-    default:
-      return recordings;
-  }
+export function filterRecordings(recordings: Recording[], tab: RecordingTab) {
+  return recordings.filter(PREDICATES[tab]);
 }

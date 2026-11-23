@@ -1,4 +1,4 @@
-import { Eye, Smartphone, Mic, SlidersHorizontal } from "lucide-react";
+import { Eye, Smartphone, Mic, SlidersHorizontal, Wand2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import MainLayout from "../../../app/layouts/MainLayout";
@@ -87,6 +87,12 @@ export default function AccessibilityPage() {
               "/accessibility/settings"
             )
           }
+        />
+
+        <NavigationButton
+          icon={Wand2}
+          title="Repetir la configuración inicial"
+          onClick={() => navigate("/setup")}
         />
 
         <NavigationButton

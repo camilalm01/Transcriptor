@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { recordingsService } from "../services/recordingsService";
+import { queryKeys } from "../../../lib/queryKeys";
 
 /**
  * Transcripción de una grabación.
@@ -12,7 +13,7 @@ export function useTranscript(
   enabled = true
 ) {
   return useQuery({
-    queryKey: ["transcript", recordingId, version ?? "current"],
+    queryKey: queryKeys.recordings.transcript(recordingId, version),
 
     queryFn: () => recordingsService.getTranscript(recordingId!, version),
 

@@ -15,6 +15,8 @@ import {
 } from "../../api/client";
 import { authService } from "../../features/auth/services/authService";
 import { queryClient } from "../../lib/queryClient";
+import { resourceLinksStore } from "../../features/recordings/services/resourceLinksStore";
+import { recorder } from "../../features/recording/engine/LiveRecorder";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -51,11 +53,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true);
 
   const clearSession = useCallback(() => {
+    // Una grabación en curso no debe seguir (ni subir audio) con la sesión de otra persona.
+    recorder.abort();
     setAccessToken(null);
     setUser(null);
     setRoleState(null);
     sessionStorage.removeItem("role");
     queryClient.clear();
+    resourceLinksStore.clear();
   }, []);
 
   useEffect(() => {

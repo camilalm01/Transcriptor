@@ -34,9 +34,11 @@ export default function Input({
         className={cn(
           "w-full",
           "h-14",
-          "rounded-2xl",
-          "border",
+          "rounded-xl",
+          "border-[1.5px]",
           "border-[var(--border)]",
+          "focus:border-[var(--primary)]",
+          "placeholder:text-[var(--text-secondary)]",
           "bg-[var(--bg)]",
           "px-4",
           "text-[var(--text)]",
@@ -64,9 +66,14 @@ export default function Input({
           }
           className="
       absolute
-      right-4
+      right-1
       top-1/2
       -translate-y-1/2
+      flex
+      h-11
+      w-11
+      items-center
+      justify-center
 
       text-[var(--primary)]
 

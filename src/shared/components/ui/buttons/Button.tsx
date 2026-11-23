@@ -15,7 +15,10 @@ import {
 type Variant =
   | "primary"
   | "secondary"
-  | "danger";
+  | "danger"
+  /** Sobre el fondo azul de la pantalla de grabar: claro, y solo borde. */
+  | "live"
+  | "liveOutline";
 
 type Size =
   | "sm"
@@ -76,7 +79,7 @@ export default function Button({
       disabled={isDisabled}
       className={cn(
         "rounded-2xl",
-        "font-semibold",
+        "font-bold",
 
         "transition-all",
         "duration-200",
@@ -96,22 +99,43 @@ export default function Button({
         variant === "primary" &&
         `
           bg-(--primary)
-          text-white
-          hover:brightness-95
-          shadow-md
-          hover:shadow-lg
+          text-(--text-on-primary)
+          hover:bg-(--primary-hover)
         `,
 
         variant === "secondary" &&
         `
-          border
-          border-var(--border)
+          border-2
+          border-(--primary)
+          bg-(--surface)
+          text-(--primary)
+          hover:bg-(--primary-surface)
         `,
 
         variant === "danger" &&
         `
-          bg-red-600
-          text-white
+          bg-(--danger)
+          text-(--text-on-danger)
+        `,
+
+        variant === "live" &&
+        `
+          bg-(--live-text)
+          text-(--live-bg)
+          focus-visible:outline-4
+          focus-visible:outline-offset-4
+          focus-visible:outline-(--live-text)
+        `,
+
+        variant === "liveOutline" &&
+        `
+          border-2
+          border-(--live-text)
+          bg-transparent
+          text-(--live-text)
+          focus-visible:outline-4
+          focus-visible:outline-offset-4
+          focus-visible:outline-(--live-text)
         `,
 
         size === "sm" &&

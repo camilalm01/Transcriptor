@@ -1,6 +1,7 @@
 import { Copy, QrCode } from "lucide-react";
 
 import Button from "../../../shared/components/ui/buttons/Button";
+import { useToast } from "../../../contexts/toast/useToast";
 
 interface SpaceInfoCardProps {
   spaceCode: string;
@@ -13,12 +14,15 @@ export default function SpaceInfoCard({
   onShowInvite,
 }: SpaceInfoCardProps) {
 
-  const handleCopy = async () => {
+  const toast = useToast();
 
-    await navigator.clipboard.writeText(
-      spaceCode
-  
-    );
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(spaceCode);
+      toast({ tone: "success", title: "Código copiado" });
+    } catch {
+      toast({ tone: "error", title: "No se pudo copiar", body: `El código es ${spaceCode}.` });
+    }
   };
 
   return (
@@ -34,7 +38,7 @@ export default function SpaceInfoCard({
         p-5
       "
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
 
         <div>
           <p
@@ -56,7 +60,7 @@ export default function SpaceInfoCard({
           </h2>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
             icon={Copy}

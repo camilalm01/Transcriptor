@@ -21,6 +21,17 @@ export const recordingsService = {
   /* Listado                                            */
   /* -------------------------------------------------- */
 
+  /** Una página de grabaciones (paginación por cursor). */
+  getRecordingsPage(
+    filters: RecordingsFilter = {},
+    cursor: string | null = null,
+    limit = 20
+  ): Promise<RecordingPageResponse> {
+    return api<RecordingPageResponse>(
+      `/recordings${buildQuery({ ...filters, limit, cursor })}`
+    );
+  },
+
   async getRecordings(filters?: RecordingsFilter): Promise<Recording[]> {
     const params = new URLSearchParams();
 

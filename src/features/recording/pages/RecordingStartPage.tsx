@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import MainLayout from "../../../app/layouts/MainLayout";
 import Header from "../../../shared/components/ui/navigation/Header";
@@ -12,6 +12,11 @@ import RecordingReminderCard from "../components/RecordingReminderCard";
 
 export default function RecordingStartPage() {
     const navigate = useNavigate();
+    const [params] = useSearchParams();
+
+    // Si se llegó desde una reunión, esa reunión viaja hasta la pantalla de preparar la grabación.
+    const spaceId = params.get("spaceId");
+    const query = spaceId ? `?spaceId=${encodeURIComponent(spaceId)}` : "";
     const { settings } = useAccessibility();
     const {
         ready,
@@ -39,7 +44,7 @@ export default function RecordingStartPage() {
                 `}
             >
                 <p
-                    className={` text-(--text-secondary) tezt-center justify-center
+                    className={` text-(--text-secondary) text-center justify-center
                         ${isSimple
                             ? "text-base"
                             : "text-sm"
@@ -61,20 +66,12 @@ export default function RecordingStartPage() {
                     fullWidth
                     size="lg"
                     disabled={!ready}
-                    onClick={() => navigate("/recording/setup")}
+                    variant="danger"
+                    onClick={() => navigate(`/recording/setup${query}`)}
                 >
                     Iniciar grabación
                 </Button>
-                
-                <Button
-                    fullWidth
-                    size="lg"
-                    variant="secondary"
-                    onClick={() => navigate("/recording/upload")}
-                >
-                    Subir un audio existente
-                </Button>
-
+        
                 <Button
                     fullWidth
                     size="lg"

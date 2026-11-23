@@ -270,20 +270,20 @@ export default function WeekRangeCalendar({
                 transition-colors
 
                 ${isInRange(day)
-                                    ? "bg-[#EEF3FF] text-[#5B7CF0]"
+                                    ? "bg-(--primary-surface) text-(--heading)"
                                     : ""
                                 }
 
                 ${isStartDate(day) ||
                                     isEndDate(day)
-                                    ? "bg-[#5B7CF0] text-white"
+                                    ? "bg-(--primary) text-(--text-on-primary)"
                                     : ""
                                 }
 
                 ${!isInRange(day) &&
                                     !isStartDate(day) &&
                                     !isEndDate(day)
-                                    ? "hover:bg-slate-100"
+                                    ? "hover:bg-(--surface-hover)"
                                     : ""
                                 }
               `}

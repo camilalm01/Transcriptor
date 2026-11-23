@@ -36,6 +36,7 @@ export default function AccessibilitySettingsPage() {
 
                     <input
                         type="range"
+                        aria-label="Tamaño del texto y de la interfaz"
                         min="80"
                         max="200"
                         step="5"
@@ -48,7 +49,7 @@ export default function AccessibilitySettingsPage() {
                             )
                         }
                         className="
-              mt-5
+              mt-5 h-11
               w-full
             "
                     />

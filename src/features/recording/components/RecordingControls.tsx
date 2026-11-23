@@ -1,9 +1,12 @@
-import {Pause, Play, Square, Mic, LoaderCircle} from "lucide-react";
-import IconButton from "../../../shared/components/ui/buttons/IconButton";
+import { LoaderCircle, Mic, Pause, Play, Square } from "lucide-react";
+
+import Button from "../../../shared/components/ui/buttons/Button";
 
 interface RecordingControlsProps {
   recording: boolean;
   paused: boolean;
+  /** Mientras se pide el micrófono y se crea la grabación. */
+  starting?: boolean;
   /** Mientras se sube lo pendiente y se cierra la grabación. */
   stopping?: boolean;
   onStart: () => void;
@@ -12,92 +15,61 @@ interface RecordingControlsProps {
   onStop: () => void;
 }
 
+// Los iconos de pausa, continuar y detener van rellenos; el de carga gira (salvo "reducir movimiento").
+const FILLED = "[&>svg]:fill-current";
+const SPIN = "[&>svg]:animate-spin motion-reduce:[&>svg]:animate-none";
+
 export default function RecordingControls({
   recording,
   paused,
+  starting = false,
   stopping = false,
-
   onStart,
   onPause,
   onResume,
   onStop,
 }: RecordingControlsProps) {
-
   if (!recording) {
     return (
-      <div className="flex justify-center">
-        <IconButton
-          icon={Mic}
-          aria-label="Iniciar grabación"
-          onClick={onStart}
-          className="
-            h-20
-            w-20
-            text-white
-
-            rounded-full
-          "
-        />
-      </div>
+      <Button
+        fullWidth
+        size="lg"
+        variant="danger"
+        icon={starting ? LoaderCircle : Mic}
+        disabled={starting}
+        aria-busy={starting}
+        className={starting ? SPIN : undefined}
+        onClick={onStart}
+      >
+        {starting ? "Iniciando..." : "Iniciar grabación"}
+      </Button>
     );
   }
 
   return (
-    <div
-      className="
-        flex
-        justify-center
-        gap-6
-      "
-    >
-      {paused ? (
-        <IconButton
-          icon={Play}
-          aria-label="Continuar grabación"
-          disabled={stopping}
-          onClick={onResume}
-          className="
-            h-16
-            w-16
-
-            rounded-full
-          "
-        />
-      ) : (
-        <IconButton
-          icon={Pause}
-          aria-label="Pausar grabación"
-          disabled={stopping}
-          onClick={onPause}
-          className="
-            h-16
-            w-16
-            text-white
-
-            rounded-full
-          "
-        />
-      )}
-
-      <IconButton
-        icon={stopping ? LoaderCircle : Square}
-        aria-label={stopping ? "Deteniendo grabación" : "Detener grabación"}
-        aria-busy={stopping}
+    <div className="grid grid-cols-2 gap-3">
+      <Button
+        size="lg"
+        variant="liveOutline"
+        icon={paused ? Play : Pause}
         disabled={stopping}
+        className={FILLED}
+        onClick={paused ? onResume : onPause}
+      >
+        {paused ? "Continuar" : "Pausar"}
+      </Button>
+
+      <Button
+        size="lg"
+        variant="danger"
+        icon={stopping ? LoaderCircle : Square}
+        disabled={stopping}
+        aria-busy={stopping}
+        className={stopping ? SPIN : FILLED}
         onClick={onStop}
-        className="
-          h-16
-          w-16
-
-          rounded-full
-
-          bg-red-500
-
-          hover:bg-red-600
-
-          text-white
-        "
-      />
+      >
+        {stopping ? "Deteniendo..." : "Detener"}
+      </Button>
     </div>
   );
 }

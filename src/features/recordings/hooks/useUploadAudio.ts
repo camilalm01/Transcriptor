@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { uploadAudioService } from "../services/uploadAudioService";
+import { recordingsService } from "../services/recordingsService";
+import { queryKeys } from "../../../lib/queryKeys";
 import type { UploadRecordingData } from "../types/recordings.types";
 
 export interface UploadProgress {
@@ -53,6 +55,11 @@ export function useUploadAudio() {
       try {
         const created = await uploadAudioService.createUpload(data);
 
+        // Sin paso de "publicar": la grabación nace visible para los miembros de su reunión.
+        void recordingsService
+          .updateRecording(created.id, { visibility: "PUBLISHED" })
+          .catch(() => undefined);
+
         await uploadAudioService.uploadFile(
           created.id,
           file,
@@ -64,7 +71,7 @@ export function useUploadAudio() {
           abortRef.current.signal
         );
 
-        queryClient.invalidateQueries({ queryKey: ["recordings"] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.recordings.all });
 
         return created.id;
       } catch (err) {

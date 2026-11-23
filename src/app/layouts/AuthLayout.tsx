@@ -4,29 +4,18 @@ interface AuthLayoutProps {
   children: ReactNode;
 }
 
-export default function AuthLayout({
-  children,
-}: AuthLayoutProps) {
+/** Pantallas de acceso: contenido centrado, ancho de celular y zonas seguras. */
+export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="min-h-dvh flex items-center justify-center px-4 py-6"
-      style={{
-        backgroundColor:
-          "var(--background)",
-
-        color:
-          "var(--text)",
-      }}
+    <div
+      className="
+        flex min-h-dvh items-center justify-center bg-app text-app
+        px-4 py-6
+        pt-[max(1.5rem,env(safe-area-inset-top))]
+        pb-[max(1.5rem,env(safe-area-inset-bottom))]
+      "
     >
-      <div className="w-full max-w-md"
-      style={{
-        backgroundColor:
-          "var(--background)",
-
-        color:
-          "var(--text)",
-      }}>
-        {children}
-      </div>
+      <div className="w-full max-w-md">{children}</div>
     </div>
   );
 }

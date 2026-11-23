@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { spacesService } from "../services/spacesService";
+import { queryKeys } from "../../../lib/queryKeys";
 
 export function useSpace(
   spaceId?: string
 ) {
   return useQuery({
-    queryKey: ["spaces", spaceId ],
+    queryKey: queryKeys.spaces.detail(spaceId),
     queryFn: () =>
       spacesService.getById(spaceId!),
     enabled: !!spaceId,

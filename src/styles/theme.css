@@ -1,19 +1,24 @@
+/*
+ * Paleta "Azul y resaltador".
+ * --primary es el azul de marca en un tono (#4263C0) que cumple WCAG AA: 5.1:1 como texto
+ * sobre las hojas y 5.5:1 con texto blanco encima.
+ */
 :root {
-  --background: #f8fafc;
-  --surface: #ffffff;
+  --background: #f3f5fb;   /* papel */
+  --surface: #ffffff;      /* hoja: tarjetas */
 
-  --text: #0f172a;
-  --text-secondary: #475569;
+  --text: #1a2233;         /* grafito */
+  --text-secondary: #566080; /* gris, 6.2:1 sobre blanco */
 
-  --primary: #5F7EE7;
-  --primary-surface: #E1E9F8;
+  --primary: #4263c0;      /* azul de marca (botones, iconos activos, enlaces) */
+  --primary-surface: #e7edfb; /* azul suave: botones secundarios, fondos de apoyo */
 
-  --border: #cad0d8;
+  --border: #cfd6e8;
 
   /* Hover */
-  --surface-hover: #f1f5f9;
-  --primary-hover: #4f6dd1;
-  --danger-hover: #fee2e2;
+  --surface-hover: #eef2fa;
+  --primary-hover: #3652a6;
+  --danger-hover: #fbeaea;
 }
 
 [data-theme="dark"] {
@@ -48,4 +53,207 @@
   --surface-hover: #1a1a1a;
   --primary-hover: #fff066;
   --danger-hover: #333333;
+}
+
+/* Valores que faltaban en los temas (los componentes ya los usaban). */
+:root {
+  --primary-surface: #e7edfb;
+  --text-on-primary: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --primary-surface: #26324f;
+  --text-on-primary: #0b1020;
+  color-scheme: dark;
+}
+
+[data-theme="high-contrast"] {
+  --primary-surface: #2a2400;
+  --text-on-primary: #000000;
+  color-scheme: dark;
+}
+
+/*
+ * Tokens nuevos del rediseño.
+ * --heading: títulos (azul marino).
+ * --highlight: el resaltador amarillo; marca UNA cosa activa por pantalla
+ *   (pestaña actual, frase que suena).
+ * --bg: lo usaba Input.tsx y no estaba definido.
+ */
+:root {
+  --heading: #132769;
+  --highlight: #ffdd3c;
+  --highlight-text: #132769;
+  --danger: #c8322a;
+  --text-on-danger: #ffffff;
+  --danger-surface: #fbeaea;
+  --bg: var(--surface);
+  --shadow-card: 0 1px 2px rgba(19, 39, 105, 0.06);
+}
+
+[data-theme="dark"] {
+  --heading: #e7edfb;
+  --highlight: #ffdd3c;
+  --highlight-text: #121212;
+  --danger: #ff6a5e;
+  --text-on-danger: #121212;
+  --danger-surface: #3b1f1f;
+  --shadow-card: none;
+}
+
+[data-theme="high-contrast"] {
+  --heading: #ffffff;
+  --highlight: #ffd400;
+  --highlight-text: #000000;
+  --danger: #ff6a5e;
+  --text-on-danger: #000000;
+  --danger-surface: #333333;
+  --shadow-card: none;
+}
+
+/*
+ * Pantalla de grabación ("en vivo"): fondo propio en los tres temas.
+ * Las tarjetas siguen usando --surface y --text, así se leen igual.
+ */
+:root {
+  --live-bg: #132769;
+  --live-text: #ffffff;
+  --live-text-secondary: #c9d3f0;
+  --live-track: #33457f;
+  --live-track-border: transparent;
+  --live-progress: #ffdd3c;
+  --live-wave: #8ea6ee;
+  --live-dot: #ff6a5e;
+  --live-pill: #22367a;
+}
+
+[data-theme="dark"] {
+  --live-bg: #0d1738;
+  --live-text: #ffffff;
+  --live-text-secondary: #c9d3f0;
+  --live-track: #2a3a6a;
+  --live-track-border: transparent;
+  --live-progress: #ffdd3c;
+  --live-wave: #8ea6ee;
+  --live-dot: #ff6a5e;
+  --live-pill: #1b2a57;
+}
+
+[data-theme="high-contrast"] {
+  --live-bg: #000000;
+  --live-text: #ffffff;
+  --live-text-secondary: #ffffff;
+  --live-track: #000000;
+  --live-track-border: #ffffff;
+  --live-progress: #ffd400;
+  --live-wave: #ffffff;
+  --live-dot: #ff6a5e;
+  --live-pill: #000000;
+}
+
+/*
+ * Colores de estado escritos con clases de Tailwind (bg-red-50, text-green-700…).
+ * En claro se usan tal cual; en oscuro y alto contraste se redefinen aquí para
+ * que los avisos, insignias y errores se lean en cualquier tema.
+ * Fondos (50–100) oscuros, bordes (200–400) intermedios, textos (500–800) claros.
+ */
+[data-theme="dark"] {
+  --color-red-50: #3b1f1f;
+  --color-red-100: #4a2323;
+  --color-red-200: #6b2f2c;
+  --color-red-300: #8a3a35;
+  --color-red-400: #b0473f;
+  --color-red-500: #ff7b70;
+  --color-red-600: #ff8a80;
+  --color-red-700: #ffaba3;
+  --color-red-800: #ffc4bd;
+
+  --color-green-50: #16301f;
+  --color-green-100: #1c3b26;
+  --color-green-200: #275235;
+  --color-green-300: #2f6b42;
+  --color-green-500: #4ade80;
+  --color-green-600: #6ee7a0;
+  --color-green-700: #86efac;
+
+  --color-orange-50: #33240f;
+  --color-orange-100: #3d2b12;
+  --color-orange-200: #5c3f17;
+  --color-orange-300: #7a531d;
+  --color-orange-500: #fb923c;
+  --color-orange-600: #fdba74;
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fed7aa;
+
+  --color-yellow-50: #332b0a;
+  --color-yellow-100: #3d330c;
+  --color-yellow-300: #7a6619;
+  --color-yellow-700: #fde68a;
+  --color-yellow-800: #fef08a;
+
+  --color-blue-50: #1a2340;
+  --color-blue-100: #22305a;
+  --color-blue-200: #33457f;
+  --color-blue-600: #9db4ff;
+  --color-blue-700: #c3d2ff;
+
+  --color-purple-100: #2e2147;
+  --color-purple-700: #d8b4fe;
+
+  --color-slate-50: #1b1f27;
+  --color-slate-100: #252a33;
+  --color-slate-200: #334155;
+  --color-slate-300: #475569;
+  --color-slate-700: #cbd5e1;
+}
+
+[data-theme="high-contrast"] {
+  --color-red-50: #000000;
+  --color-red-100: #000000;
+  --color-red-200: #ff8a80;
+  --color-red-300: #ff8a80;
+  --color-red-400: #ff8a80;
+  --color-red-500: #ff8a80;
+  --color-red-600: #ff8a80;
+  --color-red-700: #ff8a80;
+  --color-red-800: #ff8a80;
+
+  --color-green-50: #000000;
+  --color-green-100: #000000;
+  --color-green-200: #7dff9c;
+  --color-green-300: #7dff9c;
+  --color-green-500: #7dff9c;
+  --color-green-600: #7dff9c;
+  --color-green-700: #7dff9c;
+
+  --color-orange-50: #000000;
+  --color-orange-100: #000000;
+  --color-orange-200: #ffb347;
+  --color-orange-300: #ffb347;
+  --color-orange-500: #ffb347;
+  --color-orange-600: #ffb347;
+  --color-orange-700: #ffb347;
+  --color-orange-800: #ffb347;
+
+  --color-yellow-50: #000000;
+  --color-yellow-100: #000000;
+  --color-yellow-300: #ffd400;
+  --color-yellow-700: #ffd400;
+  --color-yellow-800: #ffd400;
+
+  --color-blue-50: #000000;
+  --color-blue-100: #000000;
+  --color-blue-200: #9db4ff;
+  --color-blue-600: #9db4ff;
+  --color-blue-700: #9db4ff;
+
+  --color-purple-100: #000000;
+  --color-purple-700: #d8b4fe;
+
+  --color-slate-50: #000000;
+  --color-slate-100: #000000;
+  --color-slate-200: #ffffff;
+  --color-slate-300: #ffffff;
+  --color-slate-700: #ffffff;
 }

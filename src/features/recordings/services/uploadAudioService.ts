@@ -5,7 +5,7 @@ import type { Recording, UploadRecordingData } from "../types/recordings.types";
 const BASE = `${API_URL}/api/v1`;
 
 /** Máximo que acepta el backend para un archivo subido. */
-export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 
 export const AUDIO_ACCEPT = ".mp3,.mp4,.m4a,.wav,.webm,.ogg,.oga,.flac,audio/*";
 

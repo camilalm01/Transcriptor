@@ -9,6 +9,7 @@ import type {
   UpdateRecordingData,
 } from "../types/recordings.types";
 import { downloadBlob } from "../../../shared/utils/downloadBlob";
+import { queryKeys } from "../../../lib/queryKeys";
 
 interface UpdateRecordingParams {
   id: string;
@@ -19,32 +20,26 @@ interface UpdateRecordingParams {
 export function useRecordingActions() {
   const queryClient = useQueryClient();
 
-  /** Refresca listas, detalle, papelera, transcripción y resumen de una grabación. */
-  const invalidate = (recordingId?: string) => {
-    queryClient.invalidateQueries({ queryKey: ["recordings"] });
-    queryClient.invalidateQueries({ queryKey: ["trash"] });
-
-    if (recordingId) {
-      queryClient.invalidateQueries({ queryKey: ["recording", recordingId] });
-      queryClient.invalidateQueries({ queryKey: ["transcript", recordingId] });
-      queryClient.invalidateQueries({ queryKey: ["summary", recordingId] });
-      queryClient.invalidateQueries({ queryKey: ["summary-versions", recordingId] });
-    }
-  };
+  /**
+   * Refresca listas, papelera, detalle, transcripción y resumen: todo cuelga de `recordings`,
+   * y solo se vuelven a pedir las consultas que hay en pantalla.
+   */
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.recordings.all });
 
   /** Mueve la grabación a la papelera (el backend la borra sola a los 30 días). */
   const deleteRecording = useMutation({
     mutationFn: (recordingId: string) =>
       recordingsService.deleteRecording(recordingId),
 
-    onSuccess: (_, recordingId) => invalidate(recordingId),
+    onSuccess: invalidate,
   });
 
   const updateRecording = useMutation({
     mutationFn: ({ id, data }: UpdateRecordingParams) =>
       recordingsService.updateRecording(id, data),
 
-    onSuccess: (_, { id }) => invalidate(id),
+    onSuccess: invalidate,
   });
 
   /** Oculta la grabación a miembros concretos. Lista vacía = la ven todos. */
@@ -52,7 +47,7 @@ export function useRecordingActions() {
     mutationFn: ({ id, userIds }: { id: string; userIds: string[] }) =>
       recordingsService.setHiddenFrom(id, userIds),
 
-    onSuccess: (_, { id }) => invalidate(id),
+    onSuccess: invalidate,
   });
 
   const deleteAudio = useMutation({
@@ -60,8 +55,8 @@ export function useRecordingActions() {
       recordingsService.deleteAudio(recordingId),
 
     onSuccess: (_, recordingId) => {
-      invalidate(recordingId);
-      queryClient.removeQueries({ queryKey: ["recording-audio", recordingId] });
+      invalidate();
+      queryClient.removeQueries({ queryKey: queryKeys.audio(recordingId) });
     },
   });
 
@@ -74,7 +69,7 @@ export function useRecordingActions() {
       segments: TranscriptSegment[];
     }) => recordingsService.editTranscript(id, segments),
 
-    onSuccess: (_, { id }) => invalidate(id),
+    onSuccess: invalidate,
   });
 
   /** Guarda el resumen como una versión nueva (las anteriores no se pierden). */
@@ -82,7 +77,7 @@ export function useRecordingActions() {
     mutationFn: ({ id, content }: { id: string; content: SummaryContent }) =>
       recordingsService.editSummary(id, content),
 
-    onSuccess: (_, { id }) => invalidate(id),
+    onSuccess: invalidate,
   });
 
   const regenerateSummary = useMutation({
@@ -94,13 +89,13 @@ export function useRecordingActions() {
       basedOn: "original" | "edited";
     }) => recordingsService.regenerateSummary(id, basedOn),
 
-    onSuccess: (_, { id }) => invalidate(id),
+    onSuccess: invalidate,
   });
 
   const retry = useMutation({
     mutationFn: (recordingId: string) => recordingsService.retry(recordingId),
 
-    onSuccess: (_, recordingId) => invalidate(recordingId),
+    onSuccess: invalidate,
   });
 
   /** Descarga el archivo exportado con el título como nombre. */

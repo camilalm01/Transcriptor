@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { recordingsService } from "../services/recordingsService";
+import { queryKeys } from "../../../lib/queryKeys";
 
 /** Resumen vigente, o una versión anterior si `version` viene (solo dueño). */
 export function useSummary(
@@ -9,7 +10,7 @@ export function useSummary(
   enabled = true
 ) {
   return useQuery({
-    queryKey: ["summary", recordingId, version ?? "current"],
+    queryKey: queryKeys.recordings.summary(recordingId, version),
 
     queryFn: () => recordingsService.getSummary(recordingId!, version),
 

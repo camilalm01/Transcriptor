@@ -2,15 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { spacesService } from "../services/spacesService";
 import type { SpaceColor } from "../types/spaces.types";
+import { queryKeys } from "../../../lib/queryKeys";
 
 function useRefreshSpaces() {
   const queryClient = useQueryClient();
 
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["spaces"] }),
-      queryClient.invalidateQueries({ queryKey: ["meetings"] }),
-    ]);
+  return () => queryClient.invalidateQueries({ queryKey: queryKeys.spaces.all });
 }
 
 /** Marcar / quitar un espacio de favoritos (es personal de cada usuario). */
@@ -40,7 +37,7 @@ export function useSpaceColor() {
 /** Historial de miembros (solo dueño). */
 export function useMemberEvents(spaceId: string, enabled = true) {
   return useQuery({
-    queryKey: ["members", spaceId, "events"],
+    queryKey: queryKeys.spaces.memberEvents(spaceId),
     queryFn: () => spacesService.listMemberEvents(spaceId),
     enabled: !!spaceId && enabled,
   });

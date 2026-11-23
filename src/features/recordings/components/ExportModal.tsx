@@ -46,7 +46,7 @@ function Choice({
       onClick={onSelect}
       className={`flex-1 rounded-xl border px-3 py-3 text-sm font-semibold ${
         checked
-          ? "border-(--primary) bg-(--primary) text-white"
+          ? "border-(--primary) bg-(--primary) text-(--text-on-primary)"
           : "border-(--border) bg-(--surface)"
       }`}
     >
@@ -83,7 +83,7 @@ export default function ExportModal({ recording, isOpen, onClose }: Props) {
         <div className="space-y-2">
           <p className="font-semibold">Formato</p>
 
-          <div role="radiogroup" aria-label="Formato" className="flex gap-2">
+          <div role="radiogroup" aria-label="Formato" className="flex flex-wrap gap-2">
             {FORMATS.map((f) => (
               <Choice
                 key={f.value}
@@ -102,7 +102,7 @@ export default function ExportModal({ recording, isOpen, onClose }: Props) {
           <div className="space-y-2">
             <p className="font-semibold">Contenido</p>
 
-            <div role="radiogroup" aria-label="Contenido" className="flex gap-2">
+            <div role="radiogroup" aria-label="Contenido" className="flex flex-wrap gap-2">
               {CONTENTS.map((c) => (
                 <Choice
                   key={c.value}

@@ -1,15 +1,20 @@
 import { useRef, useState } from "react";
 import type { DragEvent, FormEvent } from "react";
 import { AudioLines, ChevronDown, FolderOpen, Info, Upload, X } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import MainLayout from "../../../app/layouts/MainLayout";
 import Header from "../../../shared/components/ui/navigation/Header";
 import Button from "../../../shared/components/ui/buttons/Button";
 import Input from "../../../shared/components/ui/forms/Input";
 import { useAuth } from "../../../contexts/auth/useAuth";
+import { QuotaNotice } from "../../../shared/components/ui/feedback/QuotaMeter";
+import { checkAudioFile } from "../../../shared/utils/audioFile";
+import { formatDuration } from "../../../shared/utils/format";
+import { remainingMinutes } from "../../../shared/utils/quota";
+import { useQuota } from "../../profile/hooks/useQuota";
 import AiNotice from "../../legal/components/AiNotice";
-import { useSpaces } from "../../spaces/hooks/useSpaces";
+import { useAllSpaces } from "../../spaces/hooks/useSpaces";
 import { useCreateSpace } from "../../spaces/hooks/useSpaceActions";
 import { useUploadAudio } from "../hooks/useUploadAudio";
 import type { UploadProgress } from "../hooks/useUploadAudio";
@@ -41,37 +46,54 @@ function remainingText({ loaded, total, startedAt }: UploadProgress): string {
  */
 export default function UploadAudioPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { user } = useAuth();
 
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
+  const [durationSec, setDurationSec] = useState<number | null>(null);
+  const [checking, setChecking] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [title, setTitle] = useState("");
-  const [spaceId, setSpaceId] = useState("");
+  const [spaceChoice, setSpaceChoice] = useState<string | null>(null);
   const [newSpaceName, setNewSpaceName] = useState("");
   const [language, setLanguage] = useState("es");
   const [consent, setConsent] = useState(false);
 
-  const { data: spaces = [], isLoading: loadingSpaces } = useSpaces(
+  const { data: spaces = [], isLoading: loadingSpaces } = useAllSpaces(
     user?.id ?? "",
     "speaker"
   );
+
+  // Al venir desde una reunión, esa reunión sale elegida (solo si la persona puede grabar en ella).
+  const requestedSpaceId = params.get("spaceId") ?? "";
+  const preselectedId = spaces.some((s) => s.id === requestedSpaceId) ? requestedSpaceId : "";
+  const spaceId = spaceChoice ?? (newSpaceName ? "" : preselectedId);
+  const setSpaceId = setSpaceChoice;
+
   const createSpace = useCreateSpace();
+  const quota = useQuota();
   const { upload, cancel, progress, uploading, error } = useUploadAudio();
 
-  const pick = (picked: File | undefined) => {
+  const pick = async (picked: File | undefined) => {
     if (!picked) return;
 
     setFileError(null);
+    setChecking(true);
 
-    if (picked.size > MAX_UPLOAD_BYTES) {
-      setFileError(`El archivo pesa ${mb(picked.size)}; el máximo es 500 MB.`);
+    // Se revisa el contenido (no la extensión) antes de subir megas para nada.
+    const check = await checkAudioFile(picked, MAX_UPLOAD_BYTES);
+    setChecking(false);
+
+    if (!check.ok) {
+      setFileError(check.reason);
       return;
     }
 
     setFile(picked);
+    setDurationSec(check.durationSec);
 
     if (!title) {
       setTitle(picked.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
@@ -81,7 +103,7 @@ export default function UploadAudioPage() {
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
-    pick(e.dataTransfer.files[0]);
+    void pick(e.dataTransfer.files[0]);
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -135,9 +157,10 @@ export default function UploadAudioPage() {
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
-          className={`space-y-3 rounded-2xl border-2 border-dashed p-6 text-center ${
+          className={` justify-center space-y-3 rounded-2xl border-2 border-dashed p-6 text-center ${
             dragging ? "border-(--primary) bg-(--primary-surface)" : "border-(--border)"
           }`}
+          
         >
           <Upload size={28} className="mx-auto" aria-hidden="true" />
 
@@ -147,7 +170,7 @@ export default function UploadAudioPage() {
             type="button"
             variant="secondary"
             icon={FolderOpen}
-            disabled={uploading}
+            disabled={uploading || checking}
             onClick={() => inputRef.current?.click()}
           >
             Elegir archivo
@@ -163,7 +186,10 @@ export default function UploadAudioPage() {
             accept={AUDIO_ACCEPT}
             hidden
             aria-label="Elegir archivo de audio"
-            onChange={(e) => pick(e.target.files?.[0])}
+            onChange={(e) => {
+              void pick(e.target.files?.[0]);
+              e.target.value = "";
+            }}
           />
         </div>
 
@@ -178,7 +204,7 @@ export default function UploadAudioPage() {
                 <p className="text-sm text-(--text-secondary)">
                   {progress
                     ? `Subiendo... ${mb(progress.loaded)} de ${mb(progress.total)} · ${remainingText(progress)}`
-                    : mb(file.size)}
+                    : `${mb(file.size)}${durationSec ? ` · ${formatDuration(durationSec)}` : ""}`}
                 </p>
               </div>
 
@@ -187,7 +213,13 @@ export default function UploadAudioPage() {
                 size="sm"
                 variant="secondary"
                 icon={X}
-                onClick={() => (uploading ? cancel() : setFile(null))}
+                onClick={() => {
+                  if (uploading) cancel();
+                  else {
+                    setFile(null);
+                    setDurationSec(null);
+                  }
+                }}
               >
                 {uploading ? "Cancelar" : "Quitar"}
               </Button>
@@ -210,6 +242,28 @@ export default function UploadAudioPage() {
             )}
           </div>
         )}
+
+        {checking && (
+          <p role="status" className="text-(--text-secondary)">
+            Revisando el archivo…
+          </p>
+        )}
+
+        {quota && <QuotaNotice quota={quota} />}
+
+        {quota &&
+          durationSec !== null &&
+          durationSec / 60 > remainingMinutes(quota) &&
+          remainingMinutes(quota) > 0 && (
+            <p
+              role="alert"
+              className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-700"
+            >
+              El audio dura {formatDuration(durationSec)} y te quedan{" "}
+              {formatDuration(remainingMinutes(quota) * 60)} de transcripción
+              este mes: solo se transcribirá lo que quepa.
+            </p>
+          )}
 
         {message && (
           <p role="alert" className="text-red-600">

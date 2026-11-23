@@ -17,11 +17,14 @@ export interface MenuItem {
 interface Props {
   trigger: ReactNode;
   items: MenuItem[];
+  /** Nombre del botón para lectores de pantalla (por defecto, "Más opciones"). */
+  label?: string;
 }
 
 export default function DropdownMenu({
   trigger,
   items,
+  label = "Más opciones",
 }: Props) {
   const [open, setOpen] =
     useState(false);
@@ -31,6 +34,9 @@ export default function DropdownMenu({
 
   const containerRef =
     useRef<HTMLDivElement>(null);
+
+  const triggerRef =
+    useRef<HTMLButtonElement>(null);
 
   const itemRefs =
     useRef<
@@ -82,7 +88,9 @@ export default function DropdownMenu({
   ) {
     switch (e.key) {
       case "Escape":
+        e.stopPropagation();
         setOpen(false);
+        triggerRef.current?.focus();
         break;
 
       case "ArrowDown":
@@ -134,13 +142,17 @@ export default function DropdownMenu({
       className="relative"
     >
       <button
+        ref={triggerRef}
         type="button"
+        aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
+          setFocusedIndex(0);
           setOpen(v => !v);
         }}
+        className="flex h-11 w-11 items-center justify-center rounded-xl text-(--text) hover:bg-(--surface-hover)"
       >
         {trigger}
       </button>

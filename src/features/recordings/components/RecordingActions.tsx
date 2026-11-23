@@ -38,7 +38,7 @@ export default function RecordingActions({ recording }: Props) {
       )}
 
       {isOwner && recording.status !== "RECORDING" && (
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3 min-w-40 *:flex-1">
           {hasSpace && (
             <Button
               fullWidth

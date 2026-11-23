@@ -125,6 +125,8 @@ export interface ApiOptions extends Omit<RequestInit, "body"> {
 const PUBLIC_AUTH_ROUTES = new Set([
   "/auth/login",
   "/auth/login/mfa",
+  "/auth/mfa/setup",
+  "/auth/mfa/enable",
   "/auth/register",
   "/auth/refresh",
   "/auth/verify-email",

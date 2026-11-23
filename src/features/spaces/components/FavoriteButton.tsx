@@ -30,7 +30,7 @@ export default function FavoriteButton({ space }: Props) {
       }
       title={on ? "Quitar de favoritos" : "Añadir a favoritos"}
       disabled={favorite.isPending}
-      className="rounded-full p-2 hover:bg-(--surface-hover)"
+      className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-(--surface-hover)"
     >
       <Star size={20} fill={on ? "currentColor" : "none"} />
     </button>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LoadMoreButton from "../../../../shared/components/ui/buttons/LoadMoreButton";
 import { useNavigate } from "react-router-dom";
 import { LayoutGrid, Plus } from "lucide-react";
 
@@ -7,6 +8,7 @@ import MainLayout from "../../../../app/layouts/MainLayout";
 import Button from "../../../../shared/components/ui/buttons/Button";
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
 import SpaceCard from "../../../spaces/components/SpaceCard";
+import { favoritesFirst } from "../../../spaces/utils/favoritesFirst";
 import SortSelector from "../../../../shared/components/filters/SortSelector";
 import type { SortOption } from "../../../../shared/utils/sortByDate";
 import WeekRangePicker from "../../../../shared/components/calendar/WeekRangePicker";
@@ -65,6 +67,9 @@ export default function SpeakerStandardSpacesView() {
         data: meetings = [],
         isLoading,
         error,
+        hasNextPage,
+        isFetchingNextPage,
+        fetchNextPage,
     } = useSpaces(user?.id ?? "", "speaker", {
         q,
         sort: sort === "newest" ? "createdAt:desc" : "createdAt:asc",
@@ -90,7 +95,7 @@ export default function SpeakerStandardSpacesView() {
         <MainLayout>
             <div className="p-4 space-y-6">
 
-                <div className="flex justify-between items-start py-2">
+                <div className="flex items-start justify-between gap-2 py-2">
                     <div>
                         <h1 className="text-3xl font-bold">
                             Mis Reuniones
@@ -173,10 +178,12 @@ export default function SpeakerStandardSpacesView() {
                     </p>
                 )}
 
-                {(hasNoResults ? meetings : filteredMeetings).map((space) => (
+                {favoritesFirst(hasNoResults ? meetings : filteredMeetings).map((space) => (
                     <SpaceCard
                         key={space.id}
                         title={space.name}
+                        space={space}
+                        onSettings={() => navigate(`/spaces/${space.id}/settings`)}
                         secondaryInfo={describeSpace(space)}
                         onManage={() =>
                             navigate(`/spaces/${space.id}/members`)
@@ -194,6 +201,14 @@ export default function SpeakerStandardSpacesView() {
                         }}
                     />
                 ))}
+
+                <LoadMoreButton
+                  hasNextPage={hasNextPage}
+                  loading={isFetchingNextPage}
+                  onClick={() => void fetchNextPage()}
+                  loaded={meetings.length}
+                  noun="reuniones"
+                />
             </div>
             <RenameModal
     isOpen={renameOpen}

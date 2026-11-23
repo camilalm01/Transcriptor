@@ -8,7 +8,7 @@ import Button from "../../../shared/components/ui/buttons/Button";
 import Input from "../../../shared/components/ui/forms/Input";
 import { useAuth } from "../../../contexts/auth/useAuth";
 import { RETENTION_DAYS, retentionEnd } from "../../../shared/utils/format";
-import { useSpaces } from "../../spaces/hooks/useSpaces";
+import { useAllSpaces } from "../../spaces/hooks/useSpaces";
 import { useRecordingActions } from "../hooks/useRecordingActions";
 import type { Recording } from "../types/recordings.types";
 
@@ -31,7 +31,7 @@ export default function MoreActionsModal({ recording, isOpen, onClose }: Props) 
   const [spaceId, setSpaceId] = useState(currentSpaceId);
   const [confirm, setConfirm] = useState<Confirm>(null);
 
-  const { data: spaces = [] } = useSpaces(user?.id ?? "", "speaker");
+  const { data: spaces = [] } = useAllSpaces(user?.id ?? "", "speaker");
   const { updateRecording, deleteAudio, deleteRecording } = useRecordingActions();
 
   const changed =

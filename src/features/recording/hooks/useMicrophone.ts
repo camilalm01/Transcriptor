@@ -9,6 +9,8 @@ export function useMicrophone() {
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Estado del permiso según el navegador: "denied" significa que ya no volverá a preguntar.
+  const [permission, setPermission] = useState<PermissionState | "unknown">("unknown");
   const mountedRef = useRef(true);
 
   const requestMicrophone = useCallback(async () => {
@@ -49,13 +51,16 @@ export function useMicrophone() {
 
       if (cause instanceof DOMException) {
         if (cause.name === "NotAllowedError" || cause.name === "PermissionDeniedError") {
-          setError("El acceso al micrófono fue bloqueado. Permite el acceso y vuelve a intentar.");
+          setError(
+            "El navegador bloqueó el micrófono. Toca el candado (o el icono de ajustes) junto a la dirección, " +
+              "pon el micrófono en «Permitir» y vuelve a intentar."
+          );
         } else if (cause.name === "NotFoundError" || cause.name === "DevicesNotFoundError") {
           setError("No se encontró ningún micrófono conectado.");
         } else if (cause.name === "NotReadableError" || cause.name === "TrackStartError") {
           setError("El micrófono está siendo usado por otra aplicación.");
         } else {
-          setError("No fue posible acceder al micrófono.");
+          setError(`No fue posible acceder al micrófono (${cause.name}).`);
         }
       } else {
         setError("No fue posible acceder al micrófono.");
@@ -66,6 +71,33 @@ export function useMicrophone() {
       }
     }
   }, []);
+
+  // Si la persona cambia el permiso en el navegador, se reintenta sola (sin recargar la página).
+  useEffect(() => {
+    let status: PermissionStatus | null = null;
+    let cancelled = false;
+
+    const onChange = () => {
+      if (!status || cancelled) return;
+      setPermission(status.state);
+      if (status.state !== "denied") void requestMicrophone();
+    };
+
+    navigator.permissions
+      ?.query({ name: "microphone" as PermissionName })
+      .then((result) => {
+        if (cancelled) return;
+        status = result;
+        setPermission(result.state);
+        result.addEventListener("change", onChange);
+      })
+      .catch(() => undefined); // Safari y otros no admiten consultar el micrófono
+
+    return () => {
+      cancelled = true;
+      status?.removeEventListener("change", onChange);
+    };
+  }, [requestMicrophone]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -83,6 +115,7 @@ export function useMicrophone() {
     ready,
     loading,
     error,
+    permission,
     requestMicrophone,
   };
 }

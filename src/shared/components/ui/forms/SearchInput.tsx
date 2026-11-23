@@ -9,23 +9,25 @@ export default function SearchInput({
   ...props
 }: SearchInputProps) {
   return (
-    <div
+    <label
       className={cn(
-        "flex items-center gap-4",
+        "flex cursor-text items-center gap-4",
         "w-full",
-        "h-12",
-        "rounded-1x1",
-        "border",
-        "border-slate-400",
-        "px-5",
+        "h-14",
+        "rounded-xl",
+        "border-[1.5px]",
+        "border-(--border)",
+        "bg-(--surface)",
+        "text-(--text-secondary)",
+        "px-4",
         className
       )}
     >
-      <Search size={25} />
+      <Search size={22} aria-hidden="true" />
       <input
         {...props}
-        className="w-full outline-none text-lg bg-transparent"
+        className="h-full w-full outline-none text-lg bg-transparent text-(--text) placeholder:text-(--text-secondary)"
       />
-    </div>
+    </label>
   );
 }

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api } from "../../../api/client";
 import { useRealtime } from "../../../contexts/realtime/useRealtime";
+import { queryKeys } from "../../../lib/queryKeys";
 import type {
   CaptionEvent,
   CaptionSegment,
@@ -36,7 +37,7 @@ const empty = (id: string): Tracked => ({
 
 /**
  * Sigue los subtítulos de una grabación en vivo.
- * - El servidor envía un bloque por cada fragmento de 30 s ya transcrito: llegan
+ * - El servidor envía un bloque por cada fragmento de 10 s ya transcrito: llegan
  *   desordenados, se guardan por `seq` y se ordenan al mostrarlos.
  * - Si el socket se cae y vuelve, se resuscribe solo (las salas se pierden al reconectar).
  * - Al terminar la clase se carga la transcripción definitiva, que corrige los cortes entre fragmentos.
@@ -64,9 +65,7 @@ export function useLiveCaptions(recordingId: string) {
       if (event.recordingId !== recordingId || !Array.isArray(event.segments)) return;
 
       patch((previous) => {
-        // Socket.IO puede repetir un evento después de una reconexión.
-        if (previous.bySeq[event.seq]) return previous;
-
+        // Igual que el proyecto de referencia: el último bloque recibido de cada `seq` reemplaza al anterior.
         return {
           ...previous,
           bySeq: { ...previous.bySeq, [event.seq]: event.segments },
@@ -126,7 +125,7 @@ export function useLiveCaptions(recordingId: string) {
   }, [socket, connected, recordingId]);
 
   const finalTranscript = useQuery({
-    queryKey: ["recordings", "transcript", recordingId],
+    queryKey: queryKeys.recordings.finalTranscript(recordingId),
     queryFn: () => api<TranscriptResponse>(`/recordings/${recordingId}/transcript`),
     enabled: current.finished && !!recordingId,
     retry: 5,
@@ -148,7 +147,7 @@ export function useLiveCaptions(recordingId: string) {
     connected,
     segments: finalSegments ?? liveSegments,
     isFinal: finalSegments !== null,
-    /** Bloques de 30 s recibidos hasta ahora (aunque vengan vacíos por silencio). */
+    /** Bloques de 10 s recibidos hasta ahora (aunque vengan vacíos por silencio). */
     blocksReceived: Object.keys(current.bySeq).length,
     subscribedAt: current.subscribedAt,
     lastCaptionAt: current.lastCaptionAt,

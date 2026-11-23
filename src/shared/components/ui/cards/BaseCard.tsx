@@ -33,13 +33,16 @@ export default function BaseCard({
       onKeyDown={handleKeyDown}
       className={cn(
         "w-full",
-        "rounded-3xl",
+        "rounded-2xl",
         "p-4",
         "text-left",
         "border",
         "cursor-pointer",
         "bg-(--surface)",
         "border-(--border)",
+        "shadow-(--shadow-card)",
+        "transition-colors",
+        "hover:bg-(--surface-hover)",
         className
       )}
     >

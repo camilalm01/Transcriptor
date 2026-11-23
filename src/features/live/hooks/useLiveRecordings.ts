@@ -4,14 +4,18 @@ import { api } from "../../../api/client";
 import { buildQuery } from "../../../api/pagination";
 import type { Page } from "../../../api/pagination";
 import type { LiveRecordingSummary } from "../types/live.types";
+import { queryKeys } from "../../../lib/queryKeys";
 
 /**
  * Clases que se están grabando ahora y a las que el estudiante tiene acceso.
- * El backend no avisa cuando empieza una clase, por eso se consulta cada 10 s.
+ * El servidor avisa con `recording.live` (ver RealtimeContext); el sondeo cada 10 s es el respaldo.
  */
-export function useLiveRecordings(spaceId?: string) {
+export function useLiveRecordings(
+  spaceId?: string,
+  { enabled = true, pollMs = 10_000 }: { enabled?: boolean; pollMs?: number } = {}
+) {
   return useQuery({
-    queryKey: ["recordings", "live", spaceId ?? "all"],
+    queryKey: queryKeys.recordings.live(spaceId),
 
     queryFn: async () => {
       const page = await api<Page<LiveRecordingSummary>>(
@@ -25,14 +29,15 @@ export function useLiveRecordings(spaceId?: string) {
       return page.items.filter((r) => r.liveCaptions && r.space);
     },
 
-    refetchInterval: 10_000,
+    enabled,
+    refetchInterval: pollMs,
     refetchIntervalInBackground: false,
   });
 }
 
 export function useRecordingSummary(recordingId: string) {
   return useQuery({
-    queryKey: ["recordings", "detail", recordingId],
+    queryKey: queryKeys.recordings.liveInfo(recordingId),
     queryFn: () => api<LiveRecordingSummary>(`/recordings/${recordingId}`),
     enabled: !!recordingId,
   });

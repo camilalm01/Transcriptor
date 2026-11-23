@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { profileService } from "../services/profileService";
+import { queryKeys } from "../../../lib/queryKeys";
 
 export function useSessions() {
   return useQuery({
-    queryKey: ["sessions"],
+    queryKey: queryKeys.sessions,
     queryFn: () => profileService.listSessions(),
   });
 }
@@ -12,7 +13,7 @@ export function useSessions() {
 export function useSessionActions() {
   const queryClient = useQueryClient();
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["sessions"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.sessions });
 
   const revoke = useMutation({
     mutationFn: (id: string) => profileService.revokeSession(id),

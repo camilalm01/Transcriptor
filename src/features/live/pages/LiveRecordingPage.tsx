@@ -38,6 +38,7 @@ export default function LiveRecordingPage() {
           subscribedAt={live.subscribedAt}
           lastCaptionAt={live.lastCaptionAt}
           blocksReceived={live.blocksReceived}
+          startedAt={recording?.startedAt}
         />
       </div>
     </MainLayout>

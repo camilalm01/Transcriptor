@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LoadMoreButton from "../../../../shared/components/ui/buttons/LoadMoreButton";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList, LayoutGrid, Plus } from "lucide-react";
 
@@ -7,6 +8,7 @@ import MainLayout from "../../../../app/layouts/MainLayout";
 import Button from "../../../../shared/components/ui/buttons/Button";
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
 import SpaceCard from "../../../spaces/components/SpaceCard";
+import { favoritesFirst } from "../../../spaces/utils/favoritesFirst";
 import { useDebouncedValue } from "../../../../shared/hooks/useDebouncedValue";
 
 import { useAuth } from "../../../../contexts/auth/useAuth";
@@ -30,15 +32,18 @@ export default function ViewerSimpleSpacesView() {
     data: spaces = [],
     isLoading,
     error,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
   } = useSpaces(user?.id ?? "", "viewer", { q });
 
   return (
     <MainLayout>
       <div className="space-y-6">
 
-        <div className="bg-[#5B7CF0] p-6 text-white">
-          <div className="flex justify-between">
-            <h1 className="text-4xl font-bold">
+        <div className="px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="text-4xl font-bold tracking-tight text-(--heading)">
               Bienvenido
             </h1>
 
@@ -91,10 +96,12 @@ export default function ViewerSimpleSpacesView() {
             </p>
           )}
 
-          {spaces.map((space) => (
+          {favoritesFirst(spaces).map((space) => (
             <SpaceCard
               key={space.id}
               title={space.name}
+            space={space}
+            onSettings={() => navigate(`/spaces/${space.id}/settings`)}
               secondaryInfo={`Organiza ${space.owner.name}`}
               onClick={() => {
                 navigate(`/spaces/${space.id}/recordings`, {
@@ -103,6 +110,14 @@ export default function ViewerSimpleSpacesView() {
               }}
             />
           ))}
+
+          <LoadMoreButton
+            hasNextPage={hasNextPage}
+            loading={isFetchingNextPage}
+            onClick={() => void fetchNextPage()}
+            loaded={spaces.length}
+            noun="reuniones"
+          />
         </div>
       </div>
 

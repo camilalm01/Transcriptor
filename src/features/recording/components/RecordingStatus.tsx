@@ -11,10 +11,18 @@ interface RecordingStatusProps {
 }
 
 const VISIBLE: Record<RecordingState, string> = {
-  recording: "🔴 Grabación en curso",
-  paused: "⏸ Grabación pausada",
-  stopping: "⏳ Deteniendo la grabación...",
-  stopped: "⏹ Grabación detenida",
+  recording: "Grabación en curso",
+  paused: "Grabación pausada",
+  stopping: "Deteniendo la grabación...",
+  stopped: "Grabación detenida",
+};
+
+/** Color del punto de estado (además del texto: no depende solo del color). */
+const DOT: Record<RecordingState, string> = {
+  recording: "bg-(--live-dot) animate-pulse motion-reduce:animate-none",
+  paused: "bg-(--live-progress)",
+  stopping: "bg-(--live-text-secondary)",
+  stopped: "bg-(--live-text-secondary)",
 };
 
 /** Lo que se dice por el altavoz al cambiar de estado. */
@@ -42,18 +50,29 @@ export default function RecordingStatus({
       role="status"
       aria-live="assertive"
       className="
+        flex
+        flex-col
+        items-center
+        gap-1
         rounded-2xl
-        bg-(--surface)
         border
-        border-(--border)
+        border-(--live-track-border)
+        bg-(--live-pill)
+        px-4
         py-3
         text-center
+        text-lg
+        font-semibold
+        text-(--live-text)
       "
     >
-      {VISIBLE[state]}
+      <span className="inline-flex items-center gap-2">
+        <span aria-hidden="true" className={`h-3 w-3 rounded-full ${DOT[state]}`} />
+        {VISIBLE[state]}
+      </span>
 
       {state === "stopping" && pendingChunks > 0 && (
-        <span className="mt-1 block text-sm text-(--text-secondary)">
+        <span className="block text-sm font-normal text-(--live-text-secondary)">
           Subiendo {pendingChunks}{" "}
           {pendingChunks === 1 ? "fragmento pendiente" : "fragmentos pendientes"}
         </span>

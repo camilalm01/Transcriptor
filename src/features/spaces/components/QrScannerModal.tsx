@@ -70,7 +70,8 @@ export default function QrScannerModal({
       <div
         className="
           rounded-xl
-          bg-white
+          bg-(--surface)
+          text-(--text)
           p-4
         "
       >

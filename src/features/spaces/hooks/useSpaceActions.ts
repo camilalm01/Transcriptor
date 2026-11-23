@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import { spacesService } from "../services/spacesService";
+import { queryKeys } from "../../../lib/queryKeys";
 
 import type { MemberAction, MembershipStatus, SpaceSettings,} from "../types/spaces.types";
 
@@ -12,7 +13,7 @@ export function useCreateSpace() {
 
     onSuccess: () =>
       queryClient.invalidateQueries({
-        queryKey: ["spaces"],
+        queryKey: queryKeys.spaces.all,
       }),
   });
 }
@@ -26,14 +27,14 @@ export function useJoinSpace() {
 
     onSuccess: () =>
       queryClient.invalidateQueries({
-        queryKey: ["memberships"],
+        queryKey: queryKeys.memberships,
       }),
   });
 }
 
 export function useMyMemberships() {
   return useQuery({
-    queryKey: ["memberships", "me"],
+    queryKey: queryKeys.memberships,
     queryFn: () =>
       spacesService.myMemberships(),
     refetchOnWindowFocus: true,
@@ -45,11 +46,7 @@ export function useMembers(
   status?: MembershipStatus
 ) {
   return useQuery({
-    queryKey: [
-      "members",
-      spaceId,
-      status ?? "all",
-    ],
+    queryKey: queryKeys.spaces.members(spaceId, status),
     queryFn: () =>
       spacesService.listMembers(
         spaceId,
@@ -59,21 +56,25 @@ export function useMembers(
   });
 }
 
+/** Refresca reuniones, miembros y solicitudes: todo cuelga de `spaces` (y `memberships`). */
 function useInvalidateSpaceQueries() {
   const queryClient = useQueryClient();
 
-  return (spaceId?: string) =>
+  return () =>
     Promise.all([
-      queryClient.invalidateQueries({queryKey: ["spaces"],}),
-      queryClient.invalidateQueries({queryKey: ["memberships"],}),
-      queryClient.invalidateQueries({queryKey: ["members", spaceId],}),
-      queryClient.invalidateQueries({queryKey: ["space", spaceId],}),
-      queryClient.invalidateQueries({queryKey: ["meeting", spaceId],}),
-
-      queryClient.invalidateQueries({
-        queryKey: ["meetings"],
-      }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.spaces.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.memberships }),
     ]);
+}
+
+/** Salir de una reunión de la que se es miembro. */
+export function useLeaveSpace(spaceId: string) {
+  const invalidate = useInvalidateSpaceQueries();
+
+  return useMutation({
+    mutationFn: () => spacesService.leave(spaceId),
+    onSuccess: () => invalidate(),
+  });
 }
 
 export function useMemberActions(
@@ -96,7 +97,7 @@ export function useMemberActions(
       ),
 
     onSuccess: () =>
-      invalidate(spaceId),
+      invalidate(),
   });
 
   const bulk = useMutation({
@@ -114,7 +115,7 @@ export function useMemberActions(
       ),
 
     onSuccess: () =>
-      invalidate(spaceId),
+      invalidate(),
   });
 
   return {
@@ -138,7 +139,7 @@ export function useSpaceSettings(
       ),
 
     onSuccess: () =>
-      invalidate(spaceId),
+      invalidate(),
   });
 }
 
@@ -155,7 +156,7 @@ export function useInviteActions(
       ),
 
     onSuccess: () =>
-      invalidate(spaceId),
+      invalidate(),
   });
 
   const toggle = useMutation({
@@ -166,7 +167,7 @@ export function useInviteActions(
       ),
 
     onSuccess: () =>
-      invalidate(spaceId),
+      invalidate(),
   });
 
   return {
@@ -195,13 +196,7 @@ export function useSpaceActions() {
         data
       ),
 
-    onSuccess: (
-      _,
-      variables
-    ) =>
-      invalidate(
-        variables.id
-      ),
+    onSuccess: invalidate,
   });
 
   const deleteSpace = useMutation({
@@ -212,11 +207,7 @@ export function useSpaceActions() {
         spaceId
       ),
 
-    onSuccess: (
-      _,
-      spaceId
-    ) =>
-      invalidate(spaceId),
+    onSuccess: invalidate,
   });
 
   return {

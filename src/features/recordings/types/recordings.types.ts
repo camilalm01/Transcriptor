@@ -17,6 +17,14 @@ export type RecordingRole =
   | "OWNER"
   | "MEMBER";
 
+/** Enlace de recursos que el dueño agrega a una grabación terminada. */
+export interface RecordingResource {
+  id: string;
+  title: string;
+  url: string;
+}
+
+/** Filtro de las listas de grabaciones. */
 export type RecordingTab =
   | "published"
   | "draft"

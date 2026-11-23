@@ -1,1 +1,83 @@
 @import "tailwindcss";
+
+/* Tipografía del rediseño: Atkinson Hyperlegible, pensada para baja visión. */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  /* El rojo de la app (grabar, detener, eliminar). 5.3:1 con texto blanco. */
+  --color-red-600: #c8322a;
+  /* La escala azul de Tailwind (enlaces, insignias) alineada con la paleta. */
+  --color-blue-50: #f0f4fd;
+  --color-blue-100: #e7edfb;
+  --color-blue-200: #cfd6e8;
+  --color-blue-600: #4e71d1;
+  --color-blue-700: #132769;
+}
+
+/* Colores base de la app: los temas viven en styles/theme.css */
+@utility bg-app {
+  background-color: var(--background);
+}
+
+@utility text-app {
+  color: var(--text);
+}
+
+@layer base {
+  html {
+    /* El texto no se agranda solo al girar el celular (el tamaño lo elige la persona). */
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--text);
+    font-family: var(--font-sans);
+    /* Evita el "rebote" que deja ver otro color detrás al hacer scroll en iOS/Android */
+    overscroll-behavior-y: none;
+  }
+
+  /* Un objetivo táctil cómodo (mínimo 44 px) en todo lo que se pulsa. */
+  button,
+  [role="button"],
+  select {
+    touch-action: manipulation;
+  }
+
+  /* Títulos en azul marino (una clase text-* en el elemento sigue mandando). */
+  h1,
+  h2 {
+    color: var(--heading);
+  }
+
+  /* El foco con teclado o lector siempre se ve. */
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Aparición suave de la última palabra en los subtítulos en vivo */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="fadeIn"] {
+    animation: none;
+  }
+}

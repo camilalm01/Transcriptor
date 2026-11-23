@@ -156,7 +156,7 @@ const AudioPlayer = forwardRef<PlayerHandle, Props>(function AudioPlayer(
         type="button"
         onClick={() => (playing ? el.current?.pause() : void el.current?.play())}
         aria-label={playing ? "Pausar" : "Reproducir"}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(--primary) text-white"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(--primary) text-(--text-on-primary)"
       >
         {playing ? (
           <Pause size={18} fill="currentColor" />

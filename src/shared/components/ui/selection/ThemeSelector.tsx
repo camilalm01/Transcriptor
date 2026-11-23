@@ -1,102 +1,47 @@
 import { cn } from "../../../utils/cn";
 
-export type ThemeOption =
-  | "light"
-  | "dark"
-  | "high-contrast";
+export type ThemeOption = "light" | "dark" | "high-contrast";
 
 interface ThemeSelectorProps {
   value: ThemeOption;
-
-  onChange: (
-    theme: ThemeOption
-  ) => void;
+  onChange: (theme: ThemeOption) => void;
 }
 
-interface ThemeItemProps {
-  label: string;
+const OPTIONS: { value: ThemeOption; label: string }[] = [
+  { value: "light", label: "Claro" },
+  { value: "dark", label: "Oscuro" },
+  { value: "high-contrast", label: "Alto contraste" },
+];
 
-  selected: boolean;
-
-  onClick: () => void;
-}
-
-function ThemeItem({
-  label,
-  selected,
-  onClick,
-}: ThemeItemProps) {
+export default function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="
-        flex
-        items-center
-        gap-4
-      "
-    >
-      <div
-        className={cn(
-          "h-6 w-6 rounded-full border-2 flex items-center justify-center",
+    <div role="radiogroup" aria-label="Tema de color" className="space-y-3">
+      {OPTIONS.map((option) => {
+        const selected = value === option.value;
 
-          selected
-            ? "border-[#5B7CF0]"
-            : "border-slate-400"
-        )}
-      >
-        {selected && (
-          <div
-            className="
-              h-3 w-3
-              rounded-full
-              bg-[#5B7CF0]
-            "
-          />
-        )}
-      </div>
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(option.value)}
+            className="flex min-h-12 w-full items-center gap-4 text-left"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2",
+                selected ? "border-(--primary)" : "border-(--text-secondary)"
+              )}
+            >
+              {selected && <span className="h-3 w-3 rounded-full bg-(--primary)" />}
+            </span>
 
-      <span className="text-lg">
-        {label}
-      </span>
-    </button>
-  );
-}
-
-export default function ThemeSelector({
-  value,
-  onChange,
-}: ThemeSelectorProps) {
-  return (
-    <div className="space-y-5">
-      <ThemeItem
-        label="Claro"
-        selected={value === "light"}
-        onClick={() =>
-          onChange("light")
-        }
-      />
-
-      <ThemeItem
-        label="Oscuro"
-        selected={value === "dark"}
-        onClick={() =>
-          onChange("dark")
-        }
-      />
-
-      <ThemeItem
-        label="Alto Contraste"
-        selected={
-          value ===
-          "high-contrast"
-        }
-        onClick={() =>
-          onChange(
-            "high-contrast"
-          )
-        }
-      />
+            <span className="text-lg">{option.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import AuthLayout from "../../../app/layouts/AuthLayout";
 import Input from "../../../shared/components/ui/forms/Input";
 import Button from "../../../shared/components/ui/buttons/Button";
 
+import MfaStep from "../components/MfaStep";
 import { useLoginForm } from "../hooks/useLoginForm";
 import { authService } from "../services/authService";
 import { useAuth } from "../../../contexts/auth/useAuth";
@@ -12,8 +13,10 @@ import { useAuth } from "../../../contexts/auth/useAuth";
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated, loading } = useAuth();
+  const { login, user, isAuthenticated, loading } = useAuth();
   const from = (location.state as { from?: string } | null)?.from ?? "/roles";
+  // Superadmin: la contraseña fue correcta, falta el 2.º paso.
+  const [mfa, setMfa] = useState<{ token: string; setup: boolean } | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -25,7 +28,7 @@ export default function LoginPage() {
 
   // Si la sesión se recuperó sola (cookie vigente), no se muestra el login.
   if (!loading && isAuthenticated) {
-    return <Navigate to={from} replace />;
+    return <Navigate to={user?.role === "SUPERADMIN" ? "/admin" : from} replace />;
   }
 
   const handleSubmit = async (
@@ -41,9 +44,14 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const user = await authService.login(email, password);
+      const result = await authService.login(email, password);
 
-      login(user);
+      if (result.kind === "mfa") {
+        setMfa({ token: result.mfaToken, setup: result.setup });
+        return;
+      }
+
+      login(result.user);
       navigate(from, { replace: true });
 
     } catch (error) {
@@ -58,6 +66,20 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+
+  if (mfa) {
+    return (
+      <MfaStep
+        mfaToken={mfa.token}
+        setup={mfa.setup}
+        onRestart={() => {
+          setMfa(null);
+          setPassword("");
+          setError("");
+        }}
+      />
+    );
+  }
 
   return (
     <AuthLayout>

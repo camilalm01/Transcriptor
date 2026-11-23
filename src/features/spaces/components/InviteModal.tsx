@@ -87,7 +87,7 @@ export default function InviteModal({ space, isOpen, onClose }: InviteModalProps
           />
         )}
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button
             fullWidth
             variant="secondary"
@@ -117,7 +117,7 @@ export default function InviteModal({ space, isOpen, onClose }: InviteModalProps
         {confirmRotate ? (
           <div role="alert" className="space-y-3 rounded-2xl border border-yellow-300 bg-yellow-50 p-4 text-sm text-yellow-800">
             <p>El código y el QR anteriores dejarán de funcionar.</p>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Button
                 fullWidth
                 variant="danger"

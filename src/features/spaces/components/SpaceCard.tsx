@@ -1,7 +1,7 @@
-import { Folder, MoreVertical, UsersRound, Pencil, Trash2, Settings } from "lucide-react";
+import { Folder, MoreVertical, Pencil, Settings, Trash2, UserRoundPlus } from "lucide-react";
 
-import BaseCard from "../../../shared/components/ui/cards/BaseCard";
 import DropdownMenu from "../../../shared/components/ui/navigation/DropdownMenu";
+import type { MenuItem } from "../../../shared/components/ui/navigation/DropdownMenu";
 import Button from "../../../shared/components/ui/buttons/Button";
 import FavoriteButton from "./FavoriteButton";
 import { spaceColorHex } from "../constants";
@@ -12,11 +12,12 @@ interface SpaceCardProps {
   secondaryInfo: string;
   sessions?: number;
 
-  /** Si viene, la tarjeta muestra el color de carpeta y la estrella de favoritos. */
+  /** Con la reunión, la tarjeta muestra el color de la carpeta y la estrella de favoritos. */
   space?: Pick<Space, "id" | "name" | "isFavorite" | "color">;
 
   onClick?: () => void;
   onManage?: () => void;
+  /** Ajustes: favorito, color y (para miembros) salir de la reunión. */
   onSettings?: () => void;
   onRename?: () => void;
   onDelete?: () => void;
@@ -33,121 +34,55 @@ export default function SpaceCard({
   onRename,
   onDelete,
 }: SpaceCardProps) {
-  return (
-    <BaseCard onClick={onClick}>
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-          gap-2
-        "
-      >
-        {/* Icono */}
-        <div
-          className="
-            flex
-            items-center
-            justify-center
+  // Solo se ofrecen las acciones que la persona puede hacer (un miembro no renombra ni elimina).
+  const items: MenuItem[] = [];
 
-            h-10
-            w-10
-            shrink-0
-            
-            text-(--primary)
-          "
+  if (onSettings) {
+    items.push({ id: "settings", label: "Ajustes y color", icon: <Settings size={16} aria-hidden="true" />, onClick: onSettings });
+  }
+
+  if (onRename) {
+    items.push({ id: "rename", label: "Renombrar", icon: <Pencil size={16} aria-hidden="true" />, onClick: onRename });
+  }
+
+  if (onDelete) {
+    items.push({ id: "delete", label: "Eliminar", icon: <Trash2 size={16} aria-hidden="true" />, danger: true, onClick: onDelete });
+  }
+
+  return (
+    <article className="flex w-full items-center gap-2 rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-(--shadow-card) transition-colors hover:bg-(--surface-hover)">
+      <button type="button" onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+        <span
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--primary-surface) text-(--primary)"
           style={space?.color ? { color: spaceColorHex(space.color) } : undefined}
         >
-          <Folder size={28} strokeWidth={3} />
-        </div>
-        {/* Información */}
-        <div
-          className="
-            flex-1
-            min-w-0
-          "
-        >
-          <h3
-            className="
-              truncate
+          <Folder size={24} strokeWidth={2} aria-hidden="true" />
+        </span>
 
-              text-md
-              font-bold
-
-              text-(--text)
-            "
-          >
-            {title}
-          </h3>
-
+        <span className="min-w-0 flex-1">
+          <span className="block wrap-break-words font-semibold">{title}</span>
           {sessions !== undefined && (
-            <p
-              className=" text-sm text-(--text-secondary)">
-              {sessions} sesiones
-            </p>
+            <span className="block text-sm text-(--text-secondary)">{sessions} sesiones</span>
           )}
-          <p
-            className="text-sm text-(--text-secondary)">
-            {secondaryInfo}
-          </p>
-        </div>
+          <span className="block text-sm text-(--text-secondary)">{secondaryInfo}</span>
+        </span>
+      </button>
 
-        {/* Acciones */}
-        <div
-          className="flex items-center gap-2"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {space && <FavoriteButton space={space} />}
+      {space && <FavoriteButton space={space} />}
 
-          {onManage && (
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={UsersRound}
-              onClick={onManage}
-            >
-              Gestionar
-            </Button>
-          )}
+      {onManage && (
+        <Button variant="secondary" size="sm" icon={UserRoundPlus} onClick={onManage}>
+          Gestionar
+        </Button>
+      )}
 
-          <DropdownMenu
-            trigger={
-              <MoreVertical size={18} />
-            }
-            items={[
-              ...(onSettings
-                ? [
-                    {
-                      id: "settings",
-                      label: "Ajustes",
-                      icon: <Settings size={16} />,
-                      onClick: () => onSettings(),
-                    },
-                  ]
-                : []),
-              {
-                id: "rename",
-                label: "Renombrar",
-                icon: (
-                  <Pencil size={16} />
-                ),
-                onClick: () =>
-                  onRename?.(),
-              },
-              {
-                id: "delete",
-                label: "Eliminar",
-                icon: (
-                  <Trash2 size={16} />
-                ),
-                danger: true,
-                onClick: () =>
-                  onDelete?.(),
-              },
-            ]}
-          />
-        </div>
-      </div>
-    </BaseCard>
+      {items.length > 0 && (
+        <DropdownMenu
+          label={`Más opciones de ${title}`}
+          trigger={<MoreVertical size={20} aria-hidden="true" />}
+          items={items}
+        />
+      )}
+    </article>
   );
 }

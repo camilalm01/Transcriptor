@@ -34,6 +34,7 @@ export default function SortSelector({
         }
         className="
           flex
+          min-h-11
           items-center
           gap-2
         "

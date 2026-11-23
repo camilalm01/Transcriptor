@@ -17,6 +17,7 @@ const DEFAULT_SETTINGS: AccessibilitySettings = {
   visionSupport: false,
   scale: 100,
   theme: "light",
+  configured: false,
 };
 
 export function AccessibilityProvider({
@@ -96,6 +97,10 @@ export function AccessibilityProvider({
     }));
   };
 
+  const completeSetup = () => {
+    setSettings((prev) => ({ ...prev, configured: true }));
+  };
+
   const toggleVisionSupport =
     () => {
       setSettings((prev) => ({
@@ -124,6 +129,7 @@ export function AccessibilityProvider({
         toggleVisionSupport,
         setScale,
         setTheme,
+        completeSetup,
       }}
     >
       {children}

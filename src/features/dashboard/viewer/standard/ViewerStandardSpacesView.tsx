@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LoadMoreButton from "../../../../shared/components/ui/buttons/LoadMoreButton";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList, LayoutGrid, Plus } from "lucide-react";
 
@@ -7,6 +8,7 @@ import MainLayout from "../../../../app/layouts/MainLayout";
 import Button from "../../../../shared/components/ui/buttons/Button";
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
 import SpaceCard from "../../../spaces/components/SpaceCard";
+import { favoritesFirst } from "../../../spaces/utils/favoritesFirst";
 import SortSelector from "../../../../shared/components/filters/SortSelector";
 import type { SortOption } from "../../../../shared/utils/sortByDate";
 import { useDebouncedValue } from "../../../../shared/hooks/useDebouncedValue";
@@ -34,6 +36,9 @@ export default function ViewerStandardSpacesView() {
     data: spaces = [],
     isLoading,
     error,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
   } = useSpaces(user?.id ?? "", "viewer", {
     q,
     sort: sort === "newest" ? "createdAt:desc" : "createdAt:asc",
@@ -43,7 +48,7 @@ export default function ViewerStandardSpacesView() {
     <MainLayout>
       <div className="p-4 space-y-6">
 
-        <div className="flex justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-4xl font-bold">
             Bienvenido
           </h1>
@@ -108,10 +113,12 @@ export default function ViewerStandardSpacesView() {
           </p>
         )}
 
-        {spaces.map((space) => (
+        {favoritesFirst(spaces).map((space) => (
           <SpaceCard
             key={space.id}
             title={space.name}
+            space={space}
+            onSettings={() => navigate(`/spaces/${space.id}/settings`)}
             secondaryInfo={`Organiza ${space.owner.name}`}
             onClick={() => {
               navigate(`/spaces/${space.id}/recordings`, {
@@ -120,6 +127,14 @@ export default function ViewerStandardSpacesView() {
             }}
           />
         ))}
+
+        <LoadMoreButton
+          hasNextPage={hasNextPage}
+          loading={isFetchingNextPage}
+          onClick={() => void fetchNextPage()}
+          loaded={spaces.length}
+          noun="reuniones"
+        />
       </div>
 
       <JoinSpaceModal

@@ -1,192 +1,37 @@
-import {
-    Play,
-    MoreVertical,
-    Link2,
-    CloudUpload,
-    Pencil,
-    Trash2,
-    EyeOff,
-} from "lucide-react";
+import { Play } from "lucide-react";
 
-import BaseCard from "../../../shared/components/ui/cards/BaseCard";
 import type { Recording } from "../types/recordings.types";
 import RecordingStatusBadge from "./RecordingStatusBadge";
-import DropdownMenu from "../../../shared/components/ui/navigation/DropdownMenu";
+import RecordingCardMenu from "./RecordingCardMenu";
+import type { RecordingCardActions } from "../utils/recordingMenu";
 
-interface Props {
-    recording: Recording;
-    onOpen?: () => void;
-    onPublish?: () => void;
-    onRename?: () => void;
-    onUnpublish?: () => void;
-    onDelete?: () => void;
-    onAddResource?: () => void;
+interface Props extends RecordingCardActions {
+  recording: Recording;
+  onOpen?: () => void;
 }
 
-export default function RecordingCardStandard({
-    recording,
-    onOpen,
-    onPublish,
-    onRename,
-    onUnpublish,
-    onDelete,
-    onAddResource,
-}: Props) {
-    const showResources = recording.visibility === "PUBLISHED";
+export default function RecordingCardStandard({ recording, onOpen, ...actions }: Props) {
+  return (
+    <article className="flex w-full items-center gap-2 rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-(--shadow-card) transition-colors hover:bg-(--surface-hover)">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 items-center gap-4 text-left"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(--primary) text-(--text-on-primary)">
+          <Play size={18} fill="currentColor" aria-hidden="true" />
+        </span>
 
-    const isPublished = recording.visibility === "PUBLISHED";
-    const isDraft =
-        recording.status === "READY" &&
-        recording.visibility ===
-        "PRIVATE";
+        <span className="min-w-0 flex-1">
+          <span className="block break-words font-semibold">{recording.title}</span>
+          <span className="block text-sm text-(--text-secondary)">
+            {new Date(recording.createdAt).toLocaleDateString()} · {Math.max(1, Math.round(recording.durationSec / 60))} min
+          </span>
+        </span>
+      </button>
 
-    return (
-        <BaseCard
-            onClick={onOpen}
-        >      <div className="flex items-center gap-4">
-
-                <button
-                    className="
-            flex
-            h-10
-            w-10
-            items-center
-            justify-center
-            rounded-full
-            bg-black
-            text-white
-          "
-                >
-                    <Play size={18} fill="currentColor" />
-                </button>
-
-                <div className="flex-1">
-                    <h3 className="font-semibold">
-                        {recording.title}
-                    </h3>
-
-                    <p className="text-sm text-(--text-secondary)">
-                        {new Date(
-                            recording.createdAt
-                        ).toLocaleDateString()}
-                        {" | "}
-                        {Math.round(
-                            recording.durationSec / 60
-                        )} min
-                    </p>
-                </div>
-
-                <div
-                    className="
-                        flex
-                        items-center
-                        gap-2
-                    "
-                >
-                    <RecordingStatusBadge
-                        recording={recording}
-                    />
-
-                    {isPublished && (
-                        <div
-    onClick={(e) =>
-      e.stopPropagation()
-    }
-  >
-                        <DropdownMenu
-                            trigger={
-                                <MoreVertical
-                                    size={18}
-                                />
-                            }
-                            items={[
-                                {
-                                    id: "rename",
-                                    label: "Renombrar",
-                                    icon: (
-                                        <Pencil
-                                            size={16}
-                                        />
-                                    ),
-                                    onClick: () =>
-                                        onRename?.(),
-                                },
-
-                                {
-                                    id: "unpublish",
-                                    label:
-                                        "Mover a Por publicar",
-                                    icon: (
-                                        <EyeOff
-                                            size={16}
-                                        />
-                                    ),
-                                    onClick: () =>
-                                        onUnpublish?.(),
-                                },
-
-                                {
-                                    id: "delete",
-                                    label:
-                                        "Eliminar",
-                                    icon: (
-                                        <Trash2
-                                            size={16}
-                                        />
-                                    ),
-                                    danger: true,
-                                    onClick: () =>
-                                        onDelete?.(),
-                                },
-                            ]}
-                        />
-                        </div>
-                    )}
-
-                    {isDraft && (
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-
-                                onPublish?.();
-                            }}
-                        >
-                            <CloudUpload
-                                size={18}
-                            />
-                        </button>
-                    )}
-                </div>
-
-            </div>
-
-            {showResources && (
-                <button
-                    type="button"
-                    onClick={(e) => {
-                        e.stopPropagation();
-
-                        onAddResource?.();
-                    }}
-                    className="
-            mt-3
-            flex
-            w-full
-            items-center
-            justify-center
-            gap-2
-            rounded-lg
-            border
-            p-2
-            text-(--primary)
-          "
-                >
-                    <Link2 size={16} />
-
-                    Añadir enlace de recursos
-                </button>
-            )}
-        </BaseCard>
-    );
+      <RecordingStatusBadge recording={recording} />
+      <RecordingCardMenu recording={recording} {...actions} />
+    </article>
+  );
 }

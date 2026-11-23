@@ -11,6 +11,8 @@ export interface AccessibilityContextType {
   toggleVisionSupport: () => void;
   setScale: (scale: number) => void;
   setTheme: (theme: "light" | "dark" | "high-contrast") => void;
+  /** Marca la configuración inicial como hecha (no se vuelve a pedir en este dispositivo). */
+  completeSetup: () => void;
 }
 
 export const AccessibilityContext = createContext<AccessibilityContextType | undefined>(undefined);

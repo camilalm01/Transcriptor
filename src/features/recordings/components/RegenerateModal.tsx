@@ -33,7 +33,7 @@ export default function RegenerateModal({ recordingId, isOpen, onClose }: Props)
         <div className="space-y-2">
           <p className="font-semibold">A partir de</p>
 
-          <div role="radiogroup" aria-label="A partir de" className="flex gap-2">
+          <div role="radiogroup" aria-label="A partir de" className="flex flex-wrap gap-2">
             {OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -43,7 +43,7 @@ export default function RegenerateModal({ recordingId, isOpen, onClose }: Props)
                 onClick={() => setBasedOn(option.value)}
                 className={`flex-1 rounded-xl border px-3 py-3 text-sm font-semibold ${
                   basedOn === option.value
-                    ? "border-(--primary) bg-(--primary) text-white"
+                    ? "border-(--primary) bg-(--primary) text-(--text-on-primary)"
                     : "border-(--border) bg-(--surface)"
                 }`}
               >

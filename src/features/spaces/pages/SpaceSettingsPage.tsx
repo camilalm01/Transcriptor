@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import MainLayout from "../../../app/layouts/MainLayout";
 import Header from "../../../shared/components/ui/navigation/Header";
@@ -12,9 +11,8 @@ import { timeAgo } from "../../../shared/utils/format";
 import ColorPicker from "../components/ColorPicker";
 import FavoriteButton from "../components/FavoriteButton";
 import { useSpace } from "../hooks/useSpace";
-import { useSpaceActions, useSpaceSettings } from "../hooks/useSpaceActions";
+import { useLeaveSpace, useSpaceActions, useSpaceSettings } from "../hooks/useSpaceActions";
 import { useMemberEvents, useSpaceColor } from "../hooks/useSpacePreferences";
-import { spacesService } from "../services/spacesService";
 import type { MembershipEventType, SpaceSettings } from "../types/spaces.types";
 
 const EVENT_LABEL: Record<MembershipEventType, string> = {
@@ -57,7 +55,6 @@ const SWITCHES: {
 /** Ajustes de una reunión: personales (color, favorito) y, para el dueño, los de la reunión. */
 export default function SpaceSettingsPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { spaceId = "" } = useParams();
 
   const { data: space, isLoading, error } = useSpace(spaceId);
@@ -69,14 +66,7 @@ export default function SpaceSettingsPage() {
   const color = useSpaceColor();
   const events = useMemberEvents(spaceId, isOwner);
 
-  const leave = useMutation({
-    mutationFn: () => spacesService.leave(spaceId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["spaces"] });
-      queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      navigate("/spaces", { replace: true });
-    },
-  });
+  const leave = useLeaveSpace(spaceId);
 
   const [name, setName] = useState<string | null>(null);
   const [description, setDescription] = useState<string | null>(null);
@@ -309,7 +299,7 @@ export default function SpaceSettingsPage() {
         onClose={() => setConfirmLeave(false)}
         onConfirm={() => {
           setConfirmLeave(false);
-          leave.mutate();
+          leave.mutate(undefined, { onSuccess: () => navigate("/spaces", { replace: true }) });
         }}
       />
     </MainLayout>

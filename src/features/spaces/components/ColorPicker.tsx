@@ -31,7 +31,7 @@ export default function ColorPicker({ value, onChange, disabled }: Props) {
             disabled={disabled}
             onClick={() => onChange(color.value)}
             style={{ backgroundColor: color.hex }}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-white ${
+            className={`flex h-11 w-11 items-center justify-center rounded-full text-white ${
               on ? "ring-2 ring-(--text) ring-offset-2" : ""
             }`}
           >

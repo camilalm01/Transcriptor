@@ -2,11 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { recordingsService } from "../services/recordingsService";
 import type { Recording } from "../types/recordings.types";
+import { queryKeys } from "../../../lib/queryKeys";
 
 /** Grabaciones que el dueño movió a la papelera. */
 export function useTrash() {
   return useQuery({
-    queryKey: ["trash"],
+    queryKey: queryKeys.recordings.trash,
     queryFn: () => recordingsService.getTrash(),
   });
 }
@@ -14,10 +15,9 @@ export function useTrash() {
 export function useTrashActions() {
   const queryClient = useQueryClient();
 
-  const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: ["trash"] });
-    queryClient.invalidateQueries({ queryKey: ["recordings"] });
-  };
+  // La papelera cuelga de `recordings`: una sola invalidación refresca listas y papelera.
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.recordings.all });
 
   const restore = useMutation({
     mutationFn: (recordingId: string) => recordingsService.restore(recordingId),

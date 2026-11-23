@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { RealtimeContext } from "./realtimeContext";
 import { socket } from "../../api/socket";
 import { refreshSession } from "../../api/client";
 import { useAuth } from "../auth/useAuth";
+import RealtimeEffects from "./RealtimeEffects";
 
 interface RealtimeProviderProps {
   children: ReactNode;
@@ -13,7 +13,6 @@ interface RealtimeProviderProps {
 
 export function RealtimeProvider({ children }: RealtimeProviderProps) {
   const { isAuthenticated } = useAuth();
-  const queryClient = useQueryClient();
   const [connected, setConnected] = useState(false);
   const lastRetryRef = useRef(0);
 
@@ -61,37 +60,11 @@ export function RealtimeProvider({ children }: RealtimeProviderProps) {
     };
   }, []);
 
-  // Avisos del servidor: refrescan las listas afectadas.
-  useEffect(() => {
-    const refreshRecordings = () => {
-      void queryClient.invalidateQueries({ queryKey: ["recordings"] });
-    };
-
-    const refreshMemberships = () => {
-      void queryClient.invalidateQueries({ queryKey: ["meetings"] });
-      void queryClient.invalidateQueries({ queryKey: ["memberships"] });
-      void queryClient.invalidateQueries({ queryKey: ["members"] });
-    };
-
-    socket.on("recording.status", refreshRecordings);
-    socket.on("recording.transcribed", refreshRecordings);
-    socket.on("recording.ready", refreshRecordings);
-    socket.on("membership.requested", refreshMemberships);
-    socket.on("membership.decided", refreshMemberships);
-
-    return () => {
-      socket.off("recording.status", refreshRecordings);
-      socket.off("recording.transcribed", refreshRecordings);
-      socket.off("recording.ready", refreshRecordings);
-      socket.off("membership.requested", refreshMemberships);
-      socket.off("membership.decided", refreshMemberships);
-    };
-  }, [queryClient]);
-
   const value = useMemo(() => ({ socket, connected }), [connected]);
 
   return (
     <RealtimeContext.Provider value={value}>
+      {isAuthenticated && <RealtimeEffects />}
       {children}
     </RealtimeContext.Provider>
   );
