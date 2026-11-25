@@ -32,9 +32,7 @@ export default function AuditRow({ entry: e }: { entry: AuditEntry }) {
           <span className="font-medium">{actor}</span>
         </div>
 
-        {target && (
-          <p className="mt-1 text-sm text-(--text-secondary)">{target}</p>
-        )}
+        {target && <p className="mt-1 text-sm text-(--text-secondary)">{target}</p>}
 
         {e.reason && <p className="mt-1 text-sm">Motivo: {e.reason}</p>}
       </div>

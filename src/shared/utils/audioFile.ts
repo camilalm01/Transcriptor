@@ -7,16 +7,15 @@
 
 export const MAX_DURATION_SEC = 2 * 60 * 60;
 
-export const AUDIO_FORMATS_TEXT = "MP3, M4A, WAV, WebM, OGG o FLAC";
+const AUDIO_FORMATS_TEXT = "MP3, M4A, WAV, WebM, OGG o FLAC";
 
-export type AudioFormat = "webm" | "ogg" | "wav" | "mp3" | "mp4" | "flac";
+type AudioFormat = "webm" | "ogg" | "wav" | "mp3" | "mp4" | "flac";
 
 /** Detecta el formato por los 12 primeros bytes (igual que el backend). */
-export function detectAudioFormat(b: Uint8Array): AudioFormat | null {
+function detectAudioFormat(b: Uint8Array): AudioFormat | null {
   if (b.length < 4) return null;
 
-  const ascii = (start: number, end: number) =>
-    String.fromCharCode(...b.subarray(start, end));
+  const ascii = (start: number, end: number) => String.fromCharCode(...b.subarray(start, end));
 
   if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return "webm";
   if (ascii(0, 4) === "OggS") return "ogg";
@@ -30,14 +29,10 @@ export function detectAudioFormat(b: Uint8Array): AudioFormat | null {
 }
 
 export type AudioCheck =
-  | { ok: true; format: AudioFormat; durationSec: number | null }
-  | { ok: false; reason: string };
+  { ok: true; format: AudioFormat; durationSec: number | null } | { ok: false; reason: string };
 
 /** Revisa tamaño, formato real y duración (si el navegador sabe abrirlo). */
-export async function checkAudioFile(
-  file: File,
-  maxBytes: number
-): Promise<AudioCheck> {
+export async function checkAudioFile(file: File, maxBytes: number): Promise<AudioCheck> {
   if (file.size === 0) {
     return { ok: false, reason: `«${file.name}» está vacío.` };
   }
@@ -91,11 +86,7 @@ function readDuration(file: File, timeoutMs = 4000): Promise<number | null> {
 
     audio.preload = "metadata";
     audio.onloadedmetadata = () =>
-      finish(
-        Number.isFinite(audio.duration) && audio.duration > 0
-          ? audio.duration
-          : null
-      );
+      finish(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : null);
     audio.onerror = () => finish(null);
     audio.src = url;
   });

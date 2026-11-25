@@ -3,12 +3,9 @@ import { Download } from "lucide-react";
 
 import Modal from "../../../shared/components/ui/modals/Modal";
 import Button from "../../../shared/components/ui/buttons/Button";
+import ChoiceGroup from "../../../shared/components/ui/selection/ChoiceGroup";
 import { useRecordingActions } from "../hooks/useRecordingActions";
-import type {
-  ExportContent,
-  ExportFormat,
-  Recording,
-} from "../types/recordings.types";
+import type { ExportContent, ExportFormat, Recording } from "../types/recordings.types";
 
 interface Props {
   recording: Recording;
@@ -29,32 +26,6 @@ const CONTENTS: { value: ExportContent; label: string }[] = [
   { value: "both", label: "Ambos" },
 ];
 
-function Choice({
-  checked,
-  onSelect,
-  children,
-}: {
-  checked: boolean;
-  onSelect: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={checked}
-      onClick={onSelect}
-      className={`flex-1 rounded-xl border px-3 py-3 text-sm font-semibold ${
-        checked
-          ? "border-(--primary) bg-(--primary) text-(--text-on-primary)"
-          : "border-(--border) bg-(--surface)"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
 /** Descarga la grabación en PDF, texto o subtítulos (SRT / VTT). */
 export default function ExportModal({ recording, isOpen, onClose }: Props) {
   const [format, setFormat] = useState<ExportFormat>("pdf");
@@ -74,7 +45,7 @@ export default function ExportModal({ recording, isOpen, onClose }: Props) {
         // los subtítulos solo existen para la transcripción
         content: isSubtitles ? "transcript" : content,
       },
-      { onSuccess: onClose }
+      { onSuccess: onClose },
     );
 
   return (
@@ -83,17 +54,7 @@ export default function ExportModal({ recording, isOpen, onClose }: Props) {
         <div className="space-y-2">
           <p className="font-semibold">Formato</p>
 
-          <div role="radiogroup" aria-label="Formato" className="flex flex-wrap gap-2">
-            {FORMATS.map((f) => (
-              <Choice
-                key={f.value}
-                checked={format === f.value}
-                onSelect={() => setFormat(f.value)}
-              >
-                {f.label}
-              </Choice>
-            ))}
-          </div>
+          <ChoiceGroup label="Formato" value={format} options={FORMATS} onChange={setFormat} />
 
           <p className="text-sm text-(--text-secondary)">{help}</p>
         </div>
@@ -102,17 +63,12 @@ export default function ExportModal({ recording, isOpen, onClose }: Props) {
           <div className="space-y-2">
             <p className="font-semibold">Contenido</p>
 
-            <div role="radiogroup" aria-label="Contenido" className="flex flex-wrap gap-2">
-              {CONTENTS.map((c) => (
-                <Choice
-                  key={c.value}
-                  checked={content === c.value}
-                  onSelect={() => setContent(c.value)}
-                >
-                  {c.label}
-                </Choice>
-              ))}
-            </div>
+            <ChoiceGroup
+              label="Contenido"
+              value={content}
+              options={CONTENTS}
+              onChange={setContent}
+            />
           </div>
         )}
 
@@ -122,12 +78,7 @@ export default function ExportModal({ recording, isOpen, onClose }: Props) {
           </p>
         )}
 
-        <Button
-          fullWidth
-          icon={Download}
-          loading={exportRecording.isPending}
-          onClick={download}
-        >
+        <Button fullWidth icon={Download} loading={exportRecording.isPending} onClick={download}>
           Descargar
         </Button>
       </div>

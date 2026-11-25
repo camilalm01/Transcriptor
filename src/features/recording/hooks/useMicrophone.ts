@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useMicrophone() {
   const [ready, setReady] = useState(false);
@@ -53,7 +48,7 @@ export function useMicrophone() {
         if (cause.name === "NotAllowedError" || cause.name === "PermissionDeniedError") {
           setError(
             "El navegador bloqueó el micrófono. Toca el candado (o el icono de ajustes) junto a la dirección, " +
-              "pon el micrófono en «Permitir» y vuelve a intentar."
+              "pon el micrófono en «Permitir» y vuelve a intentar.",
           );
         } else if (cause.name === "NotFoundError" || cause.name === "DevicesNotFoundError") {
           setError("No se encontró ningún micrófono conectado.");

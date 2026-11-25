@@ -7,11 +7,7 @@ import Button from "../../../shared/components/ui/buttons/Button";
 
 import PasswordRules from "../components/PasswordRules";
 import { authService } from "../services/authService";
-import {
-  isPasswordValid,
-  passwordsMatch,
-  validatePassword,
-} from "../utils/authValidators";
+import { isPasswordValid, passwordsMatch, validatePassword } from "../utils/authValidators";
 
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
@@ -30,7 +26,7 @@ export default function ResetPasswordPage() {
   if (!token) {
     return (
       <AuthLayout>
-        <div className="w-full px-6 py-6 text-center space-y-6">
+        <div className="w-full px-6 py-6 text-center space-y-3">
           <h1 className="text-3xl font-bold">Enlace no válido</h1>
           <p role="alert" className="text-red-600">
             El enlace de recuperación no es válido o está incompleto.
@@ -55,9 +51,7 @@ export default function ResetPasswordPage() {
       setSuccess(r.message);
       setTimeout(() => navigate("/", { replace: true }), 3000);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "No fue posible cambiar la contraseña."
-      );
+      setError(err instanceof Error ? err.message : "No fue posible cambiar la contraseña.");
     } finally {
       setIsLoading(false);
     }
@@ -69,13 +63,19 @@ export default function ResetPasswordPage() {
         <h1 className="mb-6 text-center text-3xl font-bold">Nueva contraseña</h1>
 
         {error && (
-          <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+          >
             {error}
           </div>
         )}
 
         {success && (
-          <div role="status" className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div
+            role="status"
+            className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+          >
             {success} Redirigiendo al inicio de sesión...
           </div>
         )}
@@ -91,9 +91,7 @@ export default function ResetPasswordPage() {
             />
           </div>
 
-          {password.length > 0 && !isPasswordValid(password) && (
-            <PasswordRules rules={rules} />
-          )}
+          {password.length > 0 && !isPasswordValid(password) && <PasswordRules rules={rules} />}
 
           <div>
             <p className="mb-2 font-medium">Confirmar contraseña</p>
@@ -105,13 +103,16 @@ export default function ResetPasswordPage() {
             />
 
             {confirmPassword && !passwordsMatch(password, confirmPassword) && (
-              <p className="mt-2 text-sm text-red-500">
-                ✗ Las contraseñas no coinciden
-              </p>
+              <p className="mt-2 text-sm text-red-500">✗ Las contraseñas no coinciden</p>
             )}
           </div>
 
-          <Button type="submit" fullWidth size="lg" disabled={!isValid || isLoading || Boolean(success)}>
+          <Button
+            type="submit"
+            fullWidth
+            size="lg"
+            disabled={!isValid || isLoading || Boolean(success)}
+          >
             {isLoading ? "Guardando..." : "Cambiar contraseña"}
           </Button>
         </form>

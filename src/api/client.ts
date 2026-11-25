@@ -12,12 +12,7 @@ export class ApiError extends Error {
   code: string;
   details: unknown[];
 
-  constructor(
-    status: number,
-    code: string,
-    message: string,
-    details: unknown[] = []
-  ) {
+  constructor(status: number, code: string, message: string, details: unknown[] = []) {
     super(message);
     this.name = "ApiError";
     this.status = status;
@@ -45,7 +40,7 @@ async function toApiError(res: Response): Promise<ApiError> {
     res.status,
     body.code ?? "UNKNOWN",
     body.message ?? "Ocurrió un error inesperado.",
-    body.details ?? []
+    body.details ?? [],
   );
 }
 
@@ -67,9 +62,7 @@ let onSessionExpired: (() => void) | null = null;
  * Permite al AuthProvider limpiar el estado global
  * cuando el refresh token deja de ser válido.
  */
-export const setSessionExpiredHandler = (
-  handler: (() => void) | null
-): void => {
+export const setSessionExpiredHandler = (handler: (() => void) | null): void => {
   onSessionExpired = handler;
 };
 
@@ -89,11 +82,7 @@ export function refreshSession(): Promise<SessionResponse> {
         credentials: "include",
       });
     } catch {
-      throw new ApiError(
-        0,
-        "NETWORK_ERROR",
-        "No se pudo conectar con el servidor."
-      );
+      throw new ApiError(0, "NETWORK_ERROR", "No se pudo conectar con el servidor.");
     }
 
     if (!res.ok) {
@@ -142,14 +131,9 @@ const PUBLIC_AUTH_ROUTES = new Set([
 export async function apiFetch(
   path: string,
   options: ApiOptions = {},
-  canRetry = true
+  canRetry = true,
 ): Promise<Response> {
-  const {
-    json,
-    body,
-    headers: customHeaders,
-    ...rest
-  } = options;
+  const { json, body, headers: customHeaders, ...rest } = options;
 
   const headers = new Headers(customHeaders);
 
@@ -168,34 +152,19 @@ export async function apiFetch(
       ...rest,
       headers,
       credentials: "include",
-      body:
-        json !== undefined
-          ? JSON.stringify(json)
-          : body,
+      body: json !== undefined ? JSON.stringify(json) : body,
     });
   } catch {
-    throw new ApiError(
-      0,
-      "NETWORK_ERROR",
-      "No se pudo conectar con el servidor."
-    );
+    throw new ApiError(0, "NETWORK_ERROR", "No se pudo conectar con el servidor.");
   }
 
-  if (
-    res.status === 401 &&
-    canRetry &&
-    !PUBLIC_AUTH_ROUTES.has(path)
-  ) {
+  if (res.status === 401 && canRetry && !PUBLIC_AUTH_ROUTES.has(path)) {
     try {
       await refreshSession();
     } catch {
       onSessionExpired?.();
 
-      throw new ApiError(
-        401,
-        "SESSION_EXPIRED",
-        "Tu sesión expiró. Inicia sesión nuevamente."
-      );
+      throw new ApiError(401, "SESSION_EXPIRED", "Tu sesión expiró. Inicia sesión nuevamente.");
     }
 
     return apiFetch(path, options, false);
@@ -212,10 +181,7 @@ export async function apiFetch(
 /* Respuestas JSON                                                    */
 /* ------------------------------------------------------------------ */
 
-export async function api<T>(
-  path: string,
-  options: ApiOptions = {}
-): Promise<T> {
+export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const res = await apiFetch(path, options);
 
   if (res.status === 204) {

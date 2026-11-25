@@ -21,16 +21,11 @@ export interface RegisterRequest {
  *   (`setup` = primera vez, hay que escanear el QR).
  */
 export type LoginResult =
-  | { kind: "session"; user: ApiUser }
-  | { kind: "mfa"; mfaToken: string; setup: boolean };
+  { kind: "session"; user: ApiUser } | { kind: "mfa"; mfaToken: string; setup: boolean };
 
 function openSession(data: LoginResponse): ApiUser {
   if (!data.accessToken || !data.user) {
-    throw new ApiError(
-      500,
-      "INVALID_SESSION",
-      "El servidor no devolvió una sesión válida."
-    );
+    throw new ApiError(500, "INVALID_SESSION", "El servidor no devolvió una sesión válida.");
   }
 
   setAccessToken(data.accessToken);
@@ -92,56 +87,41 @@ export const authService = {
   },
 
   async refresh(): Promise<ApiUser> {
-    const data = await api<SessionResponse>(
-      "/auth/refresh",
-      {
-        method: "POST",
-      }
-    );
+    const data = await api<SessionResponse>("/auth/refresh", {
+      method: "POST",
+    });
 
     setAccessToken(data.accessToken);
 
     return data.user;
   },
 
-  register(data: RegisterRequest
-  ): Promise<MessageResponse> {
-    return api<MessageResponse>("/auth/register",
-      {
-        method: "POST",
-        json: {...data, acceptTerms: true,},
-      }
-    );
+  register(data: RegisterRequest): Promise<MessageResponse> {
+    return api<MessageResponse>("/auth/register", {
+      method: "POST",
+      json: { ...data, acceptTerms: true },
+    });
   },
 
-  verifyEmail(token: string
-  ): Promise<MessageResponse> {
-    return api<MessageResponse>("/auth/verify-email",
-      {
-        method: "POST",
-        json: { token },
-      }
-    );
+  verifyEmail(token: string): Promise<MessageResponse> {
+    return api<MessageResponse>("/auth/verify-email", {
+      method: "POST",
+      json: { token },
+    });
   },
 
-  resendVerification(email: string
-  ): Promise<MessageResponse> {
-    return api<MessageResponse>("/auth/resend-verification",
-      {
-        method: "POST",
-        json: { email },
-      }
-    );
+  resendVerification(email: string): Promise<MessageResponse> {
+    return api<MessageResponse>("/auth/resend-verification", {
+      method: "POST",
+      json: { email },
+    });
   },
 
-  forgotPassword(email: string
-  ): Promise<MessageResponse> {
-    return api<MessageResponse>("/auth/forgot-password",
-      {
-        method: "POST",
-        json: { email },
-      }
-    );
+  forgotPassword(email: string): Promise<MessageResponse> {
+    return api<MessageResponse>("/auth/forgot-password", {
+      method: "POST",
+      json: { email },
+    });
   },
 
   changePassword(currentPassword: string, newPassword: string): Promise<void> {
@@ -151,30 +131,22 @@ export const authService = {
     });
   },
 
-  resetPassword(token: string, newPassword: string
-  ): Promise<MessageResponse> {
-    return api<MessageResponse>("/auth/reset-password",
-      {
-        method: "POST",
-        json: {token, newPassword,
-        },
-      }
-    );
+  resetPassword(token: string, newPassword: string): Promise<MessageResponse> {
+    return api<MessageResponse>("/auth/reset-password", {
+      method: "POST",
+      json: { token, newPassword },
+    });
   },
 
   me(): Promise<ApiUser> {
-    return api<ApiUser>("/users/me"
-    );
+    return api<ApiUser>("/users/me");
   },
 
   async logout(): Promise<void> {
     try {
-      await api<void>(
-        "/auth/logout",
-        {
-          method: "POST",
-        }
-      );
+      await api<void>("/auth/logout", {
+        method: "POST",
+      });
     } finally {
       setAccessToken(null);
     }

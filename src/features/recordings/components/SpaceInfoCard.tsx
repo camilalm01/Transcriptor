@@ -9,11 +9,7 @@ interface SpaceInfoCardProps {
   onShowInvite?: () => void;
 }
 
-export default function SpaceInfoCard({
-  spaceCode,
-  onShowInvite,
-}: SpaceInfoCardProps) {
-
+export default function SpaceInfoCard({ spaceCode, onShowInvite }: SpaceInfoCardProps) {
   const toast = useToast();
 
   const handleCopy = async () => {
@@ -26,55 +22,21 @@ export default function SpaceInfoCard({
   };
 
   return (
-    <div
-      className="
-        rounded-3xl
+    <div className="rounded-3xl border border-(--border) bg-(--surface) py-4 px-6">
+      <div className="flex flex-wrap justify-between">
+        <div className="flex flex-col justify-center gap-1">
+          <p className="text-1xl text-(--text-secondary)">Código de reunión</p>
 
-        border
-        border-(--border)
-
-        bg-(--surface)
-
-        p-5
-      "
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-
-        <div>
-          <p
-            className="
-              text-sm
-              text-(--text-secondary)
-            "
-          >
-            Código de reunión
-          </p>
-
-          <h2
-            className="
-              text-3xl
-              font-bold
-            "
-          >
-            {spaceCode}
-          </h2>
+          <h2 className="text-2xl font-bold">{spaceCode}</h2>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            icon={Copy}
-            onClick={handleCopy}
-          >
+        <div className="flex flex-col gap-2 justify-end">
+          <Button variant="secondary" icon={Copy} onClick={handleCopy}>
             Copiar
           </Button>
 
           {onShowInvite && (
-            <Button
-              variant="secondary"
-              icon={QrCode}
-              onClick={onShowInvite}
-            >
+            <Button variant="secondary" icon={QrCode} onClick={onShowInvite}>
               QR
             </Button>
           )}

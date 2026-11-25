@@ -10,8 +10,8 @@ export default function AccessRequestsPage() {
 
       <div className="space-y-4 p-4">
         <p className="text-sm text-(--text-secondary)">
-          Reuniones a las que pediste unirte. Cuando el dueño te apruebe, aparecerán en
-          tu lista de reuniones.
+          Reuniones a las que pediste unirte. Cuando el dueño te apruebe, aparecerán en tu lista de
+          reuniones.
         </p>
 
         <MembershipRequests emptyMessage="No tienes solicitudes pendientes." />

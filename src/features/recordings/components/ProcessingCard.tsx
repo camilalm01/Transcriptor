@@ -1,6 +1,7 @@
 import { RefreshCw, TriangleAlert } from "lucide-react";
 
 import Button from "../../../shared/components/ui/buttons/Button";
+import { useRecordingActions } from "../hooks/useRecordingActions";
 import type { Recording } from "../types/recordings.types";
 
 const LABEL: Partial<Record<Recording["status"], string>> = {
@@ -12,21 +13,9 @@ const LABEL: Partial<Record<Recording["status"], string>> = {
   SUMMARIZING: "Generando el resumen...",
 };
 
-interface Props {
-  recording: Recording;
-  /** Solo el dueño puede reintentar. */
-  canRetry?: boolean;
-  retrying?: boolean;
-  onRetry?: () => void;
-}
-
-/** Avance del procesamiento, o aviso si falló / quedó incompleta. */
-export default function ProcessingCard({
-  recording,
-  canRetry = false,
-  retrying = false,
-  onRetry,
-}: Props) {
+/** Avance del procesamiento, o aviso si falló / quedó incompleta (solo el dueño puede reintentar). */
+export default function ProcessingCard({ recording }: { recording: Recording }) {
+  const { retry } = useRecordingActions();
   const { status } = recording;
 
   if (status === "FAILED" || status === "PARTIAL") {
@@ -49,12 +38,12 @@ export default function ProcessingCard({
               : "Ocurrió un error durante el procesamiento.")}
         </p>
 
-        {canRetry && onRetry && (
+        {recording.myRole === "OWNER" && (
           <Button
             size="sm"
             icon={RefreshCw}
-            loading={retrying}
-            onClick={onRetry}
+            loading={retry.isPending}
+            onClick={() => retry.mutate(recording.id)}
           >
             Reintentar
           </Button>
@@ -66,10 +55,7 @@ export default function ProcessingCard({
   const label = LABEL[status];
   if (!label) return null;
 
-  const percent = Math.min(
-    100,
-    Math.max(0, Math.round(recording.progress?.percent ?? 0))
-  );
+  const percent = Math.min(100, Math.max(0, Math.round(recording.progress?.percent ?? 0)));
 
   return (
     <div

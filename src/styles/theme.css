@@ -87,7 +87,6 @@
   --highlight-text: #132769;
   --danger: #c8322a;
   --text-on-danger: #ffffff;
-  --danger-surface: #fbeaea;
   --bg: var(--surface);
   --shadow-card: 0 1px 2px rgba(19, 39, 105, 0.06);
 }
@@ -98,7 +97,6 @@
   --highlight-text: #121212;
   --danger: #ff6a5e;
   --text-on-danger: #121212;
-  --danger-surface: #3b1f1f;
   --shadow-card: none;
 }
 
@@ -108,7 +106,6 @@
   --highlight-text: #000000;
   --danger: #ff6a5e;
   --text-on-danger: #000000;
-  --danger-surface: #333333;
   --shadow-card: none;
 }
 

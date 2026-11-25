@@ -3,12 +3,10 @@ import { useState } from "react";
 import Button from "../../../shared/components/ui/buttons/Button";
 
 import { useSpace } from "../hooks/useSpace";
-import {
-  useMemberActions,
-  useMembers,
-  useSpaceSettings,
-} from "../hooks/useSpaceActions";
+import { useMemberActions, useMembers, useSpaceSettings } from "../hooks/useSpaceActions";
 import type { MembershipStatus, SpaceMember } from "../types/spaces.types";
+import Checkbox from "../../../shared/components/ui/forms/Checkbox";
+import Tabs from "../../../shared/components/ui/navigation/Tabs";
 
 type Tab = "pending" | "members" | "others";
 
@@ -121,112 +119,93 @@ export default function MembersPanel({ spaceId }: Props) {
 
   return (
     <div className="space-y-5">
-    {space && space.myRole !== "OWNER" && (
-      <p role="alert" className="text-red-600">
-        Solo el dueño de la reunión puede gestionar usuarios.
-      </p>
-    )}
+      {space && space.myRole !== "OWNER" && (
+        <p role="alert" className="text-red-600">
+          Solo el dueño de la reunión puede gestionar usuarios.
+        </p>
+      )}
 
-    {space?.myRole === "OWNER" && (
-      <label className="flex items-start gap-3 rounded-2xl border border-(--border) bg-(--surface) p-4">
-        <input
-          type="checkbox"
-          className="mt-1 h-5 w-5"
+      {space?.myRole === "OWNER" && (
+        <Checkbox
+          className="rounded-2xl border border-(--border) bg-(--surface) p-4"
           checked={space.settings.liveCaptions ?? true}
           disabled={settings.isPending}
-          onChange={(e) =>
-            settings.mutate({ liveCaptions: e.target.checked })
-          }
-        />
-        <span>
-          <strong>Subtítulos en vivo para los miembros</strong>
-          <span className="block text-sm text-(--text-secondary)">
-            Los miembros aprobados pueden leer la clase mientras grabas.
+          onChange={(e) => settings.mutate({ liveCaptions: e.target.checked })}
+        >
+          <span>
+            <strong>Subtítulos en vivo para los miembros</strong>
+            <span className="block text-sm text-(--text-secondary)">
+              Los miembros aprobados pueden leer la clase mientras grabas.
+            </span>
           </span>
-        </span>
-      </label>
-    )}
+        </Checkbox>
+      )}
 
-    {settings.error && (
-      <p role="alert" className="text-red-600">
-        {settings.error.message}
-      </p>
-    )}
+      {settings.error && (
+        <p role="alert" className="text-red-600">
+          {settings.error.message}
+        </p>
+      )}
 
-    <div role="tablist" aria-label="Estado de los usuarios" className="flex flex-wrap gap-2">
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="tab"
-          aria-selected={tab === t.id}
-          onClick={() => setTab(t.id)}
-          className={`min-h-11 min-w-28 flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${
-            tab === t.id
-              ? "bg-(--primary) text-(--text-on-primary)"
-              : "border border-(--border) bg-(--surface)"
-          }`}
+      <Tabs
+        label="Estado de los usuarios"
+        value={tab}
+        options={tabs.map((t) => ({ value: t.id, label: `${t.label} (${t.count})` }))}
+        onChange={setTab}
+      />
+
+      {tab === "pending" && pending.length > 1 && (
+        <Button
+          fullWidth
+          disabled={busy}
+          onClick={() =>
+            bulk.mutate({
+              action: "approve",
+              userIds: pending.slice(0, 100).map((m) => m.userId),
+            })
+          }
         >
-          {t.label} ({t.count})
-        </button>
-      ))}
-    </div>
+          Aprobar todas ({Math.min(pending.length, 100)})
+        </Button>
+      )}
 
-    {tab === "pending" && pending.length > 1 && (
-      <Button
-        fullWidth
-        disabled={busy}
-        onClick={() =>
-          bulk.mutate({
-            action: "approve",
-            userIds: pending.slice(0, 100).map((m) => m.userId),
-          })
-        }
-      >
-        Aprobar todas ({Math.min(pending.length, 100)})
-      </Button>
-    )}
+      {isLoading && <p role="status">Cargando usuarios...</p>}
 
-    {isLoading && <p role="status">Cargando usuarios...</p>}
+      {error && (
+        <p role="alert" className="text-red-600">
+          {error.message}
+        </p>
+      )}
 
-    {error && (
-      <p role="alert" className="text-red-600">
-        {error.message}
-      </p>
-    )}
+      {actionError && (
+        <p role="alert" className="text-red-600">
+          {actionError.message}
+        </p>
+      )}
 
-    {actionError && (
-      <p role="alert" className="text-red-600">
-        {actionError.message}
-      </p>
-    )}
+      {!isLoading && visible.length === 0 && (
+        <p className="text-center text-(--text-secondary)">No hay usuarios en esta lista.</p>
+      )}
 
-    {!isLoading && visible.length === 0 && (
-      <p className="text-center text-(--text-secondary)">
-        No hay usuarios en esta lista.
-      </p>
-    )}
+      <ul className="space-y-3">
+        {visible.map((m) => (
+          <li
+            key={m.userId}
+            className="space-y-3 rounded-2xl border border-(--border) bg-(--surface) p-4"
+          >
+            <div>
+              <p className="font-semibold">{m.name}</p>
+              <p className="text-sm text-(--text-secondary)">{m.email}</p>
+              <p className="text-sm text-(--text-secondary)">
+                {STATUS_LABEL[m.status]} · {new Date(m.requestedAt).toLocaleDateString()}
+                {m.requestCount > 1 && ` · ${m.requestCount} solicitudes`}
+              </p>
+            </div>
 
-    <ul className="space-y-3">
-      {visible.map((m) => (
-        <li
-          key={m.userId}
-          className="space-y-3 rounded-2xl border border-(--border) bg-(--surface) p-4"
-        >
-          <div>
-            <p className="font-semibold">{m.name}</p>
-            <p className="text-sm text-(--text-secondary)">{m.email}</p>
-            <p className="text-sm text-(--text-secondary)">
-              {STATUS_LABEL[m.status]} ·{" "}
-              {new Date(m.requestedAt).toLocaleDateString()}
-              {m.requestCount > 1 && ` · ${m.requestCount} solicitudes`}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">{renderActions(m)}</div>
-        </li>
-      ))}
-    </ul>
+            <div className="flex flex-wrap gap-2">{renderActions(m)}</div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

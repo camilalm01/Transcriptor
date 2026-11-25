@@ -3,7 +3,7 @@ import type { KeyboardEvent } from "react";
 
 import { cn } from "../../../utils/cn";
 
-export interface TabOption<T extends string> {
+interface TabOption<T extends string> {
   value: T;
   label: string;
 }
@@ -14,6 +14,8 @@ interface TabsProps<T extends string> {
   options: TabOption<T>[];
   label: string;
   className?: string;
+  /** Las pestañas se reparten el ancho en una sola fila (para pocas pestañas de texto corto). */
+  singleRow?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export default function Tabs<T extends string>({
   options,
   label,
   className,
+  singleRow = false,
 }: TabsProps<T>) {
   const id = useId();
 
@@ -47,8 +50,9 @@ export default function Tabs<T extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        "flex flex-wrap gap-1 rounded-2xl bg-(--surface-hover) p-1",
-        className
+        "flex gap-1 rounded-2xl bg-(--surface-hover) p-1",
+        !singleRow && "flex-wrap",
+        className,
       )}
     >
       {options.map((option) => {
@@ -64,10 +68,11 @@ export default function Tabs<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
-              "min-h-12 min-w-28 flex-1 rounded-xl px-3 text-base font-semibold transition",
+              "min-h-12 flex-1 rounded-xl px-3 text-base font-semibold transition",
+              singleRow ? "min-w-0 px-1" : "min-w-28",
               selected
                 ? "bg-(--primary) text-(--text-on-primary) shadow"
-                : "text-(--text-secondary)"
+                : "text-(--text-secondary)",
             )}
           >
             {option.label}

@@ -38,24 +38,19 @@ export default function RecordingTimer({
   return (
     <section
       aria-label="Tiempo de grabación"
-      className="space-y-3"
+      className="space-y-3 justify-center text-center text-(--live-text) sm:space-y-4"
     >
       <p
         className={cn(
           "font-bold leading-none tracking-tight tabular-nums text-(--live-text)",
-          isSimple ? "text-7xl sm:text-8xl" : "text-6xl sm:text-7xl"
+          isSimple ? "text-7xl sm:text-8xl" : "text-6xl sm:text-7xl",
         )}
       >
         <span className="sr-only">Tiempo grabado: </span>
         {formatTime(seconds)}
       </p>
 
-      <p
-        className={cn(
-          "text-(--live-text-secondary)",
-          isSimple ? "text-xl" : "text-lg"
-        )}
-      >
+      <p className={cn("text-(--live-text-secondary)", isSimple ? "text-xl" : "text-lg")}>
         de {formatTime(maxSeconds)} disponibles
       </p>
 
@@ -66,15 +61,7 @@ export default function RecordingTimer({
         aria-valuemax={maxSeconds}
         aria-valuenow={used}
         aria-valuetext={`${formatTime(seconds)} de ${formatTime(maxSeconds)}`}
-        className="
-          h-3
-          w-full
-          overflow-hidden
-          rounded-full
-          border
-          border-(--live-track-border)
-          bg-(--live-track)
-        "
+        className="h-3 w-full overflow-hidden rounded-full border border-(--live-track-border) bg-(--live-track)"
       >
         <div
           className="h-full rounded-full bg-(--live-progress) transition-[width] duration-500"
@@ -83,10 +70,7 @@ export default function RecordingTimer({
       </div>
 
       {nearLimit && (
-        <p
-          role="status"
-          className="text-lg font-semibold text-(--live-text)"
-        >
+        <p role="status" className="text-lg font-semibold text-(--live-text)">
           {remaining === 0
             ? "Llegaste al tiempo máximo."
             : `Quedan ${Math.ceil(remaining / 60)} min.`}

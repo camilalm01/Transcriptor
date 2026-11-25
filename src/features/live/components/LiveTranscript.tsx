@@ -32,10 +32,7 @@ export default function LiveTranscript({
   const ref = useRef<HTMLDivElement>(null);
   const [follow, setFollow] = useState(true);
 
-  const words = useMemo(
-    () => segments.map((s) => s.text.split(/\s+/).filter(Boolean)),
-    [segments]
-  );
+  const words = useMemo(() => segments.map((s) => s.text.split(/\s+/).filter(Boolean)), [segments]);
   const total = useMemo(() => words.reduce((n, w) => n + w.length, 0), [words]);
   const shown = useFlowingCount(total, live);
   const revealing = shown < total;
@@ -69,40 +66,28 @@ export default function LiveTranscript({
         className="flex h-[55dvh] flex-col overflow-y-auto rounded-3xl border border-(--border) bg-(--surface) p-5"
       >
         {segments.length === 0 && (
-          <div className="m-auto max-w-sm text-center text-(--text-secondary)">
-            {emptyContent}
-          </div>
+          <div className="m-auto max-w-sm text-center text-(--text-secondary)">{emptyContent}</div>
         )}
 
-        {visibleSegments(segments, words, shown).map(
-          ({ segment, index, text, fresh }) => (
-            <p
-              key={`${segment.start}-${index}`}
-              className={`${textClass} mb-3 font-medium leading-relaxed ${
-                index === segments.length - 1
-                  ? "text-(--text-primary)"
-                  : "text-(--text-secondary)"
-              } ${index === 0 ? "mt-auto" : ""}`}
-            >
-              {text}
-              {fresh && (
-                <>
-                  {text && " "}
-                  <span key={shown} className="animate-[fadeIn_260ms_ease-out]">
-                    {fresh}
-                  </span>
-                </>
-              )}
-            </p>
-          )
-        )}
+        {visibleSegments(segments, words, shown).map(({ segment, index, text, fresh }) => (
+          <p
+            key={`${segment.start}-${index}`}
+            className={`${textClass} mb-3 font-medium leading-relaxed ${index === segments.length - 1 ? "text-(--text-primary)" : "text-(--text-secondary)"} ${index === 0 ? "mt-auto" : ""}`}
+          >
+            {text}
+            {fresh && (
+              <>
+                {text && " "}
+                <span key={shown} className="animate-[fadeIn_260ms_ease-out]">
+                  {fresh}
+                </span>
+              </>
+            )}
+          </p>
+        ))}
 
         {live && segments.length > 0 && !revealing && (
-          <span
-            role="img"
-            aria-label="Llegando más texto"
-            className="inline-flex gap-1.5 py-1"
-          >
+          <span role="img" aria-label="Llegando más texto" className="inline-flex gap-1.5 py-1">
             {[0, 1, 2].map((i) => (
               <i
                 key={i}

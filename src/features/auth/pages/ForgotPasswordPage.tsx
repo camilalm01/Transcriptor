@@ -26,9 +26,7 @@ export default function ForgotPasswordPage() {
       const r = await authService.forgotPassword(email.trim());
       setMessage(r.message);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "No fue posible enviar el correo."
-      );
+      setError(err instanceof Error ? err.message : "No fue posible enviar el correo.");
     } finally {
       setIsLoading(false);
     }
@@ -37,22 +35,26 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout>
       <div className="w-full px-6 py-6">
-        <h1 className="mb-4 text-center text-3xl font-bold">
-          Recuperar contraseña
-        </h1>
+        <h1 className="mb-4 text-center text-3xl font-bold">Recuperar contraseña</h1>
 
         <p className="mb-6 text-center text-(--text-secondary)">
           Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
         </p>
 
         {error && (
-          <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+          >
             {error}
           </div>
         )}
 
         {message && (
-          <div role="status" className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div
+            role="status"
+            className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+          >
             {message}
           </div>
         )}

@@ -47,7 +47,11 @@ export const AUDIT_ACTIONS: Record<
   USER_SUSPENDED: { label: "Usuario suspendido", tone: "red", group: "admin" },
   USER_REACTIVATED: { label: "Usuario reactivado", tone: "green", group: "admin" },
   QUOTA_CHANGED: { label: "Cuota cambiada", tone: "blue", group: "admin" },
-  ADMIN_SESSIONS_REVOKED: { label: "Sesiones cerradas por el admin", tone: "orange", group: "admin" },
+  ADMIN_SESSIONS_REVOKED: {
+    label: "Sesiones cerradas por el admin",
+    tone: "orange",
+    group: "admin",
+  },
   SPACE_DISABLED: { label: "Espacio desactivado", tone: "red", group: "admin" },
   SPACE_ENABLED: { label: "Espacio reactivado", tone: "green", group: "admin" },
   RECORDING_DISABLED: { label: "Grabación desactivada", tone: "red", group: "admin" },
@@ -62,7 +66,11 @@ export const AUDIT_ACTIONS: Record<
   ACCOUNT_LOCKED: { label: "Cuenta bloqueada temporalmente", tone: "red", group: "security" },
   REFRESH_REUSE_DETECTED: { label: "Posible robo de sesión", tone: "red", group: "security" },
   SESSIONS_REVOKED: { label: "Cerró sus otras sesiones", tone: "gray", group: "security" },
-  PASSWORD_RESET_REQUESTED: { label: "Pidió restablecer la contraseña", tone: "gray", group: "security" },
+  PASSWORD_RESET_REQUESTED: {
+    label: "Pidió restablecer la contraseña",
+    tone: "gray",
+    group: "security",
+  },
   PASSWORD_RESET: { label: "Contraseña restablecida", tone: "orange", group: "security" },
   PASSWORD_CHANGED: { label: "Contraseña cambiada", tone: "gray", group: "security" },
   USER_REGISTERED: { label: "Cuenta creada", tone: "blue", group: "account" },
@@ -73,8 +81,7 @@ export const AUDIT_ACTIONS: Record<
   RECORDING_ASSEMBLY_FAILED: { label: "Fallo al unir el audio", tone: "red", group: "content" },
 };
 
-export const auditLabel = (action: string) =>
-  AUDIT_ACTIONS[action]?.label ?? action;
+export const auditLabel = (action: string) => AUDIT_ACTIONS[action]?.label ?? action;
 
 export const TARGET_LABEL: Record<string, string> = {
   User: "Usuario",
@@ -108,8 +115,7 @@ export const fmtUsd = (n: number) =>
     currency: "USD",
     maximumFractionDigits: n < 1 ? 4 : 2,
   });
-export const fmtPct = (n: number) =>
-  `${n.toLocaleString("es-EC", { maximumFractionDigits: 1 })} %`;
+export const fmtPct = (n: number) => `${n.toLocaleString("es-EC", { maximumFractionDigits: 1 })} %`;
 export const sum = (values: Record<string, number | undefined>) =>
   Object.values(values).reduce<number>((a, b) => a + (b ?? 0), 0);
 

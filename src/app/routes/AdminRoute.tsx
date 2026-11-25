@@ -1,7 +1,7 @@
-import { Navigate, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
+
 import { useAuth } from "../../contexts/auth/useAuth";
-import PageLoader from "../../shared/components/ui/feedback/PageLoader";
+import RequireSession from "./RequireSession";
 
 interface AdminRouteProps {
   children: ReactNode;
@@ -14,22 +14,7 @@ interface AdminRouteProps {
  * A cualquier otro usuario se le responde como si la ruta no existiera.
  */
 export default function AdminRoute({ children, notFound }: AdminRouteProps) {
-  const { isAuthenticated, loading, user } = useAuth();
-  const location = useLocation();
+  const { user } = useAuth();
 
-  if (loading) {
-    return <PageLoader fullScreen />;
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to="/"
-        replace
-        state={{ from: `${location.pathname}${location.search}` }}
-      />
-    );
-  }
-
-  return user?.role === "SUPERADMIN" ? children : notFound;
+  return <RequireSession>{user?.role === "SUPERADMIN" ? children : notFound}</RequireSession>;
 }

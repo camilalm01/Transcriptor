@@ -33,11 +33,7 @@ export default function VerifyEmailPage() {
         setStatus("ok");
       })
       .catch((error: unknown) => {
-        setMessage(
-          error instanceof Error
-            ? error.message
-            : "No fue posible verificar el correo."
-        );
+        setMessage(error instanceof Error ? error.message : "No fue posible verificar el correo.");
         setStatus("error");
       });
   }, [token]);
@@ -47,26 +43,35 @@ export default function VerifyEmailPage() {
     if (status !== "ok" || authLoading || !isAuthenticated || refreshedUser.current) return;
     refreshedUser.current = true;
 
-    authService.me().then(login).catch(() => {
-      // no es crítico: se actualizará en el próximo inicio de sesión
-    });
+    authService
+      .me()
+      .then(login)
+      .catch(() => {
+        // no es crítico: se actualizará en el próximo inicio de sesión
+      });
   }, [status, authLoading, isAuthenticated, login]);
 
   return (
     <AuthLayout>
-      <div className="w-full px-6 py-6 text-center space-y-6">
+      <div className="w-full px-6 py-6 text-center space-y-3">
         <h1 className="text-3xl font-bold">Verificar correo</h1>
 
         {status === "loading" && (
-          <p role="status" aria-live="polite">Verificando...</p>
+          <p role="status" aria-live="polite">
+            Verificando...
+          </p>
         )}
 
         {status === "ok" && (
-          <p role="status" className="text-green-700">{message}</p>
+          <p role="status" className="text-green-700">
+            {message}
+          </p>
         )}
 
         {status === "error" && (
-          <p role="alert" className="text-red-600">{message}</p>
+          <p role="alert" className="text-red-600">
+            {message}
+          </p>
         )}
 
         {status !== "loading" && (

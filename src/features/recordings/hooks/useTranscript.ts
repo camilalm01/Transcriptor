@@ -7,11 +7,7 @@ import { queryKeys } from "../../../lib/queryKeys";
  * Transcripción de una grabación.
  * `version: "original"` (solo dueño) trae la de la IA, sin las correcciones.
  */
-export function useTranscript(
-  recordingId?: string,
-  version?: "original",
-  enabled = true
-) {
+export function useTranscript(recordingId?: string, version?: "original", enabled = true) {
   return useQuery({
     queryKey: queryKeys.recordings.transcript(recordingId, version),
 

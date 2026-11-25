@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { isDiscarded } from "../../features/recording/engine/discardedRecordings";
 import { useToast } from "../toast/useToast";
 import { useSocketEvent } from "./useSocketEvent";
 import type {
@@ -34,7 +35,7 @@ export function useRealtimeNotifications() {
       title: `${event.user.name} pidió unirse`,
       body: event.spaceName,
       link: { to: `/spaces/${event.spaceId}/members`, label: "Revisar solicitud" },
-    })
+    }),
   );
 
   // Solicitante o miembro: el dueño decidió.
@@ -60,31 +61,39 @@ export function useRealtimeNotifications() {
         to: `/spaces/${event.spaceId}/live/${event.recordingId}`,
         label: "Seguir en vivo",
       },
-    })
+    }),
   );
 
-  useSocketEvent<RecordingDoneEvent>("recording.transcribed", (event) =>
+  useSocketEvent<RecordingDoneEvent>("recording.transcribed", (event) => {
+    if (isDiscarded(event.recordingId)) return;
+
     toast({
       tone: "success",
       title: "La transcripción está lista",
       body: event.title,
       link: { to: `/recordings/${event.recordingId}/transcript`, label: "Ver transcripción" },
-    })
-  );
+    });
+  });
 
-  useSocketEvent<RecordingDoneEvent>("recording.ready", (event) =>
+  useSocketEvent<RecordingDoneEvent>("recording.ready", (event) => {
+    if (isDiscarded(event.recordingId)) return;
+
     toast({
       tone: "success",
       title: "Tu resumen está listo",
       body: event.title,
       link: { to: `/recordings/${event.recordingId}/summary`, label: "Abrir resumen" },
-    })
-  );
+    });
+  });
 
   // Una grabación falló al procesarse: la persona debe enterarse sin abrir la lista.
   useSocketEvent<RecordingStatusEvent>("recording.status", (event) => {
     // El servidor repite el estado en cada fragmento: se avisa una sola vez por grabación.
-    if (event.status === "FAILED" && !failed.current.has(event.recordingId)) {
+    if (
+      event.status === "FAILED" &&
+      !failed.current.has(event.recordingId) &&
+      !isDiscarded(event.recordingId)
+    ) {
       failed.current.add(event.recordingId);
 
       toast({

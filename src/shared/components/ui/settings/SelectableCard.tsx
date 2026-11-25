@@ -30,9 +30,7 @@ export default function SelectableCard({
       className={cn(
         "flex w-full items-center justify-between gap-4 rounded-3xl border-2 p-5 text-left",
         "text-(--text) transition active:scale-[0.99]",
-        selected
-          ? "border-(--primary) bg-(--primary-surface)"
-          : "border-(--border) bg-(--surface)"
+        selected ? "border-(--primary) bg-(--primary-surface)" : "border-(--border) bg-(--surface)",
       )}
     >
       <div className="flex min-w-0 items-center gap-4">
@@ -41,9 +39,7 @@ export default function SelectableCard({
         <div className="min-w-0">
           <h3 className="text-xl font-bold">{title}</h3>
 
-          {description && (
-            <p className="mt-1 text-sm text-(--text-secondary)">{description}</p>
-          )}
+          {description && <p className="mt-1 text-sm text-(--text-secondary)">{description}</p>}
         </div>
       </div>
 
@@ -53,7 +49,7 @@ export default function SelectableCard({
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2",
           selected
             ? "border-(--primary) bg-(--primary) text-(--text-on-primary)"
-            : "border-(--border)"
+            : "border-(--border)",
         )}
       >
         {selected && <Check size={22} strokeWidth={3} />}

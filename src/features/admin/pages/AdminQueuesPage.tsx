@@ -3,17 +3,8 @@ import { useState } from "react";
 import Button from "../../../shared/components/ui/buttons/Button";
 import ConfirmModal from "../../../shared/components/ui/modals/ConfirmModal";
 import Modal from "../../../shared/components/ui/modals/Modal";
-import {
-  AdminHeader,
-  AdminRow,
-  Notice,
-} from "../components/AdminParts";
-import {
-  useAdminQueues,
-  useDiscardFailed,
-  useFailedJobs,
-  useRetryFailed,
-} from "../hooks/useAdmin";
+import { AdminHeader, AdminRow, Notice } from "../components/AdminParts";
+import { useAdminQueues, useDiscardFailed, useFailedJobs, useRetryFailed } from "../hooks/useAdmin";
 import type { FailedJob, QueueCounts } from "../types/admin.types";
 import {
   QUEUE_INFO,
@@ -36,9 +27,7 @@ export default function AdminQueuesPage() {
   const queues = useAdminQueues(5_000);
   const [open, setOpen] = useState<string | null>(null);
 
-  const names = queues.data
-    ? Object.keys(queues.data).sort((a, b) => rank(a) - rank(b))
-    : [];
+  const names = queues.data ? Object.keys(queues.data).sort((a, b) => rank(a) - rank(b)) : [];
 
   return (
     <div className="space-y-4">
@@ -56,12 +45,7 @@ export default function AdminQueuesPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {names.map((n) => (
-            <QueueCard
-              key={n}
-              name={n}
-              counts={queues.data[n]}
-              onShowFailed={() => setOpen(n)}
-            />
+            <QueueCard key={n} name={n} counts={queues.data[n]} onShowFailed={() => setOpen(n)} />
           ))}
         </div>
       )}
@@ -77,15 +61,7 @@ export default function AdminQueuesPage() {
   );
 }
 
-function Count({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone?: string;
-}) {
+function Count({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
     <div>
       <p className="text-xs text-(--text-secondary)">{label}</p>
@@ -106,9 +82,7 @@ function QueueCard({
   return (
     <section className="rounded-2xl border border-(--border) bg-(--surface) p-5">
       <h2 className="font-semibold">{queueLabel(name)}</h2>
-      <p className="mb-4 text-sm text-(--text-secondary)">
-        {QUEUE_INFO[name]?.detail ?? name}
-      </p>
+      <p className="mb-4 text-sm text-(--text-secondary)">{QUEUE_INFO[name]?.detail ?? name}</p>
 
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         <Count label="En espera" value={c.waiting + c.prioritized} />
@@ -147,11 +121,7 @@ function FailedJobs({ name, onEmpty }: { name: string; onEmpty: () => void }) {
   const { items, total } = failed.data;
 
   if (!items.length) {
-    return (
-      <p className="text-(--text-secondary)">
-        No quedan trabajos fallidos en esta cola.
-      </p>
-    );
+    return <p className="text-(--text-secondary)">No quedan trabajos fallidos en esta cola.</p>;
   }
 
   const orphans = items.filter((j) => j.recording && !j.recording.exists);
@@ -185,12 +155,7 @@ function FailedJobs({ name, onEmpty }: { name: string; onEmpty: () => void }) {
 
         <section className="overflow-hidden rounded-2xl border border-(--border)">
           {items.map((j) => (
-            <FailedRow
-              key={j.id}
-              job={j}
-              busy={busy}
-              onDiscard={() => setConfirm(j.id)}
-            />
+            <FailedRow key={j.id} job={j} busy={busy} onDiscard={() => setConfirm(j.id)} />
           ))}
         </section>
       </div>
@@ -297,9 +262,7 @@ function FailedRow({
     >
       <p className="truncate font-medium">{title}</p>
       <p className="truncate text-sm text-(--text-secondary)">{detail}</p>
-      {j.failedReason && (
-        <p className="break-words text-xs text-red-600">{j.failedReason}</p>
-      )}
+      {j.failedReason && <p className="break-words text-xs text-red-600">{j.failedReason}</p>}
     </AdminRow>
   );
 }

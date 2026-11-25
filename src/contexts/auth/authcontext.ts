@@ -2,9 +2,7 @@ import { createContext } from "react";
 
 import type { ApiUser } from "../../api/types";
 
-export type UserRole =
-| "speaker"
-| "viewer";
+export type UserRole = "speaker" | "viewer";
 
 export type AuthUser = ApiUser;
 
@@ -19,6 +17,4 @@ export interface AuthContextType {
   setRole: (role: UserRole) => void;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);

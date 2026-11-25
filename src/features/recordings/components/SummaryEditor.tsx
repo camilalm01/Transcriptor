@@ -4,6 +4,7 @@ import { Plus, X } from "lucide-react";
 
 import Button from "../../../shared/components/ui/buttons/Button";
 import type { SummaryContent } from "../types/recordings.types";
+import Textarea from "../../../shared/components/ui/forms/Textarea";
 
 interface Props {
   initial: SummaryContent;
@@ -13,8 +14,7 @@ interface Props {
   onCancel: () => void;
 }
 
-const FIELD =
-  "w-full rounded-xl border border-(--border) bg-(--surface) px-3 py-2 text-(--text)";
+const FIELD = "w-full rounded-xl border border-(--border) bg-(--surface) px-3 py-2 text-(--text)";
 
 const lines = (text: string) =>
   text
@@ -50,21 +50,13 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
  * Editor del resumen (solo dueño). Guardar crea una VERSIÓN NUEVA (source: EDITED):
  * las anteriores no se pierden y se pueden restaurar desde "Versiones".
  */
-export default function SummaryEditor({
-  initial,
-  saving,
-  error,
-  onSave,
-  onCancel,
-}: Props) {
+export default function SummaryEditor({ initial, saving, error, onSave, onCancel }: Props) {
   const [content, setContent] = useState<SummaryContent>(initial);
 
   // Los campos de varias líneas se editan como texto y se convierten al guardar.
   const [questions, setQuestions] = useState(initial.preguntasDeRepaso.join("\n"));
   const [keywords, setKeywords] = useState(initial.palabrasClave.join(", "));
-  const [points, setPoints] = useState(
-    initial.temas.map((t) => t.puntosClave.join("\n"))
-  );
+  const [points, setPoints] = useState(initial.temas.map((t) => t.puntosClave.join("\n")));
 
   const set = <K extends keyof SummaryContent>(key: K, value: SummaryContent[K]) =>
     setContent((prev) => ({ ...prev, [key]: value }));
@@ -72,13 +64,13 @@ export default function SummaryEditor({
   const setAt = <K extends ListKey>(
     key: K,
     index: number,
-    patch: Partial<SummaryContent[K][number]>
+    patch: Partial<SummaryContent[K][number]>,
   ) =>
     set(
       key,
       content[key].map((item, i) =>
-        i === index ? { ...item, ...patch } : item
-      ) as SummaryContent[K]
+        i === index ? { ...item, ...patch } : item,
+      ) as SummaryContent[K],
     );
 
   const removeAt = (key: ListKey, index: number) =>
@@ -121,9 +113,9 @@ export default function SummaryEditor({
       )}
 
       <Group label="Resumen general">
-        <textarea
+        <Textarea
           rows={5}
-          className={FIELD}
+          className="rounded-xl px-3 py-2"
           value={content.resumenGeneral}
           onChange={(e) => set("resumenGeneral", e.target.value)}
           aria-label="Resumen general"
@@ -159,14 +151,12 @@ export default function SummaryEditor({
               />
             </div>
 
-            <textarea
+            <Textarea
               rows={3}
-              className={FIELD}
+              className="rounded-xl px-3 py-2"
               value={points[i] ?? ""}
               onChange={(e) =>
-                setPoints((prev) =>
-                  prev.map((v, j) => (j === i ? e.target.value : v))
-                )
+                setPoints((prev) => prev.map((v, j) => (j === i ? e.target.value : v)))
               }
               aria-label="Puntos clave, uno por línea"
               placeholder="Un punto clave por línea"
@@ -204,9 +194,7 @@ export default function SummaryEditor({
             <input
               className={`${FIELD} w-40 shrink-0`}
               value={tarea.fecha ?? ""}
-              onChange={(e) =>
-                setAt("tareasYFechas", i, { fecha: e.target.value || null })
-              }
+              onChange={(e) => setAt("tareasYFechas", i, { fecha: e.target.value || null })}
               aria-label="Fecha"
               placeholder="Fecha"
             />
@@ -220,10 +208,7 @@ export default function SummaryEditor({
           variant="secondary"
           icon={Plus}
           onClick={() =>
-            set("tareasYFechas", [
-              ...content.tareasYFechas,
-              { descripcion: "", fecha: null },
-            ])
+            set("tareasYFechas", [...content.tareasYFechas, { descripcion: "", fecha: null }])
           }
         >
           Añadir tarea
@@ -258,10 +243,7 @@ export default function SummaryEditor({
           variant="secondary"
           icon={Plus}
           onClick={() =>
-            set("definiciones", [
-              ...content.definiciones,
-              { termino: "", definicion: "" },
-            ])
+            set("definiciones", [...content.definiciones, { termino: "", definicion: "" }])
           }
         >
           Añadir definición
@@ -269,9 +251,9 @@ export default function SummaryEditor({
       </Group>
 
       <Group label="Preguntas de repaso (una por línea)">
-        <textarea
+        <Textarea
           rows={4}
-          className={FIELD}
+          className="rounded-xl px-3 py-2"
           value={questions}
           onChange={(e) => setQuestions(e.target.value)}
           aria-label="Preguntas de repaso, una por línea"

@@ -37,10 +37,7 @@ const SPOKEN: Record<RecordingState, string> = {
  * Estado de la grabación. Se anuncia de tres formas: texto visible, lector de
  * pantalla (role="status" + aria-live) y voz por el altavoz en cada cambio.
  */
-export default function RecordingStatus({
-  state,
-  pendingChunks = 0,
-}: RecordingStatusProps) {
+export default function RecordingStatus({ state, pendingChunks = 0 }: RecordingStatusProps) {
   useEffect(() => {
     speak(SPOKEN[state]);
   }, [state]);
@@ -49,22 +46,7 @@ export default function RecordingStatus({
     <div
       role="status"
       aria-live="assertive"
-      className="
-        flex
-        flex-col
-        items-center
-        gap-1
-        rounded-2xl
-        border
-        border-(--live-track-border)
-        bg-(--live-pill)
-        px-4
-        py-3
-        text-center
-        text-lg
-        font-semibold
-        text-(--live-text)
-      "
+      className="flex flex-col items-center gap-1 rounded-2xl border border-(--live-track-border) bg-(--live-pill) px-4 py-3 text-center text-lg font-semibold text-(--live-text)"
     >
       <span className="inline-flex items-center gap-2">
         <span aria-hidden="true" className={`h-3 w-3 rounded-full ${DOT[state]}`} />

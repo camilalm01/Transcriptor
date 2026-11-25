@@ -5,25 +5,14 @@ import MainLayout from "../../../app/layouts/MainLayout";
 import Header from "../../../shared/components/ui/navigation/Header";
 import Button from "../../../shared/components/ui/buttons/Button";
 import ConfirmModal from "../../../shared/components/ui/modals/ConfirmModal";
-import {
-  DAY_MS,
-  RETENTION_DAYS,
-  retentionEnd,
-  timeAgo,
-} from "../../../shared/utils/format";
+import { DAY_MS, RETENTION_DAYS, retentionEnd, timeAgo } from "../../../shared/utils/format";
 import { useTrash, useTrashActions } from "../hooks/useTrash";
 import type { Recording } from "../types/recordings.types";
 
-type Pending =
-  | { kind: "one"; recording: Recording }
-  | { kind: "all"; items: Recording[] }
-  | null;
+type Pending = { kind: "one"; recording: Recording } | { kind: "all"; items: Recording[] } | null;
 
 const daysLeft = (deletedAt: string) =>
-  Math.max(
-    0,
-    Math.ceil((retentionEnd(deletedAt).getTime() - Date.now()) / DAY_MS)
-  );
+  Math.max(0, Math.ceil((retentionEnd(deletedAt).getTime() - Date.now()) / DAY_MS));
 
 /**
  * Papelera: grabaciones borradas por el dueño. Se eliminan solas a los
@@ -53,8 +42,8 @@ export default function TrashPage() {
 
       <div className="space-y-5 p-5">
         <p className="text-(--text-secondary)">
-          Lo que borres se elimina definitivamente a los {RETENTION_DAYS} días.
-          Puedes restaurarlo antes.
+          Lo que borres se elimina definitivamente a los {RETENTION_DAYS} días. Puedes restaurarlo
+          antes.
         </p>
 
         {items.length > 0 && (
@@ -96,9 +85,7 @@ export default function TrashPage() {
 
         <ul className="space-y-3">
           {items.map((recording) => {
-            const left = recording.deletedAt
-              ? daysLeft(recording.deletedAt)
-              : RETENTION_DAYS;
+            const left = recording.deletedAt ? daysLeft(recording.deletedAt) : RETENTION_DAYS;
 
             return (
               <li
@@ -113,14 +100,11 @@ export default function TrashPage() {
 
                     <p className="text-sm text-(--text-secondary)">
                       {recording.space?.name ?? "Personal"}
-                      {recording.deletedAt &&
-                        ` · eliminada ${timeAgo(recording.deletedAt)}`}
+                      {recording.deletedAt && ` · eliminada ${timeAgo(recording.deletedAt)}`}
                     </p>
 
                     <p
-                      className={`text-sm ${
-                        left <= 7 ? "text-red-600" : "text-(--text-secondary)"
-                      }`}
+                      className={`text-sm ${left <= 7 ? "text-red-600" : "text-(--text-secondary)"}`}
                     >
                       Se borra en {left} {left === 1 ? "día" : "días"}
                     </p>
@@ -155,8 +139,7 @@ export default function TrashPage() {
 
         <p className="flex items-start gap-2 text-sm text-(--text-secondary)">
           <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          Al restaurar una grabación vuelve a su reunión con la misma visibilidad
-          que tenía.
+          Al restaurar una grabación vuelve a su reunión con la misma visibilidad que tenía.
         </p>
       </div>
 

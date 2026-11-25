@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowLeft, Check, History, Pencil, Play, RefreshCw } from "lucide-react";
+import { Check, History, Pencil, Play, RefreshCw } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import Button from "../../../shared/components/ui/buttons/Button";
 import { hmsToSec } from "../../../shared/utils/format";
 import ProcessingCard from "../components/ProcessingCard";
+import RecordingPageShell from "../components/RecordingPageShell";
 import RegenerateModal from "../components/RegenerateModal";
 import SummaryEditor from "../components/SummaryEditor";
 import { useRecordingActions } from "../hooks/useRecordingActions";
@@ -41,18 +42,9 @@ export default function SummaryPage() {
   const { data: summary, isLoading, error } = useSummary(recordingId, version, ready);
   const { data: versions = [] } = useSummaryVersions(recordingId, isOwner && ready);
 
-  const { editSummary, retry } = useRecordingActions();
+  const { editSummary } = useRecordingActions();
 
-  const back = (
-    <button
-      type="button"
-      onClick={() => navigate(-1)}
-      className="flex min-h-12 items-center gap-2"
-    >
-      <ArrowLeft size={20} />
-      Volver
-    </button>
-  );
+  const title = "Resumen de " + (recording?.title ?? "Volver");
 
   if (!recording) {
     return <div className="p-5">Cargando...</div>;
@@ -61,16 +53,9 @@ export default function SummaryPage() {
   // Todavía procesando (o falló): se muestra el avance en vez de un resumen vacío
   if (!ready) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6 p-5">
-        {back}
-
-        <ProcessingCard
-          recording={recording}
-          canRetry={isOwner}
-          retrying={retry.isPending}
-          onRetry={() => retry.mutate(recording.id)}
-        />
-      </div>
+      <RecordingPageShell title={title}>
+        <ProcessingCard recording={recording} />
+      </RecordingPageShell>
     );
   }
 
@@ -80,11 +65,9 @@ export default function SummaryPage() {
 
   if (error || !summary) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6 p-5">
-        {back}
-
+      <RecordingPageShell title={title}>
         <p role="alert">{error?.message ?? "No hay resumen."}</p>
-      </div>
+      </RecordingPageShell>
     );
   }
 
@@ -94,9 +77,7 @@ export default function SummaryPage() {
 
   if (editing) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6 p-5">
-        {back}
-
+      <RecordingPageShell title={title}>
         <SummaryEditor
           initial={content}
           saving={editSummary.isPending}
@@ -110,11 +91,11 @@ export default function SummaryPage() {
                   setEditing(false);
                   setVersion(undefined);
                 },
-              }
+              },
             )
           }
         />
-      </div>
+      </RecordingPageShell>
     );
   }
 
@@ -122,26 +103,29 @@ export default function SummaryPage() {
     navigate(`/recordings/${recording.id}/transcript?t=${hmsToSec(minute)}`);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-5">
-      {back}
-
+    <RecordingPageShell title={title}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{content.titulo}</h1>
 
           <p className="mt-2 text-sm text-(--text-secondary)">
-            {summary.source === "AI" ? "Generado por IA" : "Editado por el dueño"} ·
-            versión {summary.version} · {when(summary.createdAt)}
+            {summary.source === "AI" ? "Generado por IA" : "Editado por el dueño"} · versión{" "}
+            {summary.version} · {when(summary.createdAt)}
           </p>
         </div>
 
         {isOwner && !viewingOld && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 justify-end">
             <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
               Editar
             </Button>
 
-            <Button size="sm" variant="secondary" icon={RefreshCw} onClick={() => setRegenOpen(true)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={RefreshCw}
+              onClick={() => setRegenOpen(true)}
+            >
               Regenerar
             </Button>
           </div>
@@ -169,7 +153,7 @@ export default function SummaryPage() {
                 // Restaurar = guardar ese contenido como versión nueva
                 editSummary.mutate(
                   { id: recording.id, content },
-                  { onSuccess: () => setVersion(undefined) }
+                  { onSuccess: () => setVersion(undefined) },
                 )
               }
             >
@@ -228,9 +212,7 @@ export default function SummaryPage() {
               <li key={i}>
                 <p className="font-medium">{tarea.descripcion}</p>
 
-                {tarea.fecha && (
-                  <p className="text-sm text-red-600">{tarea.fecha}</p>
-                )}
+                {tarea.fecha && <p className="text-sm text-red-600">{tarea.fecha}</p>}
               </li>
             ))}
           </ul>
@@ -272,11 +254,7 @@ export default function SummaryPage() {
                     type="button"
                     aria-current={selected ? "true" : undefined}
                     onClick={() => setVersion(v.isCurrent ? undefined : v.version)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left ${
-                      selected
-                        ? "border-(--primary)"
-                        : "border-(--border)"
-                    }`}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left ${selected ? "border-(--primary)" : "border-(--border)"}`}
                   >
                     <span>
                       <span className="flex items-center gap-2 font-medium">
@@ -309,7 +287,7 @@ export default function SummaryPage() {
             {content.palabrasClave.map((keyword) => (
               <span
                 key={keyword}
-                className="rounded-full bg-(--primary-surface) px-3 py-1 text-(--text)"
+                className="rounded-full bg-(--primary-surface) px-3 py-1 text-app"
               >
                 {keyword}
               </span>
@@ -319,12 +297,8 @@ export default function SummaryPage() {
       )}
 
       {regenOpen && (
-        <RegenerateModal
-          recordingId={recording.id}
-          isOpen
-          onClose={() => setRegenOpen(false)}
-        />
+        <RegenerateModal recordingId={recording.id} isOpen onClose={() => setRegenOpen(false)} />
       )}
-    </div>
+    </RecordingPageShell>
   );
 }

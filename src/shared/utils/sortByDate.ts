@@ -1,24 +1,15 @@
-export type SortOption =
-  | "newest"
-  | "oldest";
+export type SortOption = "newest" | "oldest";
 
-interface HasCreatedAt {createdAt: string;}
+interface HasCreatedAt {
+  createdAt: string;
+}
 
-export function sortByDate<T extends HasCreatedAt>(
-  items: T[],
-  sort: SortOption
-): T[] {
+export function sortByDate<T extends HasCreatedAt>(items: T[], sort: SortOption): T[] {
+  return [...items].sort((a, b) => {
+    const aDate = new Date(a.createdAt).getTime();
 
-  return [...items].sort(
-    (a, b) => {
+    const bDate = new Date(b.createdAt).getTime();
 
-      const aDate = new Date(a.createdAt).getTime();
-
-      const bDate = new Date(b.createdAt).getTime();
-
-      return sort === "newest"
-        ? bDate - aDate
-        : aDate - bDate;
-    }
-  );
+    return sort === "newest" ? bDate - aDate : aDate - bDate;
+  });
 }

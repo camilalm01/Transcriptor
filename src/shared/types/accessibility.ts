@@ -1,6 +1,4 @@
-export type NavigationMode =
-  | "standard"
-  | "simple";
+export type NavigationMode = "standard" | "simple";
 
 export interface AccessibilitySettings {
   navigationMode: "standard" | "simple";

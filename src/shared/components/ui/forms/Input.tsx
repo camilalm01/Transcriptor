@@ -1,30 +1,17 @@
 import { useState } from "react";
-import type {
-  InputHTMLAttributes,
-} from "react";
+import type { InputHTMLAttributes } from "react";
 
 import { cn } from "../../../utils/cn";
 import { Eye, EyeOff } from "lucide-react";
 
-type InputProps =
-  InputHTMLAttributes<HTMLInputElement>;
+type InputProps = InputHTMLAttributes<HTMLInputElement>;
 
-export default function Input({
-  className,
-  type = "text",
-  ...props
-}: InputProps) {
-  const [showPassword, setShowPassword] =
-    useState(false);
+export default function Input({ className, type = "text", ...props }: InputProps) {
+  const [showPassword, setShowPassword] = useState(false);
 
-  const isPassword =
-    type === "password";
+  const isPassword = type === "password";
 
-  const inputType = isPassword
-    ? showPassword
-      ? "text"
-      : "password"
-    : type;
+  const inputType = isPassword ? (showPassword ? "text" : "password") : type;
 
   return (
     <div className="relative w-full">
@@ -47,46 +34,18 @@ export default function Input({
 
           isPassword && "pr-12",
 
-          className
+          className,
         )}
       />
 
       {isPassword && (
         <button
           type="button"
-          onClick={() =>
-            setShowPassword(
-              (prev) => !prev
-            )
-          }
-          aria-label={
-            showPassword
-              ? "Ocultar contraseña"
-              : "Mostrar contraseña"
-          }
-          className="
-      absolute
-      right-1
-      top-1/2
-      -translate-y-1/2
-      flex
-      h-11
-      w-11
-      items-center
-      justify-center
-
-      text-[var(--primary)]
-
-      hover:opacity-80
-
-      transition-opacity
-    "
+          onClick={() => setShowPassword((prev) => !prev)}
+          aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+          className="absolute right-1 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-[var(--primary)] hover:opacity-80 transition-opacity"
         >
-          {showPassword ? (
-            <EyeOff size={20} />
-          ) : (
-            <Eye size={20} />
-          )}
+          {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>
       )}
     </div>

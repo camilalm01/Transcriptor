@@ -1,14 +1,3 @@
-export interface UploadRecordingRequest {
-  audioBlob: Blob;
-  spaceId?: string;
-  title: string;
-  language?: string;
-}
-
-export interface CreateRecordingResponse {
-  id: string;
-}
-
 export interface StartRecordingRequest {
   spaceId?: string;
   title: string;
@@ -44,5 +33,5 @@ export interface UploadChunkRequest {
 
 export interface FinishRecordingRequest {
   recordingId: string;
-    lastSeq: number;
+  lastSeq: number;
 }

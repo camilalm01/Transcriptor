@@ -1,9 +1,4 @@
-import {
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export interface MenuItem {
   id: string;
@@ -21,56 +16,31 @@ interface Props {
   label?: string;
 }
 
-export default function DropdownMenu({
-  trigger,
-  items,
-  label = "Más opciones",
-}: Props) {
-  const [open, setOpen] =
-    useState(false);
+export default function DropdownMenu({ trigger, items, label = "Más opciones" }: Props) {
+  const [open, setOpen] = useState(false);
 
-  const [focusedIndex, setFocusedIndex] =
-    useState(0);
+  const [focusedIndex, setFocusedIndex] = useState(0);
 
-  const containerRef =
-    useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const triggerRef =
-    useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const itemRefs =
-    useRef<
-      Array<HTMLButtonElement | null>
-    >([]);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
-    const handleClickOutside = (
-      event: MouseEvent
-    ) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(
-          event.target as Node
-        )
-      ) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     };
 
-    document.addEventListener(
-      "mousedown",
-      handleClickOutside
-    );
+    document.addEventListener("mousedown", handleClickOutside);
 
-    return () =>
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside
-      );
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [open]);
 
   useEffect(() => {
@@ -78,14 +48,10 @@ export default function DropdownMenu({
       return;
     }
 
-    itemRefs.current[
-      focusedIndex
-    ]?.focus();
+    itemRefs.current[focusedIndex]?.focus();
   }, [open, focusedIndex]);
 
-  function handleMenuKeyDown(
-    e: React.KeyboardEvent
-  ) {
+  function handleMenuKeyDown(e: React.KeyboardEvent) {
     switch (e.key) {
       case "Escape":
         e.stopPropagation();
@@ -96,25 +62,14 @@ export default function DropdownMenu({
       case "ArrowDown":
         e.preventDefault();
 
-        setFocusedIndex(
-          current =>
-            current ===
-              items.length - 1
-              ? 0
-              : current + 1
-        );
+        setFocusedIndex((current) => (current === items.length - 1 ? 0 : current + 1));
 
         break;
 
       case "ArrowUp":
         e.preventDefault();
 
-        setFocusedIndex(
-          current =>
-            current === 0
-              ? items.length - 1
-              : current - 1
-        );
+        setFocusedIndex((current) => (current === 0 ? items.length - 1 : current - 1));
 
         break;
 
@@ -128,19 +83,14 @@ export default function DropdownMenu({
       case "End":
         e.preventDefault();
 
-        setFocusedIndex(
-          items.length - 1
-        );
+        setFocusedIndex(items.length - 1);
 
         break;
     }
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="relative"
-    >
+    <div ref={containerRef} className="relative">
       <button
         ref={triggerRef}
         type="button"
@@ -150,9 +100,9 @@ export default function DropdownMenu({
         onClick={(e) => {
           e.stopPropagation();
           setFocusedIndex(0);
-          setOpen(v => !v);
+          setOpen((v) => !v);
         }}
-        className="flex h-11 w-11 items-center justify-center rounded-xl text-(--text) hover:bg-(--surface-hover)"
+        className="flex h-11 w-11 items-center justify-center rounded-xl text-app hover:bg-(--surface-hover)"
       >
         {trigger}
       </button>
@@ -160,77 +110,33 @@ export default function DropdownMenu({
       {open && (
         <div
           role="menu"
-          onClick={(e) =>
-            e.stopPropagation()
-          }
-          onKeyDown={
-            handleMenuKeyDown
-          }
-          className="
-            absolute
-            right-0
-            z-50
-            mt-2
-            min-w-56
-            overflow-hidden
-            rounded-xl
-            border
-            border-(--border)
-            bg-(--surface)
-            shadow-lg
-          "
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={handleMenuKeyDown}
+          className="absolute right-0 z-50 mt-2 min-w-56 overflow-hidden rounded-xl border border-(--border) bg-(--surface) shadow-lg"
         >
-          {items.map(
-            (
-              item,
-              index
-            ) => (
-              <button
-                key={item.id}
-                ref={el => {
-                  itemRefs.current[
-                    index
-                  ] = el;
-                }}
-                role="menuitem"
-                type="button"
-                disabled={
-                  item.disabled
-                }
-                onClick={(e) => {
-                  e.stopPropagation();
+          {items.map((item, index) => (
+            <button
+              key={item.id}
+              ref={(el) => {
+                itemRefs.current[index] = el;
+              }}
+              role="menuitem"
+              type="button"
+              disabled={item.disabled}
+              onClick={(e) => {
+                e.stopPropagation();
 
-                  item.onClick();
+                item.onClick();
 
-                  setOpen(false);
-                }}
-                className={`
-                  flex
-                  w-full
-                  items-center
-                  gap-3
-                  px-4
-                  py-3
-                  text-left
-                  hover:bg-(--background)
+                setOpen(false);
+              }}
+              className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-app ${item.danger ? "text-red-600" : ""} ${item.disabled ? "opacity-50" : ""}`}
+            >
+              {item.icon}
 
-                  ${item.danger
-                    ? "text-red-600"
-                    : ""
-                  }
-
-                  ${item.disabled
-                    ? "opacity-50"
-                    : ""
-                  }
-                `}
-              >
-                {item.icon}
-
-                {item.label}
-              </button>
-            )
-          )}
+              {item.label}
+            </button>
+          ))}
         </div>
       )}
     </div>

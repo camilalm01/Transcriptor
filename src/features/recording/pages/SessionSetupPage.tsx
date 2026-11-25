@@ -1,80 +1,60 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Mic } from "lucide-react";
 
 import MainLayout from "../../../app/layouts/MainLayout";
 import Header from "../../../shared/components/ui/navigation/Header";
 import Button from "../../../shared/components/ui/buttons/Button";
+import { Control } from "../components/RecordingControls";
 import Input from "../../../shared/components/ui/forms/Input";
+import SetupStatusBar from "../components/SetupStatusBar";
 
-import { useAccessibility } from "../../../contexts/accessibility/useAccessibility";
+import { useIsSimpleMode } from "../../../contexts/accessibility/useAccessibility";
 import { useRecordingContext } from "../../../contexts/recording/useRecordingContext";
 
-import { useAllSpaces } from "../../spaces/hooks/useSpaces";
-import { useAuth } from "../../../contexts/auth/useAuth"; import { QuotaNotice } from "../../../shared/components/ui/feedback/QuotaMeter";
+import { useSpaceChoice } from "../../spaces/hooks/useSpaceChoice";
+import { QuotaNotice } from "../../../shared/components/ui/feedback/QuotaMeter";
 import { useQuota } from "../../profile/hooks/useQuota";
-import { useCreateSpace } from "../../spaces/hooks/useSpaceActions";
-import type { Space } from "../../spaces/types/spaces.types";
+import RedirectIfRecording from "../components/RedirectIfRecording";
+import { cn } from "../../../shared/utils/cn";
+import Select from "../../../shared/components/ui/forms/Select";
+import Textarea from "../../../shared/components/ui/forms/Textarea";
+import Checkbox from "../../../shared/components/ui/forms/Checkbox";
 
-export default function SessionSetupPage() {
+function SessionSetupContent() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const requestedSpaceId = params.get("spaceId") ?? "";
+  const isSimple = useIsSimpleMode();
 
-  const { settings } = useAccessibility();
+  const { setSpaceId, setInviteCode, setSpaceName, setSessionTitle, setComment } =
+    useRecordingContext();
 
-  const isSimple = settings.navigationMode === "simple";
-
-  const {
-    setSpaceId,
-    setInviteCode,
-    setSpaceName,
-    setSessionTitle,
-    setComment,
-  } = useRecordingContext();
-
-  const { user } = useAuth();
   const quota = useQuota();
 
   const {
-    data: spaces = [],
+    spaces,
     isLoading,
-  } = useAllSpaces(
-    user?.id ?? "",
-    "speaker"
-  );
-  const createSpace = useCreateSpace();
-
-  // Lo que la persona eligió a mano (null = todavía no tocó el selector).
-  const [choice, setChoice] = useState<string | null>(null);
-  const [newSpaceName, setNewSpaceName] = useState("");
+    spaceId: selectedSpaceId,
+    selectSpace,
+    newSpaceName,
+    setNewSpaceName,
+    createSpace,
+  } = useSpaceChoice();
   const [sessionName, setSessionName] = useState("");
   const [commentValue, setCommentValue] = useState("");
   const [hasConsent, setHasConsent] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-
-  // Al venir desde una reunión, esa reunión sale elegida (solo si la persona puede grabar en ella).
-  const preselectedId = spaces.some((s: Space) => s.id === requestedSpaceId) ? requestedSpaceId : "";
-  const selectedSpaceId = choice ?? (newSpaceName ? "" : preselectedId);
-  const setSelectedSpaceId = setChoice;
+  // En modo simple el micrófono se comprueba aquí mismo; en estándar ya se revisó antes.
+  const [micReady, setMicReady] = useState(false);
 
   const handleContinue = async () => {
-    if (!sessionName.trim()) {
-      return;
-    }
-    if (!hasConsent) {
-      return;
-    }
+    if (!sessionName.trim() || !hasConsent) return;
     setFormError(null);
     setSessionTitle(sessionName.trim());
     setComment(commentValue);
 
     try {
       if (selectedSpaceId) {
-        const space = spaces.find(
-          (s: Space) =>
-            s.id === selectedSpaceId
-        );
+        const space = spaces.find((s) => s.id === selectedSpaceId);
 
         if (!space) {
           setFormError("Elige una reunión de la lista o escribe el nombre de una nueva.");
@@ -85,167 +65,110 @@ export default function SessionSetupPage() {
         setInviteCode(space.invite?.code || null);
         setSpaceName(space.name);
       } else {
-        const newSpace =
-          await createSpace.mutateAsync(newSpaceName.trim());
+        const newSpace = await createSpace.mutateAsync(newSpaceName.trim());
 
         setSpaceId(newSpace.id);
-        setInviteCode(
-          newSpace.invite?.code || null
-        );
-        setSpaceName(
-          newSpace.name
-        );
+        setInviteCode(newSpace.invite?.code || null);
+        setSpaceName(newSpace.name);
       }
 
-      navigate("/recording/live");
+      // La grabación empieza sola al llegar a la pantalla de grabar.
+      navigate("/recording/live", { state: { autostart: true } });
     } catch (error) {
-      setFormError(
-        error instanceof Error
-          ? error.message
-          : "No se pudo crear la reunión."
-      );
+      setFormError(error instanceof Error ? error.message : "No se pudo crear la reunión.");
     }
   };
 
+  const newSpaceActive = newSpaceName !== "";
+
   return (
     <MainLayout>
-      <Header
-        title={
-          isSimple
-            ? "Preparar grabación"
-            : "Nueva grabación"
-        }
-        showBackButton
-      />
+      <Header title={isSimple ? "Preparar grabación" : "Nueva grabación"} showBackButton />
 
-      <div
-        className={`
-          space-y-6
-          ${isSimple
-            ? "p-6"
-            : "p-5"
-          }
-        `}
-      >
-        <div className="relative">
-          <label htmlFor="existing-space" className="font-semibold">
+      <div className={cn("space-y-3", isSimple ? "p-6" : "p-5")}>
+        {isSimple && <SetupStatusBar onReadyChange={setMicReady} />}
+
+        <div className="flex justify-center">
+          <Control label="Grabar" tone="default">
+            <Button
+              round
+              variant="danger"
+              icon={Mic}
+              aria-label="Grabar"
+              loading={createSpace.isPending}
+              disabled={
+                !sessionName.trim() ||
+                !hasConsent ||
+                (isSimple && !micReady) ||
+                (!selectedSpaceId && !newSpaceName.trim())
+              }
+              onClick={handleContinue}
+            />
+          </Control>
+        </div>
+
+        {formError && (
+          <p role="alert" className="text-red-600">
+            {formError}
+          </p>
+        )}
+
+        {/* Elegir una reunión o escribir una nueva: la opción que no se usa se achica, pero sigue
+            disponible para cambiar de idea. */}
+        <div>
+          <label
+            htmlFor="existing-space"
+            className={cn("font-semibold", newSpaceActive && "text-xs")}
+          >
             Espacio existente
           </label>
 
-          <select
+          <Select
             id="existing-space"
+            compact={newSpaceActive}
+            className="mt-1"
             value={selectedSpaceId}
-            disabled={!!newSpaceName}
-            onChange={(e) => {
-              const value =
-                e.target.value;
-
-              setSelectedSpaceId(
-                value
-              );
-
-              if (value) {
-                setNewSpaceName("");
-              }
-            }}
-            className="
-              mt-2
-              w-full
-              rounded-xl
-              border
-              border-(--border)
-              bg-(--surface)
-              p-4
-              pr-12
-              appearance-none
-              disabled:opacity-50
-              disabled:cursor-not-allowed
-            "
+            onChange={(e) => selectSpace(e.target.value)}
           >
-            <option value="">
-              Seleccionar Reunion
-            </option>
+            <option value="">Seleccionar Reunion</option>
 
-            {!isLoading &&
-              spaces.length === 0 && (
-                <option value="" disabled>
-                  No existen Reuniones
-                </option>
-              )}
+            {!isLoading && spaces.length === 0 && (
+              <option value="" disabled>
+                No existen Reuniones
+              </option>
+            )}
 
-            {spaces.map((space: Space) => (
-              <option
-                key={space.id}
-                value={space.id}
-              >
+            {spaces.map((space) => (
+              <option key={space.id} value={space.id}>
                 {space.name}
               </option>
             ))}
-          </select>
-
-          <ChevronDown
-            size={25}
-            className="
-              pointer-events-none
-              absolute
-              right-4
-              bottom-4
-              text-(--text-secondary)
-            "
-            aria-hidden="true"
-          />
+          </Select>
         </div>
 
-        <div
-          className="
-            text-center
-            text-(--text-secondary)
-          "
-        >
-          — o —
-        </div>
+        <div className="text-center text-(--text-secondary)">— o —</div>
 
         <div
-          className={`
-            rounded-2xl
-            border
-            border-(--border)
-            p-4
-            transition-opacity
-            ${selectedSpaceId
-              ? "opacity-50"
-              : ""
-            }
-          `}
+          className={cn(
+            "rounded-2xl border border-(--border) transition-all",
+            selectedSpaceId ? "p-1.5 opacity-60" : "p-4",
+          )}
         >
-          <p
-            className="
-              mb-3
-              font-semibold
-              text-(--primary)
-            "
+          <label
+            htmlFor="new-space"
+            className={cn(
+              "block font-semibold text-(--primary)",
+              selectedSpaceId ? "mb-0.5 text-xs" : "mb-3",
+            )}
           >
-            Nueva Reunion
-          </p>
+            Nuevo Espacio
+          </label>
 
           <Input
-            className="
-              border-(--primary)
-              bg-(--surface)
-            "
+            id="new-space"
+            className={cn("border-(--primary) bg-(--surface)", selectedSpaceId && "h-8! text-xs!")}
             value={newSpaceName}
-            disabled={!!selectedSpaceId}
-            onChange={(e) => {
-              if (
-                selectedSpaceId
-              ) {
-                setSelectedSpaceId("");
-              }
-
-              setNewSpaceName(
-                e.target.value
-              );
-            }}
+            onChange={(e) => setNewSpaceName(e.target.value)}
             placeholder="Nombre del espacio"
           />
         </div>
@@ -257,97 +180,41 @@ export default function SessionSetupPage() {
 
           <Input
             id="session-name"
-            className="
-              border-(--border)
-              bg-(--surface)
-            "
+            className="border-(--border) bg-(--surface)"
             value={sessionName}
-            onChange={(e) =>
-              setSessionName(
-                e.target.value
-              )
-            }
+            onChange={(e) => setSessionName(e.target.value)}
             placeholder="Ej: Clase 1"
           />
         </div>
 
         <div>
           <label htmlFor="session-comment" className="font-semibold">
-            Comentario
+            Descripción (opcional)
           </label>
 
-          <textarea
+          <Textarea
             id="session-comment"
-            className="
-              mt-2
-              h-32
-              w-full
-              rounded-xl
-              border
-              border-(--border)
-              bg-(--surface)
-              p-4
-            "
+            rows={2}
+            className="mt-2 h-16 resize-none rounded-xl"
             value={commentValue}
-            onChange={(e) =>
-              setCommentValue(
-                e.target.value
-              )
-            }
+            onChange={(e) => setCommentValue(e.target.value)}
           />
         </div>
 
-        <label
-          className="
-            flex
-            items-start
-            gap-3
-          "
-        >
-          <input
-            type="checkbox"
-            className="mt-1 h-5 w-5 shrink-0"
-            checked={hasConsent}
-            onChange={(e) =>
-              setHasConsent(
-                e.target.checked
-              )
-            }
-          />
-
-          <span>
-            Tengo autorización
-            para grabar y
-            procesar este
-            contenido.
-          </span>
-        </label>
+        <Checkbox checked={hasConsent} onChange={(e) => setHasConsent(e.target.checked)}>
+          <span>Tengo autorización para grabar y procesar este contenido.</span>
+        </Checkbox>
 
         {quota && <QuotaNotice quota={quota} />}
-
-        {formError && (
-          <p role="alert" className="text-red-600">
-            {formError}
-          </p>
-        )}
-
-        <Button
-          fullWidth
-          size="lg"
-          loading={createSpace.isPending}
-          disabled={
-            !sessionName.trim() ||
-            !hasConsent ||
-            (
-              !selectedSpaceId &&
-              !newSpaceName.trim()
-            )
-          }
-          onClick={handleContinue}
-        >
-          Continuar
-        </Button>
       </div>
     </MainLayout>
+  );
+}
+
+export default function SessionSetupPage() {
+  return (
+    <RedirectIfRecording>
+      <SessionSetupContent />
+    </RedirectIfRecording>
   );
 }

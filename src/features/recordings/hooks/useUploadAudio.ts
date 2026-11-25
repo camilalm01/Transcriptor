@@ -68,7 +68,7 @@ export function useUploadAudio() {
               setProgress((prev) => prev && { ...prev, loaded, total });
             }
           },
-          abortRef.current.signal
+          abortRef.current.signal,
         );
 
         queryClient.invalidateQueries({ queryKey: queryKeys.recordings.all });
@@ -84,7 +84,7 @@ export function useUploadAudio() {
         if (aliveRef.current) setProgress(null);
       }
     },
-    [queryClient]
+    [queryClient],
   );
 
   const cancel = useCallback(() => abortRef.current?.abort(), []);

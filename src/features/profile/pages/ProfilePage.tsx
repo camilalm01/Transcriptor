@@ -7,7 +7,9 @@ import MainLayout from "../../../app/layouts/MainLayout";
 import Header from "../../../shared/components/ui/navigation/Header";
 import QuotaMeter from "../../../shared/components/ui/feedback/QuotaMeter";
 import { useAuth } from "../../../contexts/auth/useAuth";
+import { useIsSimpleMode } from "../../../contexts/accessibility/useAccessibility";
 import { useQuota } from "../hooks/useQuota";
+import Button from "../../../shared/components/ui/buttons/Button";
 
 interface Option {
   to: string;
@@ -16,17 +18,35 @@ interface Option {
   danger?: boolean;
 }
 
-const OPTIONS: Option[] = [
+const COMMON_OPTIONS: Option[] = [
   { to: "/cambiar-contrasena", label: "Cambiar contraseña", icon: KeyRound },
   { to: "/profile/devices", label: "Dispositivos vinculados", icon: MonitorSmartphone },
-  { to: "/accessibility/settings", label: "Ajustes de accesibilidad", icon: Accessibility },
-  { to: "/profile/delete-account", label: "Eliminar cuenta", icon: Trash2, danger: true },
 ];
+
+const ACCESSIBILITY_OPTION: Option = {
+  to: "/accessibility/settings",
+  label: "Ajustes de accesibilidad",
+  icon: Accessibility,
+};
+
+const SIMPLE_ACCESSIBILITY_OPTION: Option = {
+  to: "/accessibility",
+  label: "Accesibilidad y modo de navegación",
+  icon: Accessibility,
+};
+
+const DELETE_ACCOUNT_OPTION: Option = {
+  to: "/profile/delete-account",
+  label: "Eliminar cuenta",
+  icon: Trash2,
+  danger: true,
+};
 
 export default function ProfilePage() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const quota = useQuota();
+  const isSimple = useIsSimpleMode();
   const [loading, setLoading] = useState(false);
 
   const handleLogout = async () => {
@@ -41,9 +61,8 @@ export default function ProfilePage() {
 
   return (
     <MainLayout>
-      <Header title="Mi perfil" showBackButton />
-
       <div className="space-y-4 p-4">
+        <Header title="Mi perfil" />
         {quota && <QuotaMeter quota={quota} />}
 
         <div className="rounded-2xl border border-(--border) bg-(--surface) shadow-(--shadow-card)">
@@ -69,14 +88,16 @@ export default function ProfilePage() {
 
           <nav aria-label="Opciones de la cuenta" className="p-2">
             <ul>
-              {OPTIONS.map(({ to, label, icon: Icon, danger }) => (
+              {[
+                isSimple ? SIMPLE_ACCESSIBILITY_OPTION : ACCESSIBILITY_OPTION,
+                ...COMMON_OPTIONS,
+                DELETE_ACCOUNT_OPTION,
+              ].map(({ to, label, icon: Icon, danger }) => (
                 <li key={to}>
                   <button
                     type="button"
                     onClick={() => navigate(to)}
-                    className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-4 py-3 text-left hover:bg-(--surface-hover) ${
-                      danger ? "text-red-600" : ""
-                    }`}
+                    className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-4 py-3 text-left hover:bg-(--surface-hover) ${danger ? "text-red-600" : ""}`}
                   >
                     <Icon size={20} className="shrink-0" aria-hidden="true" />
                     <span className="flex-1">{label}</span>
@@ -90,14 +111,9 @@ export default function ProfilePage() {
           <div className="border-t border-(--border)" />
 
           <div className="p-4">
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              disabled={loading}
-              className="min-h-12 w-full rounded-lg bg-(--primary) px-4 py-3 text-(--text-on-primary) hover:bg-(--primary-hover) disabled:opacity-50"
-            >
+            <Button fullWidth onClick={() => void handleLogout()} disabled={loading}>
               {loading ? "Cerrando sesión..." : "Cerrar sesión"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

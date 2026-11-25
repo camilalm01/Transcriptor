@@ -4,10 +4,7 @@ import { cn } from "../../../utils/cn";
 
 type SearchInputProps = InputHTMLAttributes<HTMLInputElement>;
 
-export default function SearchInput({
-  className,
-  ...props
-}: SearchInputProps) {
+export default function SearchInput({ className, ...props }: SearchInputProps) {
   return (
     <label
       className={cn(
@@ -20,7 +17,7 @@ export default function SearchInput({
         "bg-(--surface)",
         "text-(--text-secondary)",
         "px-4",
-        className
+        className,
       )}
     >
       <Search size={22} aria-hidden="true" />

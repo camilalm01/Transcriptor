@@ -6,11 +6,7 @@ import Button from "../../../shared/components/ui/buttons/Button";
 import { timeAgo } from "../../../shared/utils/format";
 import AuditRow from "../components/AuditRow";
 import { AdminHeader, Notice } from "../components/AdminParts";
-import {
-  useAdminStats,
-  useHealth,
-  useRecentAudit,
-} from "../hooks/useAdmin";
+import { useAdminStats, useHealth, useRecentAudit } from "../hooks/useAdmin";
 import type { AdminStats } from "../types/admin.types";
 import {
   fmtDecimal,
@@ -41,15 +37,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Metric({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
+function Metric({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-2xl border border-(--border) bg-(--surface) p-4">
       <p className="text-sm text-(--text-secondary)">{label}</p>
@@ -72,10 +60,7 @@ function KeyMetrics({ s }: { s: AdminStats }) {
         value={fmtNumber(s.users.total)}
         hint={`${fmtNumber(active)} activos · ${fmtNumber(suspended)} suspendidos · ${fmtNumber(pendingVerify)} sin verificar`}
       />
-      <Metric
-        label="Grabaciones"
-        value={fmtNumber(sum(s.recordings.byStatus))}
-      />
+      <Metric label="Grabaciones" value={fmtNumber(sum(s.recordings.byStatus))} />
       <Metric
         label="Horas transcritas"
         value={fmtDecimal(s.recordings.hoursTranscribed)}
@@ -136,9 +121,7 @@ export default function AdminMetricsPage() {
                       <span>{label}</span>
                       <span className="font-semibold">
                         {fmtNumber(
-                          s.recordings.byStatus[
-                            key as keyof typeof s.recordings.byStatus
-                          ] ?? 0
+                          s.recordings.byStatus[key as keyof typeof s.recordings.byStatus] ?? 0,
                         )}
                       </span>
                     </li>
@@ -149,17 +132,13 @@ export default function AdminMetricsPage() {
               <Card title="Uso de la IA">
                 <dl className="grid grid-cols-2 gap-y-2 text-sm">
                   <dt className="text-(--text-secondary)">Resúmenes generados</dt>
-                  <dd className="text-right font-semibold">
-                    {fmtNumber(s.summaries.generated)}
-                  </dd>
+                  <dd className="text-right font-semibold">{fmtNumber(s.summaries.generated)}</dd>
                   <dt className="text-(--text-secondary)">Costo del mes</dt>
                   <dd className="text-right font-semibold">
                     {fmtUsd(s.summaries.costUsdThisMonth)}
                   </dd>
                   <dt className="text-(--text-secondary)">Costo total</dt>
-                  <dd className="text-right font-semibold">
-                    {fmtUsd(s.summaries.costUsdTotal)}
-                  </dd>
+                  <dd className="text-right font-semibold">{fmtUsd(s.summaries.costUsdTotal)}</dd>
                   <dt className="text-(--text-secondary)">Latencia media</dt>
                   <dd className="text-right font-semibold">
                     {s.summaries.averageLatencyMs == null
@@ -168,17 +147,12 @@ export default function AdminMetricsPage() {
                   </dd>
                   <dt className="text-(--text-secondary)">Tokens entrada / salida</dt>
                   <dd className="text-right font-semibold">
-                    {fmtNumber(s.summaries.inputTokens)} /{" "}
-                    {fmtNumber(s.summaries.outputTokens)}
+                    {fmtNumber(s.summaries.inputTokens)} / {fmtNumber(s.summaries.outputTokens)}
                   </dd>
                   <dt className="text-(--text-secondary)">Tokens en caché</dt>
                   <dd className="text-right font-semibold">
                     {s.summaries.inputTokens
-                      ? fmtPct(
-                          (s.summaries.cachedInputTokens /
-                            s.summaries.inputTokens) *
-                            100
-                        )
+                      ? fmtPct((s.summaries.cachedInputTokens / s.summaries.inputTokens) * 100)
                       : "—"}
                   </dd>
                 </dl>
@@ -222,9 +196,7 @@ export default function AdminMetricsPage() {
                 </li>
                 <li className="flex justify-between">
                   <span>Fragmentos fallidos</span>
-                  <span className="font-semibold">
-                    {fmtNumber(s.transcription.chunksFailed)}
-                  </span>
+                  <span className="font-semibold">{fmtNumber(s.transcription.chunksFailed)}</span>
                 </li>
               </ul>
 
@@ -234,8 +206,7 @@ export default function AdminMetricsPage() {
                   <li key={name} className="flex justify-between">
                     <span>{queueLabel(name)}</span>
                     <span>
-                      {fmtNumber(q.waiting + q.active + q.delayed + q.prioritized)}{" "}
-                      pendientes
+                      {fmtNumber(q.waiting + q.active + q.delayed + q.prioritized)} pendientes
                       {q.failed > 0 && (
                         <span className="ml-2 font-semibold text-red-600">
                           {fmtNumber(q.failed)} fallidos
@@ -271,9 +242,7 @@ export default function AdminMetricsPage() {
             ))}
           </div>
         ) : (
-          <p className="px-4 pb-4 text-(--text-secondary)">
-            Aún no hay acciones registradas.
-          </p>
+          <p className="px-4 pb-4 text-(--text-secondary)">Aún no hay acciones registradas.</p>
         )}
       </section>
     </div>

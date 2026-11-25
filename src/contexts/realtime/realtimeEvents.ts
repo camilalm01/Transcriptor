@@ -1,4 +1,7 @@
-import type { RecordingProgress, RecordingStatus } from "../../features/recordings/types/recordings.types";
+import type {
+  RecordingProgress,
+  RecordingStatus,
+} from "../../features/recordings/types/recordings.types";
 
 /** Cargas de los eventos que envía el servidor por WebSocket (docs/08-guia-frontend.md §8.8). */
 

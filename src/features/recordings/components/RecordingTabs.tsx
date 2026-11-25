@@ -14,11 +14,6 @@ const OPTIONS: { value: RecordingTab; label: string }[] = [
 
 export default function RecordingTabs({ value, onChange }: Props) {
   return (
-    <Tabs
-      label="Estado de las grabaciones"
-      value={value}
-      onChange={onChange}
-      options={OPTIONS}
-    />
+    <Tabs label="Estado de las grabaciones" value={value} onChange={onChange} options={OPTIONS} />
   );
 }

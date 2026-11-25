@@ -18,10 +18,7 @@ export default function LiveRecordingPage() {
 
   return (
     <MainLayout>
-      <Header
-        title={recording?.title ?? space?.name ?? "Clase en vivo"}
-        showBackButton
-      />
+      <Header title={recording?.title ?? space?.name ?? "Clase en vivo"} showBackButton />
 
       <div className="space-y-4 p-5">
         {recording && (

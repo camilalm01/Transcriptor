@@ -28,10 +28,7 @@ export default function LiveNowList({ spaceId, emptyMessage }: LiveNowListProps)
   return (
     <section aria-label="Clases en vivo ahora" className="space-y-3">
       <h2 className="flex items-center gap-2 text-lg font-bold text-red-600">
-        <span
-          aria-hidden="true"
-          className="h-3 w-3 animate-pulse rounded-full bg-red-600"
-        />
+        <span aria-hidden="true" className="h-3 w-3 animate-pulse rounded-full bg-red-600" />
         En vivo ahora
       </h2>
 
@@ -50,9 +47,7 @@ export default function LiveNowList({ spaceId, emptyMessage }: LiveNowListProps)
           <Button
             size="sm"
             aria-label={`Ver subtítulos en vivo de ${recording.title}`}
-            onClick={() =>
-              navigate(`/spaces/${recording.space?.id}/live/${recording.id}`)
-            }
+            onClick={() => navigate(`/spaces/${recording.space?.id}/live/${recording.id}`)}
           >
             Ver en vivo
           </Button>

@@ -74,7 +74,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   "whitespace-nowrap border-b-2 px-3 py-2 font-semibold",
                   isActive
                     ? "border-(--primary) text-(--primary)"
-                    : "border-transparent text-(--text-secondary) hover:text-app"
+                    : "border-transparent text-(--text-secondary) hover:text-app",
                 )
               }
             >

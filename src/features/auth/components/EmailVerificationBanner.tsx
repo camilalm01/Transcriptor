@@ -28,9 +28,7 @@ export default function EmailVerificationBanner() {
       aria-live="polite"
       className="border-b border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800"
     >
-      <p>
-        Verifica tu correo ({user.email}) para usar todas las funciones.
-      </p>
+      <p>Verifica tu correo ({user.email}) para usar todas las funciones.</p>
 
       <button
         type="button"
@@ -46,9 +44,7 @@ export default function EmailVerificationBanner() {
       </button>
 
       {status === "error" && (
-        <span className="ml-3 text-red-600">
-          No se pudo reenviar. Intenta más tarde.
-        </span>
+        <span className="ml-3 text-red-600">No se pudo reenviar. Intenta más tarde.</span>
       )}
     </div>
   );

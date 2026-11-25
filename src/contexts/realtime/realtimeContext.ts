@@ -7,6 +7,4 @@ export interface RealtimeContextType {
   connected: boolean;
 }
 
-export const RealtimeContext = createContext<RealtimeContextType | undefined>(
-  undefined
-);
+export const RealtimeContext = createContext<RealtimeContextType | undefined>(undefined);

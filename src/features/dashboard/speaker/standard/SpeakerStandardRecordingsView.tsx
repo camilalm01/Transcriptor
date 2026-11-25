@@ -1,62 +1,51 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Plus, UserRoundPlus } from "lucide-react";
 
 import MainLayout from "../../../../app/layouts/MainLayout";
 import Header from "../../../../shared/components/ui/navigation/Header";
 import Button from "../../../../shared/components/ui/buttons/Button";
-import PageLoader from "../../../../shared/components/ui/feedback/PageLoader";
 import SearchInput from "../../../../shared/components/ui/forms/SearchInput";
 import SortSelector from "../../../../shared/components/filters/SortSelector";
-import { sortByDate } from "../../../../shared/utils/sortByDate";
-import type { SortOption } from "../../../../shared/utils/sortByDate";
+import { useSearchSort } from "../../../../shared/hooks/useSearchSort";
 
 import SpaceInfoCard from "../../../recordings/components/SpaceInfoCard";
 import RecordingTabs from "../../../recordings/components/RecordingTabs";
-import RecordingList from "../../../recordings/components/RecordingList";
 import RecordingDialogs from "../../../recordings/components/RecordingDialogs";
 import InviteModal from "../../../spaces/components/InviteModal";
+import SpaceRecordings from "../../components/SpaceRecordings";
 
 import { useSpace } from "../../../spaces/hooks/useSpace";
-import { useFilteredRecordings } from "../../../recordings/hooks/useFilteredRecordings";
 import { useRecordingDialogs } from "../../../recordings/hooks/useRecordingDialogs";
 import type { RecordingTab } from "../../../recordings/types/recordings.types";
+import HeaderIconButton from "../../../../shared/components/ui/navigation/HeaderIconButton";
 
 export default function SpeakerStandardRecordingsView() {
   const navigate = useNavigate();
   const { spaceId = "" } = useParams();
 
   const [tab, setTab] = useState<RecordingTab>("published");
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortOption>("newest");
+  const { search, setSearch, sort, setSort } = useSearchSort();
   const [inviteOpen, setInviteOpen] = useState(false);
 
   const dialogs = useRecordingDialogs();
   const { data: space } = useSpace(spaceId);
 
-  const { recordings, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useFilteredRecordings({ spaceId, tab, search });
-
-  const sorted = useMemo(() => sortByDate(recordings, sort), [recordings, sort]);
-
   return (
     <MainLayout>
       <Header
-        title={space?.name ?? "Reunión"}
+        title={"Grabaciones de " + (space?.name ?? "Espacio")}
         showBackButton
         rightActions={
-          <button
-            type="button"
+          <HeaderIconButton
+            icon={UserRoundPlus}
+            label="Participantes"
             onClick={() => navigate(`/spaces/${spaceId}/members`)}
-            aria-label="Participantes"
-            className="flex h-12 w-12 items-center justify-center rounded-xl bg-(--primary-surface) text-(--heading)"
-          >
-            <UserRoundPlus size={22} aria-hidden="true" />
-          </button>
+          />
         }
       />
 
-      <div className="space-y-6 p-4">
+      <div className="space-y-3 p-4">
         {space && (
           <SpaceInfoCard
             spaceCode={space.invite?.code ?? "----"}
@@ -79,21 +68,19 @@ export default function SpeakerStandardRecordingsView() {
           placeholder="Buscar grabación..."
         />
 
-        <SortSelector value={sort} onChange={setSort} />
+        <div className="flex justify-end">
+          <SortSelector value={sort} onChange={setSort} />
+        </div>
         <RecordingTabs value={tab} onChange={setTab} />
 
-        {isLoading ? (
-          <PageLoader label="Cargando grabaciones..." />
-        ) : (
-          <RecordingList
-            variant="standard"
-            recordings={sorted}
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-            onLoadMore={() => void fetchNextPage()}
-            actionsFor={dialogs.actionsFor}
-          />
-        )}
+        <SpaceRecordings
+          spaceId={spaceId}
+          variant="standard"
+          tab={tab}
+          search={search}
+          sort={sort}
+          actionsFor={dialogs.actionsFor}
+        />
       </div>
 
       <RecordingDialogs target={dialogs.target} onClose={dialogs.close} />

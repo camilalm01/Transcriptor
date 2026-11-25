@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import QrScanner from "qr-scanner";
+import Button from "../../../shared/components/ui/buttons/Button";
 
 interface QrScannerModalProps {
   open: boolean;
@@ -7,36 +8,21 @@ interface QrScannerModalProps {
   onCodeScanned: (code: string) => void;
 }
 
-export default function QrScannerModal({
-  open,
-  onClose,
-  onCodeScanned,
-}: QrScannerModalProps) {
-
+export default function QrScannerModal({ open, onClose, onCodeScanned }: QrScannerModalProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-
-    if (
-      !open ||
-      !videoRef.current
-    ) {
+    if (!open || !videoRef.current) {
       return;
     }
 
-    const scanner =
-      new QrScanner(
-        videoRef.current,
-        (result) => {
-          onCodeScanned(
-            result
-          );
+    const scanner = new QrScanner(videoRef.current, (result) => {
+      onCodeScanned(result);
 
-          scanner.stop();
+      scanner.stop();
 
-          onClose();
-        }
-      );
+      onClose();
+    });
 
     scanner.start();
 
@@ -44,54 +30,20 @@ export default function QrScannerModal({
       scanner.stop();
       scanner.destroy();
     };
-
-  }, [
-    open,
-    onClose,
-    onCodeScanned,
-  ]);
+  }, [open, onClose, onCodeScanned]);
 
   if (!open) {
     return null;
   }
 
   return (
-    <div
-      className="
-        fixed
-        inset-0
-        z-50
-        flex
-        items-center
-        justify-center
-        bg-black/70
-      "
-    >
-      <div
-        className="
-          rounded-xl
-          bg-(--surface)
-          text-(--text)
-          p-4
-        "
-      >
-        <video
-          ref={videoRef}
-          className="
-            h-80
-            w-80
-          "
-        />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
+      <div className="rounded-xl bg-(--surface) text-(--text) p-4">
+        <video ref={videoRef} className="h-80 w-80" />
 
-        <button
-          onClick={onClose}
-          className="
-            mt-4
-            w-full
-          "
-        >
+        <Button variant="secondary" fullWidth className="mt-4" onClick={onClose}>
           Cancelar
-        </button>
+        </Button>
       </div>
     </div>
   );

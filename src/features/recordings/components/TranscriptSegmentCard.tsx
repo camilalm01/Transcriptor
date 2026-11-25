@@ -67,11 +67,7 @@ export default function TranscriptSegmentCard({
   return (
     <div
       aria-current={playing ? "true" : undefined}
-      className={`rounded-2xl border p-4 ${
-        playing
-          ? "border-(--highlight) bg-(--highlight) text-(--highlight-text)"
-          : "border-(--border) bg-(--surface)"
-      }`}
+      className={`rounded-2xl border p-4 ${playing ? "border-(--highlight) bg-(--highlight) text-(--highlight-text)" : "border-(--border) bg-(--surface)"}`}
     >
       <div className="mb-3 flex items-center gap-2 text-sm text-(--text-secondary)">
         {onSeek ? (

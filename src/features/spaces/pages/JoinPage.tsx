@@ -20,7 +20,7 @@ export default function JoinPage() {
 
   return (
     <AuthLayout>
-      <div className="w-full space-y-6 px-6 py-6 text-center">
+      <div className="w-full space-y-3 px-6 py-6 text-center">
         <h1 className="text-3xl font-bold">Unirse a una reunión</h1>
 
         {join.isSuccess ? (
@@ -37,9 +37,7 @@ export default function JoinPage() {
           </>
         ) : (
           <>
-            <p className="text-(--text-secondary)">
-              Vas a solicitar acceso con el código
-            </p>
+            <p className="text-(--text-secondary)">Vas a solicitar acceso con el código</p>
             <p className="text-3xl font-bold tracking-wider">{code}</p>
 
             {join.error && (

@@ -19,12 +19,7 @@ import {
   PagedList,
   Tag,
 } from "../components/AdminParts";
-import {
-  PAGE_SIZE,
-  useAdminUsers,
-  useRevokeSessions,
-  useUpdateUser,
-} from "../hooks/useAdmin";
+import { PAGE_SIZE, useAdminUsers, useRevokeSessions, useUpdateUser } from "../hooks/useAdmin";
 import type { AdminUser, UserStatus } from "../types/admin.types";
 import { fmtNumber, formatDay, errorText } from "../utils/adminLabels";
 
@@ -83,7 +78,6 @@ export default function AdminUsersPage() {
 
       <PagedList
         query={list}
-        count={list.items.length}
         empty={{
           title: filtered ? "Nadie coincide con la búsqueda" : "Aún no hay usuarios",
           message: filtered
@@ -96,14 +90,8 @@ export default function AdminUsersPage() {
         ))}
       </PagedList>
 
-      <Modal
-        isOpen={!!quotaFor}
-        title="Cambiar cuota"
-        onClose={() => setQuotaFor(null)}
-      >
-        {quotaFor && (
-          <QuotaForm user={quotaFor} onDone={() => setQuotaFor(null)} />
-        )}
+      <Modal isOpen={!!quotaFor} title="Cambiar cuota" onClose={() => setQuotaFor(null)}>
+        {quotaFor && <QuotaForm user={quotaFor} onDone={() => setQuotaFor(null)} />}
       </Modal>
     </div>
   );
@@ -143,7 +131,7 @@ function UserRow({ user: u, onQuota }: { user: AdminUser; onQuota: () => void })
                   label: "Ver grabaciones",
                   onAction: () =>
                     navigate(
-                      `/admin/grabaciones?usuario=${u.id}&nombre=${encodeURIComponent(u.name)}`
+                      `/admin/grabaciones?usuario=${u.id}&nombre=${encodeURIComponent(u.name)}`,
                     ),
                 },
                 { label: "Cambiar cuota", tone: "blue", onAction: onQuota },
@@ -158,7 +146,7 @@ function UserRow({ user: u, onQuota }: { user: AdminUser; onQuota: () => void })
                       onAction: () =>
                         update.mutate(
                           { status: "ACTIVE" },
-                          { onSuccess: () => setNotice(`${u.name} puede volver a entrar.`) }
+                          { onSuccess: () => setNotice(`${u.name} puede volver a entrar.`) },
                         ),
                     }
                   : {
@@ -174,12 +162,7 @@ function UserRow({ user: u, onQuota }: { user: AdminUser; onQuota: () => void })
               <span className={`block text-right text-xs ${QUOTA_TEXT[quotaLevel(u.quota)]}`}>
                 {mins(u.quota.usedMinutes)} de {mins(u.quota.monthlyMinutes)}
               </span>
-              <QuotaBar
-                quota={u.quota}
-                thin
-                label={`Cuota usada por ${u.name}`}
-                className="mt-1"
-              />
+              <QuotaBar quota={u.quota} thin label={`Cuota usada por ${u.name}`} className="mt-1" />
             </div>
           )
         }
@@ -211,7 +194,7 @@ function UserRow({ user: u, onQuota }: { user: AdminUser; onQuota: () => void })
           setConfirm(null);
           update.mutate(
             { status: "SUSPENDED" },
-            { onSuccess: () => setNotice(`${u.name} quedó suspendido.`) }
+            { onSuccess: () => setNotice(`${u.name} quedó suspendido.`) },
           );
         }}
       />
@@ -228,7 +211,7 @@ function UserRow({ user: u, onQuota }: { user: AdminUser; onQuota: () => void })
               setNotice(
                 revoked
                   ? `Se cerraron ${revoked} ${revoked === 1 ? "sesión" : "sesiones"}.`
-                  : "No tenía sesiones abiertas."
+                  : "No tenía sesiones abiertas.",
               ),
           });
         }}
@@ -243,8 +226,7 @@ function QuotaForm({ user, onDone }: { user: AdminUser; onDone: () => void }) {
   const update = useUpdateUser(user.id);
   const [minutes, setMinutes] = useState(String(user.quota.monthlyMinutes));
   const value = Number(minutes);
-  const valid =
-    minutes !== "" && Number.isInteger(value) && value >= 0 && value <= 100_000;
+  const valid = minutes !== "" && Number.isInteger(value) && value >= 0 && value <= 100_000;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -254,8 +236,8 @@ function QuotaForm({ user, onDone }: { user: AdminUser; onDone: () => void }) {
   return (
     <form className="space-y-4" onSubmit={submit} noValidate>
       <p className="text-sm text-(--text-secondary)">
-        {user.name} usó {mins(user.quota.usedMinutes)} este mes. La cuota se
-        aplica a partir de ahora y se renueva cada mes.
+        {user.name} usó {mins(user.quota.usedMinutes)} este mes. La cuota se aplica a partir de
+        ahora y se renueva cada mes.
       </p>
 
       {update.error && <Notice tone="error">{errorText(update.error)}</Notice>}
@@ -275,9 +257,7 @@ function QuotaForm({ user, onDone }: { user: AdminUser; onDone: () => void }) {
       </label>
 
       <p className="text-sm text-(--text-secondary)" role="status">
-        {valid
-          ? `Equivale a ${mins(value)}.`
-          : "Escribe un número entero entre 0 y 100 000."}
+        {valid ? `Equivale a ${mins(value)}.` : "Escribe un número entero entre 0 y 100 000."}
       </p>
 
       <div role="group" aria-label="Valores rápidos" className="grid grid-cols-2 gap-2">

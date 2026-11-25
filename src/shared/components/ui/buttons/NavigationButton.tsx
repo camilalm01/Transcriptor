@@ -8,11 +8,7 @@ interface NavigationButtonProps {
   onClick?: () => void;
 }
 
-export default function NavigationButton({
-  title,
-  icon: Icon,
-  onClick,
-}: NavigationButtonProps) {
+export default function NavigationButton({ title, icon: Icon, onClick }: NavigationButtonProps) {
   return (
     <button
       onClick={onClick}
@@ -23,17 +19,13 @@ export default function NavigationButton({
         "border",
         "border-[var(--border)]",
         "p-6",
-        "flex items-center justify-between"
+        "flex items-center justify-between",
       )}
     >
       <div className="flex items-center gap-4">
-        {Icon && (
-          <Icon size={28} />
-        )}
+        {Icon && <Icon size={28} />}
 
-        <span className="text-lg font-semibold text-[var(--text)]">
-          {title}
-        </span>
+        <span className="text-lg font-semibold text-[var(--text)]">{title}</span>
       </div>
 
       <ChevronRight className="text-[var(--text)]" />

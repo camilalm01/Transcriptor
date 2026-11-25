@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import type { ReactNode } from "react";
 
@@ -20,77 +17,57 @@ const DEFAULT_SETTINGS: AccessibilitySettings = {
   configured: false,
 };
 
-export function AccessibilityProvider({
-  children,
-}: Props) {
-  const [settings, setSettings] =
-    useState<AccessibilitySettings>(() => {
-      if (typeof window === "undefined") {
-        return DEFAULT_SETTINGS;
-      }
+export function AccessibilityProvider({ children }: Props) {
+  const [settings, setSettings] = useState<AccessibilitySettings>(() => {
+    if (typeof window === "undefined") {
+      return DEFAULT_SETTINGS;
+    }
 
-      const saved = window.localStorage.getItem(
-        "accessibility-settings"
-      );
+    const saved = window.localStorage.getItem("accessibility-settings");
 
-      if (!saved) {
-        return DEFAULT_SETTINGS;
-      }
+    if (!saved) {
+      return DEFAULT_SETTINGS;
+    }
 
-      try {
-        return {
-          ...DEFAULT_SETTINGS,
-          ...JSON.parse(saved),
-        };
-      } catch {
-        return DEFAULT_SETTINGS;
-      }
-    });
+    try {
+      return {
+        ...DEFAULT_SETTINGS,
+        ...JSON.parse(saved),
+      };
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
+  });
 
   useEffect(() => {
     localStorage.setItem("accessibility-settings", JSON.stringify(settings));
   }, [settings]);
 
   useEffect(() => {
+    const root = document.documentElement;
 
-    const root =
-      document.documentElement;
-
-    root.setAttribute(
-      "data-theme",
-      settings.theme
-    );
-
+    root.setAttribute("data-theme", settings.theme);
   }, [settings.theme]);
 
   useEffect(() => {
-
-    document.documentElement.style.fontSize =
-      `${settings.scale}%`;
-
+    document.documentElement.style.fontSize = `${settings.scale}%`;
   }, [settings.scale]);
 
-  const setNavigationMode = (
-    mode: NavigationMode
-  ) => {
+  const setNavigationMode = (mode: NavigationMode) => {
     setSettings((prev) => ({
       ...prev,
       navigationMode: mode,
     }));
   };
 
-  const setScale = (
-    scale: number
-  ) => {
+  const setScale = (scale: number) => {
     setSettings((prev) => ({
       ...prev,
       scale,
     }));
   };
 
-  const setTheme = (
-    theme: "light" | "dark" | "high-contrast"
-  ) => {
+  const setTheme = (theme: "light" | "dark" | "high-contrast") => {
     setSettings((prev) => ({
       ...prev,
       theme,
@@ -101,25 +78,17 @@ export function AccessibilityProvider({
     setSettings((prev) => ({ ...prev, configured: true }));
   };
 
-  const toggleVisionSupport =
-    () => {
-      setSettings((prev) => ({
-        ...prev,
+  const toggleVisionSupport = () => {
+    setSettings((prev) => ({
+      ...prev,
 
-        visionSupport:
-          !prev.visionSupport,
+      visionSupport: !prev.visionSupport,
 
-        scale:
-          !prev.visionSupport
-            ? 125
-            : 100,
+      scale: !prev.visionSupport ? 125 : 100,
 
-        theme:
-          !prev.visionSupport
-            ? "high-contrast"
-            : "light",
-      }));
-    };
+      theme: !prev.visionSupport ? "high-contrast" : "light",
+    }));
+  };
 
   return (
     <AccessibilityContext.Provider

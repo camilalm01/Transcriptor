@@ -2,38 +2,23 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { ReactNode } from "react";
 
-import {
-  AuthContext,
-  type AuthUser,
-  type UserRole,
-} from "./authcontext";
+import { AuthContext, type AuthUser, type UserRole } from "./authcontext";
 
-import {
-  refreshSession,
-  setAccessToken,
-  setSessionExpiredHandler,
-} from "../../api/client";
+import { refreshSession, setAccessToken, setSessionExpiredHandler } from "../../api/client";
 import { authService } from "../../features/auth/services/authService";
 import { queryClient } from "../../lib/queryClient";
-import { resourceLinksStore } from "../../features/recordings/services/resourceLinksStore";
 import { recorder } from "../../features/recording/engine/LiveRecorder";
 
 interface AuthProviderProps {
   children: ReactNode;
 }
 
-function isValidRole(
-  role: string
-): role is UserRole {
-  return (
-    role === "speaker" ||
-    role === "viewer"
-  );
+function isValidRole(role: string): role is UserRole {
+  return role === "speaker" || role === "viewer";
 }
 
 function getStoredRole(): UserRole | null {
-  const storedRole =
-    sessionStorage.getItem("role");
+  const storedRole = sessionStorage.getItem("role");
 
   if (!storedRole) {
     return null;
@@ -60,7 +45,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setRoleState(null);
     sessionStorage.removeItem("role");
     queryClient.clear();
-    resourceLinksStore.clear();
   }, []);
 
   useEffect(() => {
@@ -119,12 +103,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       logout,
       setRole,
     }),
-    [user, role, loading, login, logout, setRole]
+    [user, role, loading, login, logout, setRole],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

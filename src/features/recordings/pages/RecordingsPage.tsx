@@ -1,28 +1,14 @@
-import { useAuth } from "../../../contexts/auth/useAuth";
-import { useAccessibility } from "../../../contexts/accessibility/useAccessibility";
-
-import SpeakerStandardRecordingsView from "../../dashboard/speaker/standard/SpeakerStandardRecordingsView";
+import RoleModeView from "../../dashboard/components/RoleModeView";
 import SpeakerSimpleRecordingsView from "../../dashboard/speaker/simple/SpeakerSimpleRecordingsView";
-import ViewerStandardRecordingsView from "../../dashboard/viewer/standard/ViewerStandardRecordingsView";
+import SpeakerStandardRecordingsView from "../../dashboard/speaker/standard/SpeakerStandardRecordingsView";
 import ViewerSimpleRecordingsView from "../../dashboard/viewer/simple/ViewerSimpleRecordingsView";
+import ViewerStandardRecordingsView from "../../dashboard/viewer/standard/ViewerStandardRecordingsView";
 
 export default function RecordingsPage() {
-
-  const { role } = useAuth();
-
-  const { settings } =  useAccessibility();
-
-  const isSimple =
-    settings.navigationMode ===
-    "simple";
-
-  if (role === "speaker") {
-    return isSimple
-      ? <SpeakerSimpleRecordingsView />
-      : <SpeakerStandardRecordingsView />;
-  }
-
-  return isSimple
-    ? <ViewerSimpleRecordingsView />
-    : <ViewerStandardRecordingsView />;
+  return (
+    <RoleModeView
+      speaker={{ simple: SpeakerSimpleRecordingsView, standard: SpeakerStandardRecordingsView }}
+      viewer={{ simple: ViewerSimpleRecordingsView, standard: ViewerStandardRecordingsView }}
+    />
+  );
 }

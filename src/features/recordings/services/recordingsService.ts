@@ -1,12 +1,12 @@
 import { api, apiFetch } from "../../../api/client";
 import { buildQuery, type Page } from "../../../api/pagination";
+import { toPlainTranscriptText } from "../utils/plainTranscript";
 
 import type {
   AudioParts,
   ExportContent,
   ExportFormat,
   Recording,
-  RecordingPageResponse,
   RecordingsFilter,
   SummaryContent,
   SummaryResponse,
@@ -25,27 +25,9 @@ export const recordingsService = {
   getRecordingsPage(
     filters: RecordingsFilter = {},
     cursor: string | null = null,
-    limit = 20
-  ): Promise<RecordingPageResponse> {
-    return api<RecordingPageResponse>(
-      `/recordings${buildQuery({ ...filters, limit, cursor })}`
-    );
-  },
-
-  async getRecordings(filters?: RecordingsFilter): Promise<Recording[]> {
-    const params = new URLSearchParams();
-
-    if (filters?.spaceId) params.append("spaceId", filters.spaceId);
-    if (filters?.status) params.append("status", filters.status);
-    if (filters?.visibility) params.append("visibility", filters.visibility);
-    if (filters?.q) params.append("q", filters.q);
-
-    const query = params.toString();
-    const endpoint = query.length > 0 ? `/recordings?${query}` : "/recordings";
-
-    const response = await api<RecordingPageResponse>(endpoint);
-
-    return response.items;
+    limit = 20,
+  ): Promise<Page<Recording>> {
+    return api<Page<Recording>>(`/recordings${buildQuery({ ...filters, limit, cursor })}`);
   },
 
   /* -------------------------------------------------- */
@@ -61,19 +43,16 @@ export const recordingsService = {
   /* -------------------------------------------------- */
 
   /** `version: "original"` (solo dueño) devuelve la de la IA, sin correcciones. */
-  getTranscript(
-    recordingId: string,
-    version?: "original"
-  ): Promise<TranscriptResponse> {
+  getTranscript(recordingId: string, version?: "original"): Promise<TranscriptResponse> {
     return api<TranscriptResponse>(
-      `/recordings/${recordingId}/transcript${buildQuery({ version })}`
+      `/recordings/${recordingId}/transcript${buildQuery({ version })}`,
     );
   },
 
   /** Guarda TODA la lista de segmentos. La original de la IA se conserva. */
   editTranscript(
     recordingId: string,
-    segments: TranscriptSegment[]
+    segments: TranscriptSegment[],
   ): Promise<{ wordCount: number }> {
     return api<{ wordCount: number }>(`/recordings/${recordingId}/transcript`, {
       method: "PUT",
@@ -87,9 +66,7 @@ export const recordingsService = {
 
   /** `version` solo lo puede pedir el dueño; sin ella llega la vigente. */
   getSummary(recordingId: string, version?: number): Promise<SummaryResponse> {
-    return api<SummaryResponse>(
-      `/recordings/${recordingId}/summary${buildQuery({ version })}`
-    );
+    return api<SummaryResponse>(`/recordings/${recordingId}/summary${buildQuery({ version })}`);
   },
 
   getSummaryVersions(recordingId: string): Promise<SummaryVersion[]> {
@@ -97,10 +74,7 @@ export const recordingsService = {
   },
 
   /** Crea una versión nueva del resumen (source: EDITED). */
-  editSummary(
-    recordingId: string,
-    content: SummaryContent
-  ): Promise<SummaryResponse> {
+  editSummary(recordingId: string, content: SummaryContent): Promise<SummaryResponse> {
     return api<SummaryResponse>(`/recordings/${recordingId}/summary`, {
       method: "PUT",
       json: { content },
@@ -108,10 +82,7 @@ export const recordingsService = {
   },
 
   /** La IA vuelve a escribir el resumen (máximo 5 veces). */
-  regenerateSummary(
-    recordingId: string,
-    basedOn: "original" | "edited"
-  ): Promise<void> {
+  regenerateSummary(recordingId: string, basedOn: "original" | "edited"): Promise<void> {
     return api<void>(`/recordings/${recordingId}/summary/regenerate`, {
       method: "POST",
       json: { basedOn },
@@ -144,23 +115,30 @@ export const recordingsService = {
   async exportRecording(
     recordingId: string,
     format: ExportFormat,
-    content?: ExportContent
+    content?: ExportContent,
   ): Promise<Blob> {
     const response = await apiFetch(
-      `/recordings/${recordingId}/export${buildQuery({ format, content })}`
+      `/recordings/${recordingId}/export${buildQuery({ format, content })}`,
     );
 
-    return response.blob();
+    const blob = await response.blob();
+
+    // El TXT sale como texto corrido (sin el tiempo de cada frase).
+    // (Si solo se pidió el resumen no hay transcripción que ordenar.)
+    if (format === "txt" && content !== "summary") {
+      return new Blob([toPlainTranscriptText(await blob.text())], {
+        type: "text/plain;charset=utf-8",
+      });
+    }
+
+    return blob;
   },
 
   /* -------------------------------------------------- */
   /* Editar                                             */
   /* -------------------------------------------------- */
 
-  updateRecording(
-    recordingId: string,
-    data: UpdateRecordingData
-  ): Promise<Recording> {
+  updateRecording(recordingId: string, data: UpdateRecordingData): Promise<Recording> {
     return api<Recording>(`/recordings/${recordingId}`, {
       method: "PATCH",
       json: data,
@@ -185,9 +163,7 @@ export const recordingsService = {
   },
 
   async getTrash(): Promise<Recording[]> {
-    const page = await api<Page<Recording>>(
-      `/recordings/trash${buildQuery({ limit: 50 })}`
-    );
+    const page = await api<Page<Recording>>(`/recordings/trash${buildQuery({ limit: 50 })}`);
     return page.items;
   },
 

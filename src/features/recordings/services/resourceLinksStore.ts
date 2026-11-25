@@ -23,9 +23,7 @@ function isResource(value: unknown): value is RecordingResource {
   const item = value as Record<string, unknown>;
 
   return (
-    typeof item.id === "string" &&
-    typeof item.title === "string" &&
-    typeof item.url === "string"
+    typeof item.id === "string" && typeof item.title === "string" && typeof item.url === "string"
   );
 }
 

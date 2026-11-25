@@ -18,19 +18,14 @@
  * 5. Detener: corta el último fragmento, espera a que la cola se vacíe y llama a
  *    POST /finish { lastSeq } (con reintentos).
  */
-import { ApiError, api } from "../../../api/client";
+import { markDiscarded } from "./discardedRecordings";
+import { ApiError } from "../../../api/client";
+import { recordingsService } from "../../recordings/services/recordingsService";
 import { recordingService } from "../services/recordingService";
 
-export type Phase =
-  | "idle"
-  | "starting"
-  | "recording"
-  | "paused"
-  | "finishing"
-  | "finished"
-  | "error";
+type Phase = "idle" | "starting" | "recording" | "paused" | "finishing" | "finished" | "error";
 
-export interface RecorderState {
+interface RecorderState {
   phase: Phase;
   recordingId: string | null;
   /** Fragmentos grabados y fragmentos aún sin subir. */
@@ -87,14 +82,14 @@ function micErrorMessage(e: unknown): string {
   return "No se encontró un micrófono disponible.";
 }
 
-export interface StartOptions {
+interface StartOptions {
   spaceId?: string;
   title: string;
   language?: string;
   liveCaptions?: boolean;
 }
 
-export class LiveRecorder {
+class LiveRecorder {
   private state: RecorderState = INITIAL;
   private listeners = new Set<() => void>();
 
@@ -181,7 +176,7 @@ export class LiveRecorder {
       // El navegador solo ofrece el micrófono en contextos seguros: https o localhost.
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
         throw new Error(
-          "El micrófono requiere HTTPS o localhost. Si abriste la app con la IP de tu computadora, no está disponible."
+          "El micrófono requiere HTTPS o localhost. Si abriste la app con la IP de tu computadora, no está disponible.",
         );
       }
 
@@ -206,14 +201,13 @@ export class LiveRecorder {
       // La app ya no tiene "Por publicar": toda grabación de una reunión queda visible para sus
       // miembros desde que empieza (así reciben el texto en vivo y, después, la transcripción).
       if (opts.spaceId) {
-        void api(`/recordings/${res.recording.id}`, {
-          method: "PATCH",
-          json: { visibility: "PUBLISHED" },
-        }).catch(() =>
-          this.set({
-            warning: "No se pudo compartir la grabación con los miembros de la reunión.",
-          })
-        );
+        void recordingsService
+          .updateRecording(res.recording.id, { visibility: "PUBLISHED" })
+          .catch(() =>
+            this.set({
+              warning: "No se pudo compartir la grabación con los miembros de la reunión.",
+            }),
+          );
       }
 
       this.chunkMs = res.chunkSeconds * 1000;
@@ -357,7 +351,7 @@ export class LiveRecorder {
         if (!navigator.onLine) {
           this.set({ retrying: true });
           await new Promise<void>((resolve) =>
-            window.addEventListener("online", () => resolve(), { once: true })
+            window.addEventListener("online", () => resolve(), { once: true }),
           );
           if (gen !== this.generation) return;
         }
@@ -488,6 +482,46 @@ export class LiveRecorder {
     return false;
   }
 
+  /**
+   * Cancelar una grabación que la persona decidió no guardar: no se sube lo pendiente y se
+   * borra del servidor, para que no quede nada en la reunión.
+   *
+   * El backend no deja borrar una grabación "en curso", así que primero se cierra con lo que
+   * ya recibió y luego se elimina para siempre. Devuelve false si el servidor no pudo borrarla
+   * (la grabación local ya se descartó igual).
+   */
+  async discard(): Promise<boolean> {
+    const phase = this.state.phase;
+    if (phase !== "recording" && phase !== "paused") return true;
+
+    const id = this.state.recordingId;
+    const lastSeq = this.lastUploadedSeq;
+    const serverClosed = this.serverClosed;
+
+    this.stopCapture();
+    this.reset();
+
+    if (!id) return true;
+    markDiscarded(id);
+
+    try {
+      if (!serverClosed) {
+        try {
+          await recordingService.finishRecording({ recordingId: id, lastSeq });
+        } catch (e) {
+          // Ya estaba cerrada: se puede borrar igual.
+          if (!(e instanceof ApiError && CLOSED_CODES.has(e.code))) throw e;
+        }
+      }
+
+      await recordingsService.deleteRecording(id);
+      await recordingsService.deleteForever(id);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** Volver a "idle" después de terminar, para poder grabar otra. */
   reset() {
     this.generation++;
@@ -513,6 +547,12 @@ export class LiveRecorder {
    */
   abort() {
     if (!this.isActive) return;
+    this.stopCapture();
+    this.reset();
+  }
+
+  /** Detiene la captura sin guardar el fragmento en curso y suelta el micrófono. */
+  private stopCapture() {
     window.clearTimeout(this.rotateTimer);
 
     if (this.recorder) {
@@ -521,7 +561,6 @@ export class LiveRecorder {
     }
 
     this.releaseMic();
-    this.reset();
   }
 
   /* ---------- Extras ---------- */

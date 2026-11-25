@@ -34,7 +34,7 @@ export const uploadAudioService = {
     id: string,
     file: File,
     onProgress: (loaded: number, total: number) => void,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<void> {
     const send = () =>
       new Promise<{ status: number; body: string }>((resolve, reject) => {
@@ -43,25 +43,15 @@ export const uploadAudioService = {
         xhr.open("PUT", `${BASE}/recordings/${id}/file`);
         xhr.withCredentials = true;
         xhr.setRequestHeader("Authorization", `Bearer ${getAccessToken()}`);
-        xhr.setRequestHeader(
-          "Content-Type",
-          file.type || "application/octet-stream"
-        );
+        xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
 
         xhr.upload.onprogress = (e) => {
           if (e.lengthComputable) onProgress(e.loaded, e.total);
         };
         xhr.onload = () => resolve({ status: xhr.status, body: xhr.responseText });
         xhr.onerror = () =>
-          reject(
-            new ApiError(
-              0,
-              "NETWORK_ERROR",
-              "Se cortó la conexión durante la subida."
-            )
-          );
-        xhr.onabort = () =>
-          reject(new DOMException("Subida cancelada", "AbortError"));
+          reject(new ApiError(0, "NETWORK_ERROR", "Se cortó la conexión durante la subida."));
+        xhr.onabort = () => reject(new DOMException("Subida cancelada", "AbortError"));
 
         signal?.addEventListener("abort", () => xhr.abort(), { once: true });
         xhr.send(file);
@@ -85,7 +75,7 @@ export const uploadAudioService = {
         res.status,
         body.code ?? "UNKNOWN",
         body.message ?? "No se pudo subir el archivo.",
-        body.details ?? []
+        body.details ?? [],
       );
     }
   },

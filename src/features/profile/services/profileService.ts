@@ -1,15 +1,11 @@
 import { api } from "../../../api/client";
-import type { ApiUser, Me } from "../../../api/types";
+import type { Me } from "../../../api/types";
 import type { Session } from "../types/profile.types";
 
 export const profileService = {
   /** Perfil con la cuota mensual de transcripción usada. */
   getMe(): Promise<Me> {
     return api<Me>("/users/me");
-  },
-
-  updateName(name: string): Promise<ApiUser> {
-    return api<ApiUser>("/users/me", { method: "PATCH", json: { name } });
   },
 
   /** Cierra las sesiones de los demás dispositivos. */

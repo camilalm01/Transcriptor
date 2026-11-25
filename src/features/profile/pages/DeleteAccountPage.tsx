@@ -31,12 +31,9 @@ export default function DeleteAccountPage() {
       <Header title="Eliminar cuenta" showBackButton />
 
       <form onSubmit={onSubmit} className="space-y-4 p-5">
-        <p
-          role="alert"
-          className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800"
-        >
-          Se borrarán para siempre tu cuenta, tus reuniones (y sus miembros), tus
-          grabaciones, transcripciones y resúmenes. No se puede deshacer.
+        <p role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800">
+          Se borrarán para siempre tu cuenta, tus reuniones (y sus miembros), tus grabaciones,
+          transcripciones y resúmenes. No se puede deshacer.
         </p>
 
         <div className="space-y-2">

@@ -103,11 +103,7 @@ export default function JoinSpaceModal({ isOpen, onClose }: JoinSpaceModalProps)
         </form>
       )}
 
-      <QrScannerModal
-        open={scanning}
-        onClose={handleScannerClose}
-        onCodeScanned={handleScanned}
-      />
+      <QrScannerModal open={scanning} onClose={handleScannerClose} onCodeScanned={handleScanned} />
     </Modal>
   );
 }

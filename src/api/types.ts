@@ -1,13 +1,10 @@
-export type UserRole =
-  | "USER"
-  | "ADMIN"
-  | "SUPERADMIN";
+type AccountRole = "USER" | "ADMIN" | "SUPERADMIN";
 
 export interface ApiUser {
   id: string;
   email: string;
   name: string;
-  role: UserRole;
+  role: AccountRole;
   status: string;
   emailVerified: boolean;
   createdAt: string;

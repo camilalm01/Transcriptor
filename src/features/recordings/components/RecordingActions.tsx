@@ -1,31 +1,31 @@
 import { useState } from "react";
-import { Download, Ellipsis, Eye, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Download, Ellipsis, Users } from "lucide-react";
 
 import Button from "../../../shared/components/ui/buttons/Button";
 import { isExportable } from "../../../shared/utils/format";
 import ExportModal from "./ExportModal";
 import MoreActionsModal from "./MoreActionsModal";
-import VisibilityModal from "./VisibilityModal";
 import type { Recording } from "../types/recordings.types";
 
 interface Props {
   recording: Recording;
 }
 
-type Open = "export" | "visibility" | "more" | null;
+type Open = "export" | "more" | null;
 
 /**
  * Acciones de una grabación.
  * - Exportar: cualquiera con acceso (si el espacio lo permite).
- * - Visibilidad y Más: solo el dueño.
+ * - Visibilidad (a quién se le oculta) y Más: solo el dueño. Publicar o no se cambia desde el encabezado.
  */
 export default function RecordingActions({ recording }: Props) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState<Open>(null);
 
   const isOwner = recording.myRole === "OWNER";
   const canExport = isExportable(recording.status);
   const hasSpace = Boolean(recording.space?.id ?? recording.spaceId);
-  const isPrivate = recording.visibility === "PRIVATE";
 
   const close = () => setOpen(null);
 
@@ -43,10 +43,10 @@ export default function RecordingActions({ recording }: Props) {
             <Button
               fullWidth
               variant="secondary"
-              icon={isPrivate ? EyeOff : Eye}
-              onClick={() => setOpen("visibility")}
+              icon={Users}
+              onClick={() => navigate(`/recordings/${recording.id}/visibility`)}
             >
-              {isPrivate ? "Privada" : "Visibilidad"}
+              Visibilidad
             </Button>
           )}
 
@@ -63,17 +63,9 @@ export default function RecordingActions({ recording }: Props) {
       )}
 
       {/* Se montan solo abiertos: así su estado interno parte siempre de los datos actuales */}
-      {open === "export" && (
-        <ExportModal recording={recording} isOpen onClose={close} />
-      )}
+      {open === "export" && <ExportModal recording={recording} isOpen onClose={close} />}
 
-      {open === "visibility" && (
-        <VisibilityModal recording={recording} isOpen onClose={close} />
-      )}
-
-      {open === "more" && (
-        <MoreActionsModal recording={recording} isOpen onClose={close} />
-      )}
+      {open === "more" && <MoreActionsModal recording={recording} isOpen onClose={close} />}
     </div>
   );
 }

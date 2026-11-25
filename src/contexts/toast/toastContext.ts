@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 export type ToastTone = "info" | "success" | "error";
 
-export interface ToastInput {
+interface ToastInput {
   tone?: ToastTone;
   title: string;
   body?: string;

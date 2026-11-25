@@ -14,7 +14,8 @@ function describe(recording: Recording): { label: string; styles: string } {
     const partial = status === "PARTIAL";
 
     // Para el dueño, "Por publicar" = terminada pero no visible para los miembros.
-    if (!isPublished(recording)) return { label: "Por publicar", styles: "bg-blue-100 text-blue-700" };
+    if (!isPublished(recording))
+      return { label: "Por publicar", styles: "bg-blue-100 text-blue-700" };
 
     return partial
       ? { label: "Parcial", styles: "bg-orange-100 text-orange-700" }
@@ -28,7 +29,5 @@ function describe(recording: Recording): { label: string; styles: string } {
 export default function RecordingStatusBadge({ recording }: Props) {
   const { label, styles } = describe(recording);
 
-  return (
-    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${styles}`}>{label}</span>
-  );
+  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${styles}`}>{label}</span>;
 }

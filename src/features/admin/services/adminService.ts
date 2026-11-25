@@ -44,7 +44,7 @@ export const adminService = {
 
   updateUser(
     id: string,
-    dto: { status?: "ACTIVE" | "SUSPENDED"; monthlyMinutes?: number }
+    dto: { status?: "ACTIVE" | "SUSPENDED"; monthlyMinutes?: number },
   ): Promise<void> {
     return api<void>(`/admin/users/${seg(id)}`, { method: "PATCH", json: dto });
   },
@@ -66,9 +66,7 @@ export const adminService = {
     });
   },
 
-  recordings(
-    f: WithCursor<AdminRecordingsFilters>
-  ): Promise<Page<AdminRecording>> {
+  recordings(f: WithCursor<AdminRecordingsFilters>): Promise<Page<AdminRecording>> {
     return api<Page<AdminRecording>>(`/admin/recordings${buildQuery(f)}`);
   },
 
@@ -102,15 +100,13 @@ export const adminService = {
   },
 
   failedJobs(name: string): Promise<{ total: number; items: FailedJob[] }> {
-    return api<{ total: number; items: FailedJob[] }>(
-      `/admin/queues/${seg(name)}/failed`
-    );
+    return api<{ total: number; items: FailedJob[] }>(`/admin/queues/${seg(name)}/failed`);
   },
 
   discardFailed(name: string, jobIds: string[]): Promise<{ discarded: number }> {
-    return api<{ discarded: number }>(
-      `/admin/queues/${seg(name)}/discard-failed`,
-      { method: "POST", json: { jobIds } }
-    );
+    return api<{ discarded: number }>(`/admin/queues/${seg(name)}/discard-failed`, {
+      method: "POST",
+      json: { jobIds },
+    });
   },
 };

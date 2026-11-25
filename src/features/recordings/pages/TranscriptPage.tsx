@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Pencil } from "lucide-react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Pencil } from "lucide-react";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import Button from "../../../shared/components/ui/buttons/Button";
 import SearchInput from "../../../shared/components/ui/forms/SearchInput";
@@ -10,31 +10,30 @@ import { ApiError } from "../../../api/client";
 import AudioPlayer from "../components/AudioPlayer";
 import type { PlayerHandle } from "../components/AudioPlayer";
 import ProcessingCard from "../components/ProcessingCard";
+import RecordingPageShell from "../components/RecordingPageShell";
+import MainLayout from "../../../app/layouts/MainLayout";
 import TranscriptSegmentCard from "../components/TranscriptSegmentCard";
 import { useRecordingActions } from "../hooks/useRecordingActions";
 import { useRecordingDetails } from "../hooks/useRecordingDetails";
 import { useTranscript } from "../hooks/useTranscript";
 import { isExportable } from "../../../shared/utils/format";
+import { normalizeText } from "../../../shared/utils/normalizeText";
 
 type TranscriptView = "minute" | "full";
 
 const VIEWS: { value: TranscriptView; label: string }[] = [
-  { value: "minute", label: "Minuto a minuto" },
   { value: "full", label: "Texto completo" },
+  { value: "minute", label: "Minuto a minuto" },
 ];
 
-const normalize = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
 export default function TranscriptPage() {
-  const navigate = useNavigate();
   const { recordingId } = useParams();
   const [searchParams] = useSearchParams();
 
   const playerRef = useRef<PlayerHandle>(null);
 
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<TranscriptView>("minute");
+  const [view, setView] = useState<TranscriptView>("full");
   const [showOriginal, setShowOriginal] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [playing, setPlaying] = useState<number | null>(null);
@@ -48,22 +47,18 @@ export default function TranscriptPage() {
     data: transcript,
     isLoading,
     error,
-  } = useTranscript(
-    recordingId,
-    showOriginal ? "original" : undefined,
-    available
-  );
+  } = useTranscript(recordingId, showOriginal ? "original" : undefined, available);
 
   const { editTranscript, retry } = useRecordingActions();
 
   const segments = useMemo(() => transcript?.segments ?? [], [transcript]);
 
   const visible = useMemo(() => {
-    const nq = normalize(query.trim());
+    const nq = normalizeText(query.trim());
 
     return segments
       .map((segment, index) => ({ segment, index }))
-      .filter(({ segment }) => !nq || normalize(segment.text).includes(nq));
+      .filter(({ segment }) => !nq || normalizeText(segment.text).includes(nq));
   }, [segments, query]);
 
   // Llegar desde un tema del resumen (?t=segundos): ir a esa frase y poner el audio ahí
@@ -74,7 +69,10 @@ export default function TranscriptPage() {
     if (jumped.current || !segments.length || !jumpSec) return;
     jumped.current = true;
 
-    const index = Math.max(0, segments.findLastIndex((s) => s.start <= jumpSec));
+    const index = Math.max(
+      0,
+      segments.findLastIndex((s) => s.start <= jumpSec),
+    );
 
     playerRef.current?.seek(jumpSec, false);
 
@@ -87,33 +85,21 @@ export default function TranscriptPage() {
     });
   }, [segments, jumpSec]);
 
-  const back = (
-    <button
-      type="button"
-      onClick={() => navigate(-1)}
-      className="flex min-h-12 items-center gap-2"
-    >
-      <ArrowLeft size={20} />
-      Volver
-    </button>
-  );
+  const title = `Transcripción de ${recording?.title ?? "la grabación"}`;
 
   if (!recording || (available && isLoading)) {
-    return <div className="p-5">Cargando...</div>;
+    return (
+      <MainLayout>
+        <div className="p-5">Cargando...</div>
+      </MainLayout>
+    );
   }
 
   if (!available) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6 p-5">
-        {back}
-
-        <ProcessingCard
-          recording={recording}
-          canRetry={isOwner}
-          retrying={retry.isPending}
-          onRetry={() => retry.mutate(recording.id)}
-        />
-      </div>
+      <RecordingPageShell title={title}>
+        <ProcessingCard recording={recording} />
+      </RecordingPageShell>
     );
   }
 
@@ -122,24 +108,18 @@ export default function TranscriptPage() {
     const hidden = error instanceof ApiError && error.code === "TRANSCRIPT_HIDDEN";
 
     return (
-      <div className="mx-auto max-w-5xl space-y-6 p-5">
-        {back}
-
+      <RecordingPageShell title={title}>
         <p role={hidden ? "status" : "alert"}>
-          {hidden
-            ? "El dueño solo comparte el resumen de esta clase."
-            : error.message}
+          {hidden ? "El dueño solo comparte el resumen de esta clase." : error.message}
         </p>
-      </div>
+      </RecordingPageShell>
     );
   }
 
   const edited = transcript?.version === "edited";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-5">
-      {back}
-
+    <RecordingPageShell title={title}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Transcripción</h1>
@@ -184,9 +164,7 @@ export default function TranscriptPage() {
         <AudioPlayer
           ref={playerRef}
           recordingId={recording.id}
-          onTime={(sec) =>
-            setPlaying(segments.findLastIndex((s) => s.start <= sec))
-          }
+          onTime={(sec) => setPlaying(segments.findLastIndex((s) => s.start <= sec))}
         />
       )}
 
@@ -228,8 +206,8 @@ export default function TranscriptPage() {
 
       {segments.length === 0 && (
         <p className="text-(--text-secondary)">
-          Esta grabación no tiene texto transcrito (quizá no se habló o el audio
-          estaba en silencio).
+          Esta grabación no tiene texto transcrito (quizá no se habló o el audio estaba en
+          silencio).
         </p>
       )}
 
@@ -251,9 +229,7 @@ export default function TranscriptPage() {
                 // Se guarda TODA la lista; la original de la IA se conserva
                 editTranscript.mutate({
                   id: recording.id,
-                  segments: segments.map((s, i) =>
-                    i === index ? { ...s, text } : s
-                  ),
+                  segments: segments.map((s, i) => (i === index ? { ...s, text } : s)),
                 })
               }
               onRetry={isOwner ? () => retry.mutate(recording.id) : undefined}
@@ -266,6 +242,6 @@ export default function TranscriptPage() {
           <p className="text-(--text-secondary)">No hay frases con “{query}”.</p>
         )}
       </div>
-    </div>
+    </RecordingPageShell>
   );
 }

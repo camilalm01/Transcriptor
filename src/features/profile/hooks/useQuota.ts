@@ -5,4 +5,3 @@ export function useQuota() {
   const { data } = useMe();
   return data?.quota;
 }
-

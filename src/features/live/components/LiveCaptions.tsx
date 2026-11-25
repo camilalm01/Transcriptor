@@ -19,13 +19,7 @@ interface LiveCaptionsProps {
   startedAt?: string;
 }
 
-const TEXT_SIZES = [
-  "text-lg",
-  "text-xl",
-  "text-2xl",
-  "text-3xl",
-  "text-4xl",
-] as const;
+const TEXT_SIZES = ["text-lg", "text-xl", "text-2xl", "text-3xl", "text-4xl"] as const;
 
 const STATUS_TEXT: Record<LiveStatus, string> = {
   connecting: "Conectando...",
@@ -66,9 +60,7 @@ export default function LiveCaptions({
       : null;
   const showDelay = delay !== null && delay > 0 && delay < 600;
 
-  const statusLabel = !connected && status !== "ended"
-    ? "Reconectando..."
-    : STATUS_TEXT[status];
+  const statusLabel = !connected && status !== "ended" ? "Reconectando..." : STATUS_TEXT[status];
 
   const isLive = status === "live" && connected;
 
@@ -77,15 +69,10 @@ export default function LiveCaptions({
       <div className="flex items-center justify-between gap-3">
         <p
           role="status"
-          className={`flex items-center gap-2 font-semibold ${
-            isLive ? "text-red-600" : "text-(--text-secondary)"
-          }`}
+          className={`flex items-center gap-2 font-semibold ${isLive ? "text-red-600" : "text-(--text-secondary)"}`}
         >
           {isLive && (
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 animate-pulse rounded-full bg-red-600"
-            />
+            <span aria-hidden="true" className="h-3 w-3 animate-pulse rounded-full bg-red-600" />
           )}
           {statusLabel}
           {status === "ended" && isFinal && " · transcripción final"}
@@ -106,9 +93,7 @@ export default function LiveCaptions({
             variant="secondary"
             aria-label="Aumentar texto"
             disabled={sizeIndex === TEXT_SIZES.length - 1}
-            onClick={() =>
-              setSizeIndex((i) => Math.min(TEXT_SIZES.length - 1, i + 1))
-            }
+            onClick={() => setSizeIndex((i) => Math.min(TEXT_SIZES.length - 1, i + 1))}
           >
             A+
           </Button>
@@ -123,26 +108,23 @@ export default function LiveCaptions({
           status === "live" ? (
             <>
               <p>
-                Esperando el primer texto: llega unos 10 s después de que el
-                orador empieza a hablar.
+                Esperando el primer texto: llega unos 10 s después de que el orador empieza a
+                hablar.
               </p>
 
               {blocksReceived > 0 && (
                 <span className="mt-2 block text-sm">
-                  Se recibieron {blocksReceived}{" "}
-                  {blocksReceived === 1 ? "bloque" : "bloques"}, pero sin voz
-                  detectada. Si el orador está hablando, el audio puede ser muy
-                  bajo.
+                  Se recibieron {blocksReceived} {blocksReceived === 1 ? "bloque" : "bloques"}, pero
+                  sin voz detectada. Si el orador está hablando, el audio puede ser muy bajo.
                 </span>
               )}
 
               {blocksReceived === 0 && waitedSec >= 90 && (
                 <span className="mt-2 block text-sm">
-                  Llevas {waitedSec} s conectado y aún no llega ningún bloque.
-                  Comprueba que el orador siga grabando (sin pausa) y que el
-                  servicio de transcripción del servidor esté funcionando. Si
-                  entraste con la clase ya empezada, solo verás lo que se diga a
-                  partir de ahora.
+                  Llevas {waitedSec} s conectado y aún no llega ningún bloque. Comprueba que el
+                  orador siga grabando (sin pausa) y que el servicio de transcripción del servidor
+                  esté funcionando. Si entraste con la clase ya empezada, solo verás lo que se diga
+                  a partir de ahora.
                 </span>
               )}
             </>
@@ -163,7 +145,6 @@ export default function LiveCaptions({
           Último bloque recibido hace {sinceLastSec} s.
         </p>
       )}
-
     </section>
   );
 }

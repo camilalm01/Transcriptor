@@ -9,27 +9,13 @@ export type RecordingStatus =
   | "PARTIAL"
   | "FAILED";
 
-export type RecordingVisibility =
-  | "PRIVATE"
-  | "PUBLISHED";
+type RecordingVisibility = "PRIVATE" | "PUBLISHED";
 
-export type RecordingRole =
-  | "OWNER"
-  | "MEMBER";
-
-/** Enlace de recursos que el dueño agrega a una grabación terminada. */
-export interface RecordingResource {
-  id: string;
-  title: string;
-  url: string;
-}
+type RecordingRole = "OWNER" | "MEMBER";
 
 /** Filtro de las listas de grabaciones. */
-export type RecordingTab =
-  | "published"
-  | "draft"
-  | "processing";
-  
+export type RecordingTab = "published" | "draft" | "processing";
+
 export interface RecordingProgress {
   /** Avance total del procesamiento, de 0 a 100. */
   percent?: number;
@@ -53,7 +39,7 @@ export interface Recording {
   updatedAt: string;
   progress?: RecordingProgress;
   keywords?: string[];
-  topics?: string[]
+  topics?: string[];
   source?: string;
   audioUrl?: string;
 
@@ -72,15 +58,6 @@ export interface Recording {
   audioAvailable?: boolean;
   /** Solo dueño: el administrador la ocultó a los miembros. */
   adminDisabled?: boolean;
-}
-
-export interface RecordingPageResponse {
-  items: Recording[];
-
-  nextCursor: string | null;
-}
-export interface CreateRecordingResponse {
-  id: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -114,18 +91,18 @@ export interface TranscriptResponse {
 /* Summary                                                            */
 /* ------------------------------------------------------------------ */
 
-export interface SummaryTopic {
+interface SummaryTopic {
   nombre: string;
   puntosClave: string[];
   minutoAprox?: string;
 }
 
-export interface SummaryDefinition {
+interface SummaryDefinition {
   termino: string;
   definicion: string;
 }
 
-export interface SummaryTask {
+interface SummaryTask {
   descripcion: string;
   fecha?: string | null;
 }
@@ -161,7 +138,7 @@ export interface SummaryVersion {
 /* Audio original (solo dueño)                                        */
 /* ------------------------------------------------------------------ */
 
-export interface AudioPart {
+interface AudioPart {
   seq: number | null;
   /** Ruta relativa a la API (con un token de audio de 10 min). */
   url: string;
@@ -198,16 +175,6 @@ export interface UploadRecordingData {
   title: string;
   spaceId?: string;
   language?: string;
-}
-
-/* ------------------------------------------------------------------ */
-/* Recursos complementarios                                           */
-/* ------------------------------------------------------------------ */
-
-export interface RecordingResource {
-  id: string;
-  title: string;
-  url: string;
 }
 
 /* ------------------------------------------------------------------ */

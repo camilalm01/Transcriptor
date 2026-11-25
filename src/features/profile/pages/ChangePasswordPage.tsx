@@ -39,9 +39,7 @@ export default function ChangePasswordPage() {
           <div role="status" className="space-y-4">
             <p className="font-semibold">Contraseña cambiada.</p>
 
-            <p className="text-(--text-secondary)">
-              Cerramos la sesión en tus otros dispositivos.
-            </p>
+            <p className="text-(--text-secondary)">Cerramos la sesión en tus otros dispositivos.</p>
 
             <Button fullWidth onClick={() => navigate("/profile", { replace: true })}>
               Volver al perfil
@@ -105,12 +103,7 @@ export default function ChangePasswordPage() {
               </p>
             )}
 
-            <Button
-              type="submit"
-              fullWidth
-              loading={change.isPending}
-              disabled={!canSubmit}
-            >
+            <Button type="submit" fullWidth loading={change.isPending} disabled={!canSubmit}>
               Cambiar contraseña
             </Button>
           </form>

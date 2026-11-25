@@ -1,6 +1,6 @@
 import { cn } from "../../../utils/cn";
 
-export type ThemeOption = "light" | "dark" | "high-contrast";
+type ThemeOption = "light" | "dark" | "high-contrast";
 
 interface ThemeSelectorProps {
   value: ThemeOption;
@@ -32,7 +32,7 @@ export default function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
               aria-hidden="true"
               className={cn(
                 "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2",
-                selected ? "border-(--primary)" : "border-(--text-secondary)"
+                selected ? "border-(--primary)" : "border-(--text-secondary)",
               )}
             >
               {selected && <span className="h-3 w-3 rounded-full bg-(--primary)" />}

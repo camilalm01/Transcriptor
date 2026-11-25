@@ -17,11 +17,7 @@ export function parseResourceUrl(input: string): ParsedLink {
   if (raw.length > MAX_URL_LENGTH) return { ok: false, error: "El enlace es demasiado largo." };
 
   // "www.sitio.com" se completa solo; cualquier otro texto sin http(s):// no es un enlace.
-  const candidate = /^https?:\/\//i.test(raw)
-    ? raw
-    : /^www\./i.test(raw)
-      ? `https://${raw}`
-      : null;
+  const candidate = /^https?:\/\//i.test(raw) ? raw : /^www\./i.test(raw) ? `https://${raw}` : null;
 
   if (!candidate) {
     return { ok: false, error: "Solo se aceptan enlaces que empiecen por http:// o https://." };

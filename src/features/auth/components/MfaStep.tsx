@@ -21,8 +21,7 @@ interface MfaStepProps {
 
 /** El token del 2.º paso venció (5 min) o no es válido: hay que volver a poner la contraseña. */
 const expired = (e: unknown) =>
-  e instanceof ApiError &&
-  (e.code === "INVALID_MFA_TOKEN" || e.code === "MFA_SETUP_NOT_STARTED");
+  e instanceof ApiError && (e.code === "INVALID_MFA_TOKEN" || e.code === "MFA_SETUP_NOT_STARTED");
 
 const messageOf = (e: unknown) =>
   e instanceof Error ? e.message : "Ocurrió un error. Inténtalo de nuevo.";
@@ -35,13 +34,7 @@ export default function MfaStep({ mfaToken, setup, onRestart }: MfaStepProps) {
   );
 }
 
-function StepError({
-  error,
-  onRestart,
-}: {
-  error: unknown;
-  onRestart: () => void;
-}) {
+function StepError({ error, onRestart }: { error: unknown; onRestart: () => void }) {
   if (!error) return null;
 
   return (
@@ -52,11 +45,7 @@ function StepError({
       {messageOf(error)}
 
       {expired(error) && (
-        <button
-          type="button"
-          onClick={onRestart}
-          className="mt-1 block font-semibold underline"
-        >
+        <button type="button" onClick={onRestart} className="mt-1 block font-semibold underline">
           Volver a empezar
         </button>
       )}
@@ -86,13 +75,7 @@ function Heading({
 
 /* ───────────────────── Entrar con el código ───────────────────── */
 
-function VerifyStep({
-  mfaToken,
-  onRestart,
-}: {
-  mfaToken: string;
-  onRestart: () => void;
-}) {
+function VerifyStep({ mfaToken, onRestart }: { mfaToken: string; onRestart: () => void }) {
   const { login } = useAuth();
   const [backup, setBackup] = useState(false);
   const [code, setCode] = useState("");
@@ -106,8 +89,7 @@ function VerifyStep({
   const clean = code.replace(/[\s-]/g, "");
   const ready = backup ? /^[A-Z0-9]{10}$/i.test(clean) : code.length === 6;
 
-  const submit = (c = code) =>
-    verify.mutate(backup ? c.replace(/[\s-]/g, "").toUpperCase() : c);
+  const submit = (c = code) => verify.mutate(backup ? c.replace(/[\s-]/g, "").toUpperCase() : c);
 
   return (
     <AuthLayout>
@@ -154,13 +136,7 @@ function VerifyStep({
             />
           )}
 
-          <Button
-            type="submit"
-            fullWidth
-            size="lg"
-            loading={verify.isPending}
-            disabled={!ready}
-          >
+          <Button type="submit" fullWidth size="lg" loading={verify.isPending} disabled={!ready}>
             Verificar
           </Button>
 
@@ -191,13 +167,7 @@ function VerifyStep({
 
 /* ───────────────────── Primera vez: configurar ───────────────────── */
 
-function SetupFlow({
-  mfaToken,
-  onRestart,
-}: {
-  mfaToken: string;
-  onRestart: () => void;
-}) {
+function SetupFlow({ mfaToken, onRestart }: { mfaToken: string; onRestart: () => void }) {
   const { login } = useAuth();
   const [code, setCode] = useState("");
   const [enabled, setEnabled] = useState<MfaEnableResponse | null>(null);
@@ -321,13 +291,7 @@ function ManualKey({ uri }: { uri: string }) {
   );
 }
 
-function BackupCodes({
-  codes,
-  onContinue,
-}: {
-  codes: string[];
-  onContinue: () => void;
-}) {
+function BackupCodes({ codes, onContinue }: { codes: string[]; onContinue: () => void }) {
   const [copied, setCopied] = useState<"ok" | "error" | null>(null);
   const text = codes.join("\n");
 
@@ -344,8 +308,8 @@ function BackupCodes({
     const url = URL.createObjectURL(
       new Blob(
         [`Transcriptor — códigos de respaldo\nCada código sirve una sola vez.\n\n${text}\n`],
-        { type: "text/plain" }
-      )
+        { type: "text/plain" },
+      ),
     );
     const a = Object.assign(document.createElement("a"), {
       href: url,
@@ -370,10 +334,7 @@ function BackupCodes({
             Se muestran una sola vez. Guárdalos en un lugar seguro.
           </p>
 
-          <ul
-            aria-label="Códigos de respaldo"
-            className="grid grid-cols-2 gap-2 text-center"
-          >
+          <ul aria-label="Códigos de respaldo" className="grid grid-cols-2 gap-2 text-center">
             {codes.map((c) => (
               <li key={c}>
                 <code className="font-semibold tracking-wider">{c}</code>

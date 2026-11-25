@@ -110,7 +110,8 @@ export default function ResourceLinksModal({ recording, isOpen, onClose }: Props
 
           {full && (
             <p className="text-sm text-(--text-secondary)">
-              Llegaste al máximo de {MAX_LINKS_PER_RECORDING} enlaces. Quita alguno para agregar otro.
+              Llegaste al máximo de {MAX_LINKS_PER_RECORDING} enlaces. Quita alguno para agregar
+              otro.
             </p>
           )}
         </form>

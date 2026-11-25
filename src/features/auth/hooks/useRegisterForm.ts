@@ -18,14 +18,7 @@ export function useRegisterForm() {
 
   const [acceptTerms, setAcceptTerms] = useState(false);
 
-  const passwordRules =
-    useMemo(
-      () =>
-        validatePassword(
-          password
-        ),
-      [password]
-    );
+  const passwordRules = useMemo(() => validatePassword(password), [password]);
 
   const isValid =
     validateName(fullName) &&
@@ -34,19 +27,20 @@ export function useRegisterForm() {
     passwordRules.uppercase &&
     passwordRules.lowercase &&
     passwordRules.number &&
-    passwordsMatch(
-      password,
-      confirmPassword
-    ) &&
+    passwordsMatch(password, confirmPassword) &&
     acceptTerms;
 
-
   return {
-    fullName, setFullName,
-    email, setEmail,
-    password, setPassword,
-    confirmPassword, setConfirmPassword,
-    acceptTerms, setAcceptTerms,
+    fullName,
+    setFullName,
+    email,
+    setEmail,
+    password,
+    setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    acceptTerms,
+    setAcceptTerms,
     passwordRules,
     isValid,
   };

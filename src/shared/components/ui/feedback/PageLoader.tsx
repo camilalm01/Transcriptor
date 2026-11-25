@@ -10,9 +10,7 @@ export default function PageLoader({ label = "Cargando...", fullScreen = false }
     <div
       role="status"
       aria-live="polite"
-      className={`flex items-center justify-center gap-3 p-8 text-(--text-secondary) ${
-        fullScreen ? "min-h-dvh bg-(--bg)" : ""
-      }`}
+      className={`flex items-center justify-center gap-3 p-8 text-(--text-secondary) ${fullScreen ? "min-h-dvh bg-(--bg)" : ""}`}
     >
       <span
         aria-hidden="true"

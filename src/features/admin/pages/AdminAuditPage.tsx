@@ -33,9 +33,7 @@ export default function AdminAuditPage() {
 
   const changePeriod = (value: string) => {
     setDays(value);
-    setFrom(
-      value ? new Date(Date.now() - Number(value) * DAY_MS).toISOString() : undefined
-    );
+    setFrom(value ? new Date(Date.now() - Number(value) * DAY_MS).toISOString() : undefined);
   };
 
   const list = useAdminAudit({
@@ -52,7 +50,7 @@ export default function AdminAuditPage() {
         label: `${GROUP_LABEL[a.group]} · ${a.label}`,
       })),
     ],
-    []
+    [],
   );
 
   const filtered = !!(action || days);
@@ -71,7 +69,6 @@ export default function AdminAuditPage() {
 
       <PagedList
         query={list}
-        count={list.items.length}
         empty={{
           title: filtered ? "Nada coincide" : "Aún no hay acciones registradas",
           message: filtered

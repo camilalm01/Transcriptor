@@ -11,12 +11,7 @@ export interface CaptionEvent {
   segments: CaptionSegment[];
 }
 
-export type LiveStatus =
-  | "connecting"
-  | "live"
-  | "ended"
-  | "disabled"
-  | "error";
+export type LiveStatus = "connecting" | "live" | "ended" | "disabled" | "error";
 
 export interface LiveRecordingSummary {
   id: string;

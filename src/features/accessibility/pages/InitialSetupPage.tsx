@@ -39,14 +39,8 @@ const SIZES = [
 export default function InitialSetupPage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const {
-    settings,
-    setNavigationMode,
-    setScale,
-    setTheme,
-    toggleVisionSupport,
-    completeSetup,
-  } = useAccessibility();
+  const { settings, setNavigationMode, setScale, setTheme, toggleVisionSupport, completeSetup } =
+    useAccessibility();
 
   const [step, setStep] = useState(0);
   // Si ya estaba configurado, es un repaso desde "Accesibilidad": se vuelve allí.
@@ -73,7 +67,7 @@ export default function InitialSetupPage() {
 
   return (
     <AuthLayout>
-      <div className="space-y-6 rounded-3xl bg-(--surface) p-5">
+      <div className="space-y-3 rounded-3xl bg-(--surface) p-5">
         <div>
           <p role="status" className="text-sm font-semibold text-(--primary)">
             Paso {step + 1} de {STEPS.length}
@@ -85,17 +79,13 @@ export default function InitialSetupPage() {
                 key={i}
                 className={cn(
                   "h-1.5 flex-1 rounded-full",
-                  i <= step ? "bg-(--primary)" : "bg-(--border)"
+                  i <= step ? "bg-(--primary)" : "bg-(--border)",
                 )}
               />
             ))}
           </div>
 
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="mt-4 text-3xl font-bold outline-none"
-          >
+          <h1 ref={heading} tabIndex={-1} className="mt-4 text-3xl font-bold outline-none">
             {STEPS[step].title}
           </h1>
 

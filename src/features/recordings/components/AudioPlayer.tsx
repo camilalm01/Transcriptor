@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 import { API_URL } from "../../../api/client";
@@ -36,7 +30,7 @@ const SPEEDS = [1, 1.25, 1.5, 2];
  */
 const AudioPlayer = forwardRef<PlayerHandle, Props>(function AudioPlayer(
   { recordingId, onTime, onPlayState },
-  ref
+  ref,
 ) {
   const audio = useAudioParts(recordingId);
 
@@ -52,13 +46,13 @@ const AudioPlayer = forwardRef<PlayerHandle, Props>(function AudioPlayer(
 
   const parts = audio.data?.parts ?? [];
   const current = parts[part];
-  const total = parts.reduce(
-    (max, p) => Math.max(max, p.startSec + p.durationSec),
-    0
-  );
+  const total = parts.reduce((max, p) => Math.max(max, p.startSec + p.durationSec), 0);
 
   const seek = (sec: number, play = true) => {
-    const idx = Math.max(0, parts.findLastIndex((p) => p.startSec <= sec));
+    const idx = Math.max(
+      0,
+      parts.findLastIndex((p) => p.startSec <= sec),
+    );
     const offset = sec - (parts[idx]?.startSec ?? 0);
 
     if (idx === part && el.current) {
@@ -158,11 +152,7 @@ const AudioPlayer = forwardRef<PlayerHandle, Props>(function AudioPlayer(
         aria-label={playing ? "Pausar" : "Reproducir"}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(--primary) text-(--text-on-primary)"
       >
-        {playing ? (
-          <Pause size={18} fill="currentColor" />
-        ) : (
-          <Play size={18} fill="currentColor" />
-        )}
+        {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
       </button>
 
       <span className="w-16 shrink-0 text-sm tabular-nums">{clock(time)}</span>
@@ -184,9 +174,7 @@ const AudioPlayer = forwardRef<PlayerHandle, Props>(function AudioPlayer(
 
       <button
         type="button"
-        onClick={() =>
-          setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])
-        }
+        onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
         aria-label={`Velocidad ${speed}x`}
         className="shrink-0 rounded-xl border border-(--border) px-3 py-2 text-sm font-semibold"
       >

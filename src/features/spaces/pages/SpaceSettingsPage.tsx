@@ -14,6 +14,8 @@ import { useSpace } from "../hooks/useSpace";
 import { useLeaveSpace, useSpaceActions, useSpaceSettings } from "../hooks/useSpaceActions";
 import { useMemberEvents, useSpaceColor } from "../hooks/useSpacePreferences";
 import type { MembershipEventType, SpaceSettings } from "../types/spaces.types";
+import Textarea from "../../../shared/components/ui/forms/Textarea";
+import Checkbox from "../../../shared/components/ui/forms/Checkbox";
 
 const EVENT_LABEL: Record<MembershipEventType, string> = {
   JOIN_REQUESTED: "pidió unirse",
@@ -77,7 +79,9 @@ export default function SpaceSettingsPage() {
     return (
       <MainLayout>
         <Header title="Ajustes" showBackButton />
-        <p role="status" className="p-5">Cargando...</p>
+        <p role="status" className="p-5">
+          Cargando...
+        </p>
       </MainLayout>
     );
   }
@@ -98,19 +102,17 @@ export default function SpaceSettingsPage() {
   const glossaryText = glossary ?? (space.settings.glossary ?? []).join("\n");
 
   const detailsChanged =
-    currentName.trim() !== space.name ||
-    currentDescription !== (space.description ?? "");
+    currentName.trim() !== space.name || currentDescription !== (space.description ?? "");
 
   const glossaryChanged = glossaryText !== (space.settings.glossary ?? []).join("\n");
 
-  const actionError =
-    settings.error ?? updateSpace.error ?? color.error ?? leave.error;
+  const actionError = settings.error ?? updateSpace.error ?? color.error ?? leave.error;
 
   return (
     <MainLayout>
       <Header title={`Ajustes · ${space.name}`} showBackButton />
 
-      <div className="space-y-6 p-5">
+      <div className="space-y-3 p-5">
         {actionError && (
           <p role="alert" className="text-red-600">
             {actionError.message}
@@ -158,12 +160,11 @@ export default function SpaceSettingsPage() {
                   Descripción
                 </label>
 
-                <textarea
+                <Textarea
                   id="space-description"
                   rows={3}
                   value={currentDescription}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-2xl border border-(--border) bg-(--surface) p-3"
                 />
               </div>
 
@@ -184,7 +185,7 @@ export default function SpaceSettingsPage() {
                         setName(null);
                         setDescription(null);
                       },
-                    }
+                    },
                   )
                 }
               >
@@ -196,21 +197,18 @@ export default function SpaceSettingsPage() {
               <h2 className="text-lg font-bold">Qué pueden hacer los miembros</h2>
 
               {SWITCHES.map(({ key, label, description: help }) => (
-                <label key={key} className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="mt-1 h-5 w-5"
-                    checked={space.settings[key] ?? true}
-                    disabled={settings.isPending}
-                    onChange={(e) => settings.mutate({ [key]: e.target.checked })}
-                  />
-
+                <Checkbox
+                  key={key}
+                  role="switch"
+                  checked={space.settings[key] ?? true}
+                  disabled={settings.isPending}
+                  onChange={(e) => settings.mutate({ [key]: e.target.checked })}
+                >
                   <span>
                     <strong>{label}</strong>
                     <span className="block text-sm text-(--text-secondary)">{help}</span>
                   </span>
-                </label>
+                </Checkbox>
               ))}
             </section>
 
@@ -218,16 +216,15 @@ export default function SpaceSettingsPage() {
               <h2 className="text-lg font-bold">Glosario</h2>
 
               <p className="text-sm text-(--text-secondary)">
-                Términos técnicos o nombres propios, uno por línea. Mejoran la
-                transcripción y el resumen.
+                Términos técnicos o nombres propios, uno por línea. Mejoran la transcripción y el
+                resumen.
               </p>
 
-              <textarea
+              <Textarea
                 rows={5}
                 value={glossaryText}
                 aria-label="Glosario, un término por línea"
                 onChange={(e) => setGlossary(e.target.value)}
-                className="w-full rounded-2xl border border-(--border) bg-(--surface) p-3"
               />
 
               <Button
@@ -241,7 +238,7 @@ export default function SpaceSettingsPage() {
                         .map((t) => t.trim())
                         .filter(Boolean),
                     },
-                    { onSuccess: () => setGlossary(null) }
+                    { onSuccess: () => setGlossary(null) },
                   )
                 }
               >
@@ -261,8 +258,7 @@ export default function SpaceSettingsPage() {
               <ul className="space-y-2">
                 {events.data?.map((event, i) => (
                   <li key={`${event.at}-${i}`} className="text-sm">
-                    <strong>{event.user?.name ?? "Alguien"}</strong>{" "}
-                    {EVENT_LABEL[event.type]}
+                    <strong>{event.user?.name ?? "Alguien"}</strong> {EVENT_LABEL[event.type]}
                     {event.actor?.name && event.actor.id !== event.user?.id
                       ? ` (por ${event.actor.name})`
                       : ""}
@@ -271,21 +267,13 @@ export default function SpaceSettingsPage() {
                 ))}
               </ul>
 
-              <Button
-                variant="secondary"
-                onClick={() => navigate(`/spaces/${space.id}/members`)}
-              >
+              <Button variant="secondary" onClick={() => navigate(`/spaces/${space.id}/members`)}>
                 Gestionar miembros
               </Button>
             </section>
           </>
         ) : (
-          <Button
-            fullWidth
-            variant="danger"
-            icon={LogOut}
-            onClick={() => setConfirmLeave(true)}
-          >
+          <Button fullWidth variant="danger" icon={LogOut} onClick={() => setConfirmLeave(true)}>
             Abandonar reunión
           </Button>
         )}

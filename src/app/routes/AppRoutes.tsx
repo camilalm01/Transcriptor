@@ -7,6 +7,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import AdminRoute from "./AdminRoute";
 import SetupGate from "./SetupGate";
 import NotFoundPage from "./NotFoundPage";
+import RecordingLeaveNotice from "../../features/recording/components/RecordingLeaveNotice";
 import AdminLayout from "../layouts/AdminLayout";
 
 // La pantalla de entrada va en el paquete principal; el resto se descarga al visitarla.
@@ -18,8 +19,12 @@ const VerifyEmailPage = lazy(() => import("../../features/auth/pages/VerifyEmail
 const ForgotPasswordPage = lazy(() => import("../../features/auth/pages/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("../../features/auth/pages/ResetPasswordPage"));
 const InitialSetupPage = lazy(() => import("../../features/accessibility/pages/InitialSetupPage"));
-const AccessibilityPage = lazy(() => import("../../features/accessibility/pages/AccessibilityPage"));
-const AccessibilitySettingsPage = lazy(() => import("../../features/accessibility/pages/AccessibilitySettingsPage"));
+const AccessibilityPage = lazy(
+  () => import("../../features/accessibility/pages/AccessibilityPage"),
+);
+const AccessibilitySettingsPage = lazy(
+  () => import("../../features/accessibility/pages/AccessibilitySettingsPage"),
+);
 
 const ProfilePage = lazy(() => import("../../features/profile/pages/ProfilePage"));
 const ChangePasswordPage = lazy(() => import("../../features/profile/pages/ChangePasswordPage"));
@@ -39,8 +44,13 @@ const SessionSavedPage = lazy(() => import("../../features/recording/pages/Sessi
 const UploadAudioPage = lazy(() => import("../../features/recordings/pages/UploadAudioPage"));
 
 const RecordingsPage = lazy(() => import("../../features/recordings/pages/RecordingsPage"));
-const RecordingDetailsPage = lazy(() => import("../../features/recordings/pages/RecordingDetailsPage"));
+const RecordingDetailsPage = lazy(
+  () => import("../../features/recordings/pages/RecordingDetailsPage"),
+);
 const TranscriptPage = lazy(() => import("../../features/recordings/pages/TranscriptPage"));
+const RecordingVisibilityPage = lazy(
+  () => import("../../features/recordings/pages/RecordingVisibilityPage"),
+);
 const SummaryPage = lazy(() => import("../../features/recordings/pages/SummaryPage"));
 const TrashPage = lazy(() => import("../../features/recordings/pages/TrashPage"));
 
@@ -69,6 +79,7 @@ const adminPage = (page: ReactNode) => (
 export default function AppRoutes() {
   return (
     <Suspense fallback={<PageLoader fullScreen />}>
+      <RecordingLeaveNotice />
       <Routes>
         {/* Acceso */}
         <Route path="/" element={<LoginPage />} />
@@ -77,7 +88,14 @@ export default function AppRoutes() {
         <Route path="/olvide-contrasena" element={<ForgotPasswordPage />} />
         <Route path="/restablecer-contrasena" element={<ResetPasswordPage />} />
         <Route path="/setup" element={<InitialSetupPage />} />
-        <Route path="/roles" element={protectedPage(<SetupGate><RoleSelectionPage /></SetupGate>)} />
+        <Route
+          path="/roles"
+          element={protectedPage(
+            <SetupGate>
+              <RoleSelectionPage />
+            </SetupGate>,
+          )}
+        />
 
         {/* Cuenta */}
         <Route path="/profile" element={protectedPage(<ProfilePage />)} />
@@ -85,7 +103,10 @@ export default function AppRoutes() {
         <Route path="/profile/delete-account" element={protectedPage(<DeleteAccountPage />)} />
         <Route path="/cambiar-contrasena" element={protectedPage(<ChangePasswordPage />)} />
         <Route path="/accessibility" element={protectedPage(<AccessibilityPage />)} />
-        <Route path="/accessibility/settings" element={protectedPage(<AccessibilitySettingsPage />)} />
+        <Route
+          path="/accessibility/settings"
+          element={protectedPage(<AccessibilitySettingsPage />)}
+        />
 
         {/* Reuniones */}
         <Route path="/spaces" element={protectedPage(<SpacesPage />)} />
@@ -95,7 +116,10 @@ export default function AppRoutes() {
         <Route path="/spaces/:spaceId/settings" element={protectedPage(<SpaceSettingsPage />)} />
         <Route path="/spaces/:spaceId/members" element={protectedPage(<MembersPage />)} />
         <Route path="/spaces/:spaceId/recordings" element={protectedPage(<RecordingsPage />)} />
-        <Route path="/spaces/:spaceId/live/:recordingId" element={protectedPage(<LiveRecordingPage />)} />
+        <Route
+          path="/spaces/:spaceId/live/:recordingId"
+          element={protectedPage(<LiveRecordingPage />)}
+        />
         <Route path="/live" element={protectedPage(<LiveNowPage />)} />
 
         {/* Grabar */}
@@ -107,8 +131,18 @@ export default function AppRoutes() {
 
         {/* Grabaciones */}
         <Route path="/recordings/:recordingId" element={protectedPage(<RecordingPage />)} />
-        <Route path="/recordings/:recordingId/details" element={protectedPage(<RecordingDetailsPage />)} />
-        <Route path="/recordings/:recordingId/transcript" element={protectedPage(<TranscriptPage />)} />
+        <Route
+          path="/recordings/:recordingId/details"
+          element={protectedPage(<RecordingDetailsPage />)}
+        />
+        <Route
+          path="/recordings/:recordingId/transcript"
+          element={protectedPage(<TranscriptPage />)}
+        />
+        <Route
+          path="/recordings/:recordingId/visibility"
+          element={protectedPage(<RecordingVisibilityPage />)}
+        />
         <Route path="/recordings/:recordingId/summary" element={protectedPage(<SummaryPage />)} />
         <Route path="/trash" element={protectedPage(<TrashPage />)} />
 

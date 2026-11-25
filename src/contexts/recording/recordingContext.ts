@@ -24,6 +24,4 @@ export interface RecordingContextType {
   clearRecording: () => void;
 }
 
-export const RecordingContext =
-  createContext<
-    RecordingContextType | undefined>(undefined);
+export const RecordingContext = createContext<RecordingContextType | undefined>(undefined);

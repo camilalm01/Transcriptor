@@ -1,9 +1,8 @@
-import {
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import type { Page } from "../../../api/pagination";
+import { queryKeys } from "../../../lib/queryKeys";
+import { useCursorQuery } from "../../../lib/useCursorQuery";
 
 import { adminService } from "../services/adminService";
 import type {
@@ -18,7 +17,7 @@ export const PAGE_SIZE = 25;
 
 export function useAdminStats() {
   return useQuery({
-    queryKey: ["admin", "stats"],
+    queryKey: [...queryKeys.admin.all, "stats"],
     queryFn: adminService.stats,
     refetchInterval: 30_000,
   });
@@ -26,7 +25,7 @@ export function useAdminStats() {
 
 export function useHealth() {
   return useQuery({
-    queryKey: ["admin", "health"],
+    queryKey: [...queryKeys.admin.all, "health"],
     queryFn: adminService.health,
     refetchInterval: 60_000,
     retry: false,
@@ -35,7 +34,7 @@ export function useHealth() {
 
 export function useAdminQueues(refetchInterval = 15_000) {
   return useQuery({
-    queryKey: ["admin", "queues"],
+    queryKey: [...queryKeys.admin.all, "queues"],
     queryFn: adminService.queues,
     refetchInterval,
   });
@@ -43,7 +42,7 @@ export function useAdminQueues(refetchInterval = 15_000) {
 
 export function useRecentAudit() {
   return useQuery({
-    queryKey: ["admin", "audit", "recent"],
+    queryKey: [...queryKeys.admin.all, "audit", "recent"],
     queryFn: () => adminService.audit({ limit: 5 }),
     refetchInterval: 30_000,
   });
@@ -53,113 +52,61 @@ export function useRecentAudit() {
 function usePaged<F extends object, T>(
   kind: string,
   filters: F,
-  fn: (f: F & { cursor?: string | null }) => Promise<{
-    items: T[];
-    nextCursor: string | null;
-  }>
+  fetchPage: (f: F & { cursor?: string | null }) => Promise<Page<T>>,
 ) {
-  const query = useInfiniteQuery({
-    queryKey: ["admin", "list", kind, filters],
-    queryFn: ({ pageParam }) => fn({ ...filters, cursor: pageParam }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  return useCursorQuery<T>({
+    queryKey: [...queryKeys.admin.all, "list", kind, filters],
+    fetchPage: (cursor) => fetchPage({ ...filters, cursor }),
   });
-
-  return { ...query, items: query.data?.pages.flatMap((p) => p.items) ?? [] };
 }
 
-export const useAdminUsers = (f: AdminUsersFilters) =>
-  usePaged("users", f, adminService.users);
+export const useAdminUsers = (f: AdminUsersFilters) => usePaged("users", f, adminService.users);
 
-export const useAdminSpaces = (f: AdminSpacesFilters) =>
-  usePaged("spaces", f, adminService.spaces);
+export const useAdminSpaces = (f: AdminSpacesFilters) => usePaged("spaces", f, adminService.spaces);
 
 export const useAdminRecordings = (f: AdminRecordingsFilters) =>
   usePaged("recordings", f, adminService.recordings);
 
-export const useAdminAudit = (f: AdminAuditFilters) =>
-  usePaged("audit", f, adminService.audit);
+export const useAdminAudit = (f: AdminAuditFilters) => usePaged("audit", f, adminService.audit);
 
-/** Tras cualquier cambio se refrescan listas, métricas y auditoría. */
-function useRefreshAdmin() {
+/** Mutación del panel: al terminar se refrescan listas, métricas y auditoría. */
+function useAdminMutation<V, R>(mutationFn: (variables: V) => Promise<R>) {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: ["admin"] });
-}
-
-export function useUpdateUser(userId: string) {
-  const refresh = useRefreshAdmin();
 
   return useMutation({
-    mutationFn: (dto: {
-      status?: "ACTIVE" | "SUSPENDED";
-      monthlyMinutes?: number;
-    }) => adminService.updateUser(userId, dto),
-    onSuccess: refresh,
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.all }),
   });
 }
 
-export function useRevokeSessions(userId: string) {
-  const refresh = useRefreshAdmin();
+export const useUpdateUser = (userId: string) =>
+  useAdminMutation((dto: { status?: "ACTIVE" | "SUSPENDED"; monthlyMinutes?: number }) =>
+    adminService.updateUser(userId, dto),
+  );
 
-  return useMutation({
-    mutationFn: () => adminService.revokeSessions(userId),
-    onSuccess: refresh,
-  });
-}
+export const useRevokeSessions = (userId: string) =>
+  useAdminMutation(() => adminService.revokeSessions(userId));
 
-export function useUpdateSpaceStatus(spaceId: string) {
-  const refresh = useRefreshAdmin();
+export const useUpdateSpaceStatus = (spaceId: string) =>
+  useAdminMutation((status: SpaceStatus) => adminService.updateSpace(spaceId, status));
 
-  return useMutation({
-    mutationFn: (status: SpaceStatus) =>
-      adminService.updateSpace(spaceId, status),
-    onSuccess: refresh,
-  });
-}
+export const useSetRecordingDisabled = (recordingId: string) =>
+  useAdminMutation((disabled: boolean) => adminService.setRecordingDisabled(recordingId, disabled));
 
-export function useSetRecordingDisabled(recordingId: string) {
-  const refresh = useRefreshAdmin();
-
-  return useMutation({
-    mutationFn: (disabled: boolean) =>
-      adminService.setRecordingDisabled(recordingId, disabled),
-    onSuccess: refresh,
-  });
-}
-
-export function useContentAccess(recordingId: string) {
-  const refresh = useRefreshAdmin();
-
-  return useMutation({
-    mutationFn: (reason: string) =>
-      adminService.contentAccess(recordingId, reason),
-    // El acceso ya quedó en la auditoría: que se vea al volver.
-    onSuccess: refresh,
-  });
-}
+/** El acceso ya quedó en la auditoría: al terminar se refresca para que se vea. */
+export const useContentAccess = (recordingId: string) =>
+  useAdminMutation((reason: string) => adminService.contentAccess(recordingId, reason));
 
 export function useFailedJobs(queue: string, enabled: boolean) {
   return useQuery({
-    queryKey: ["admin", "queues", queue, "failed"],
+    queryKey: [...queryKeys.admin.all, "queues", queue, "failed"],
     queryFn: () => adminService.failedJobs(queue),
     enabled,
   });
 }
 
-export function useRetryFailed(queue: string) {
-  const refresh = useRefreshAdmin();
+export const useRetryFailed = (queue: string) =>
+  useAdminMutation(() => adminService.retryFailed(queue));
 
-  return useMutation({
-    mutationFn: () => adminService.retryFailed(queue),
-    onSuccess: refresh,
-  });
-}
-
-export function useDiscardFailed(queue: string) {
-  const refresh = useRefreshAdmin();
-
-  return useMutation({
-    mutationFn: (jobIds: string[]) => adminService.discardFailed(queue, jobIds),
-    onSuccess: refresh,
-  });
-}
+export const useDiscardFailed = (queue: string) =>
+  useAdminMutation((jobIds: string[]) => adminService.discardFailed(queue, jobIds));

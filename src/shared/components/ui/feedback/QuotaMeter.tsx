@@ -20,12 +20,7 @@ interface QuotaBarProps {
 }
 
 /** Barra de progreso de la cuota (verde → naranja → roja). */
-export function QuotaBar({
-  quota,
-  label = "Cuota usada",
-  thin,
-  className,
-}: QuotaBarProps) {
+export function QuotaBar({ quota, label = "Cuota usada", thin, className }: QuotaBarProps) {
   const level = quotaLevel(quota);
   const percent = Math.round(quotaPercent(quota));
 
@@ -39,7 +34,7 @@ export function QuotaBar({
       className={cn(
         "w-full overflow-hidden rounded-full bg-(--border)",
         thin ? "h-1.5" : "h-2.5",
-        className
+        className,
       )}
     >
       <div
@@ -61,12 +56,7 @@ export default function QuotaMeter({ quota, className }: QuotaMeterProps) {
   const left = remainingMinutes(quota);
 
   return (
-    <section
-      className={cn(
-        "rounded-2xl border border-(--border) bg-(--surface) p-4",
-        className
-      )}
-    >
+    <section className={cn("rounded-2xl border border-(--border) bg-(--surface) p-4", className)}>
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">Transcripción del mes</h2>
         <span className={cn("text-sm font-medium", QUOTA_TEXT[level])}>

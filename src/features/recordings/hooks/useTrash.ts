@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { recordingsService } from "../services/recordingsService";
 import type { Recording } from "../types/recordings.types";
 import { queryKeys } from "../../../lib/queryKeys";
+import { useRecordingMutation } from "./useRecordingMutation";
 
 /** Grabaciones que el dueño movió a la papelera. */
 export function useTrash() {
@@ -15,30 +16,17 @@ export function useTrash() {
 export function useTrashActions() {
   const queryClient = useQueryClient();
 
-  // La papelera cuelga de `recordings`: una sola invalidación refresca listas y papelera.
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.recordings.all });
+  return {
+    // La papelera cuelga de `recordings`: una sola invalidación refresca listas y papelera.
+    restore: useRecordingMutation((id: string) => recordingsService.restore(id)),
+    deleteForever: useRecordingMutation((id: string) => recordingsService.deleteForever(id)),
 
-  const restore = useMutation({
-    mutationFn: (recordingId: string) => recordingsService.restore(recordingId),
-    onSuccess: refresh,
-  });
-
-  const deleteForever = useMutation({
-    mutationFn: (recordingId: string) =>
-      recordingsService.deleteForever(recordingId),
-    onSuccess: refresh,
-  });
-
-  /** No hay un endpoint para vaciar: se borran una por una. */
-  const emptyTrash = useMutation({
-    mutationFn: async (items: Recording[]) => {
-      for (const item of items) {
-        await recordingsService.deleteForever(item.id);
-      }
-    },
-    onSettled: refresh,
-  });
-
-  return { restore, deleteForever, emptyTrash };
+    /** No hay un endpoint para vaciar: se borran una por una. */
+    emptyTrash: useMutation({
+      mutationFn: async (items: Recording[]) => {
+        for (const item of items) await recordingsService.deleteForever(item.id);
+      },
+      onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.recordings.all }),
+    }),
+  };
 }

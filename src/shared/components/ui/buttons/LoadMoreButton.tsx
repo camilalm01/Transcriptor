@@ -19,9 +19,7 @@ export default function LoadMoreButton({
 }: LoadMoreButtonProps) {
   if (!hasNextPage && !loading) {
     return loaded ? (
-      <p className="py-2 text-center text-sm text-(--text-secondary)">
-        Mostrando todos ({loaded})
-      </p>
+      <p className="py-2 text-center text-sm text-(--text-secondary)">Mostrando todos ({loaded})</p>
     ) : null;
   }
 

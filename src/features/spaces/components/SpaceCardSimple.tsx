@@ -9,6 +9,8 @@ interface SpaceCardSimpleProps {
   participants?: number;
   pendingRequests?: number;
   sessions?: number;
+  /** Texto bajo el nombre; si se da, reemplaza al conteo de participantes. */
+  subtitle?: string;
   /** Con la reunión, muestra el color de la carpeta y la estrella de favoritos. */
   space?: Pick<Space, "id" | "name" | "isFavorite" | "color">;
   onClick?: () => void;
@@ -21,6 +23,7 @@ export default function SpaceCardSimple({
   participants = 0,
   pendingRequests = 0,
   sessions,
+  subtitle,
   space,
   onClick,
   onSettings,
@@ -28,7 +31,11 @@ export default function SpaceCardSimple({
   return (
     <article className="w-full rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-(--shadow-card) transition-colors hover:bg-(--surface-hover)">
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onClick} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left">
+        <button
+          type="button"
+          onClick={onClick}
+          className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left"
+        >
           <span
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--primary-surface) text-(--primary)"
             style={space?.color ? { color: spaceColorHex(space.color) } : undefined}
@@ -37,22 +44,26 @@ export default function SpaceCardSimple({
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="block break-words text-lg font-semibold">{title}</span>
+            <span className="block wrap-break-word text-lg font-semibold">{title}</span>
 
             {sessions !== undefined && (
               <span className="block text-sm text-(--text-secondary)">{sessions} sesiones</span>
             )}
 
             <span className="block text-sm text-(--text-secondary)">
-              {participants} participantes
-              {pendingRequests > 0 && ` · ${pendingRequests} solicitudes`}
+              {subtitle ?? (
+                <>
+                  {participants} participantes
+                  {pendingRequests > 0 && ` · ${pendingRequests} solicitudes`}
+                </>
+              )}
             </span>
           </span>
         </button>
 
         {space && <FavoriteButton space={space} />}
         <ChevronRight size={24} className="shrink-0" aria-hidden="true" />
-          <span className="sr-only">Abrir</span>
+        <span className="sr-only">Abrir</span>
       </div>
 
       {onSettings && (

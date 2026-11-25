@@ -6,15 +6,14 @@ export function useLoginForm() {
   const [password, setPassword] = useState("");
 
   const isValid = useMemo(() => {
-    return (
-      validateEmail(email) &&
-      password.trim().length > 0
-    );
+    return validateEmail(email) && password.trim().length > 0;
   }, [email, password]);
 
   return {
-    email, setEmail,
-    password, setPassword,
+    email,
+    setEmail,
+    password,
+    setPassword,
     isValid,
   };
 }

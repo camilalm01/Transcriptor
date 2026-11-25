@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { queryKeys } from "../../../lib/queryKeys";
 
 import { useRecordingContext } from "../../../contexts/recording/useRecordingContext";
 import { recorder } from "../engine/LiveRecorder";
@@ -11,6 +14,7 @@ import { recorder } from "../engine/LiveRecorder";
  */
 export function useRecording() {
   const { recording: data, setDuration, setRecordingId } = useRecordingContext();
+  const queryClient = useQueryClient();
   const state = useSyncExternalStore(recorder.subscribe, recorder.getState);
 
   // Repinta el cronómetro cada medio segundo mientras se graba.
@@ -73,13 +77,21 @@ export function useRecording() {
         onFinished?.();
       }
     },
-    [setDuration]
+    [setDuration],
   );
+
+  /** Descarta lo grabado (no se guarda nada en la reunión). Devuelve false si el servidor no pudo borrarla. */
+  const discardRecording = useCallback(async () => {
+    const cleaned = await recorder.discard();
+    void queryClient.invalidateQueries({ queryKey: queryKeys.recordings.all });
+    return cleaned;
+  }, [queryClient]);
 
   const missingData = !data.spaceId || !data.sessionTitle;
 
   return {
-    recording: state.phase === "recording" || state.phase === "paused" || state.phase === "finishing",
+    recording:
+      state.phase === "recording" || state.phase === "paused" || state.phase === "finishing",
     paused: state.phase === "paused",
     stopping: state.phase === "finishing",
     starting: state.phase === "starting",
@@ -98,6 +110,7 @@ export function useRecording() {
     pauseRecording: () => recorder.pause(),
     resumeRecording: () => recorder.resume(),
     stopRecording,
+    discardRecording,
     resetRecording: () => recorder.reset(),
   };
 }

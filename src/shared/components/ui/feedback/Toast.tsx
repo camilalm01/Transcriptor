@@ -41,17 +41,19 @@ export default function Toast({ toast, onDismiss, onHold, onRelease }: Props) {
       onBlur={onRelease}
       className={cn(
         "pointer-events-auto flex w-full items-start gap-3 rounded-2xl border bg-(--surface) p-4 text-app shadow-lg",
-        TONE_CLASSES[toast.tone]
+        TONE_CLASSES[toast.tone],
       )}
     >
-      <Icon size={22} className={cn("mt-0.5 shrink-0", ICON_CLASSES[toast.tone])} aria-hidden="true" />
+      <Icon
+        size={22}
+        className={cn("mt-0.5 shrink-0", ICON_CLASSES[toast.tone])}
+        aria-hidden="true"
+      />
 
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{toast.title}</p>
 
-        {toast.body && (
-          <p className="text-sm text-(--text-secondary)">{toast.body}</p>
-        )}
+        {toast.body && <p className="text-sm text-(--text-secondary)">{toast.body}</p>}
 
         {toast.link && (
           <Link

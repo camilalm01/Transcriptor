@@ -31,7 +31,7 @@ const patchRecording = (recording: Recording, event: RecordingStatusEvent): Reco
 function applyStatus(queryClient: QueryClient, event: RecordingStatusEvent) {
   queryClient.setQueryData<Recording>(
     queryKeys.recordings.detail(event.recordingId),
-    (old) => old && patchRecording(old, event)
+    (old) => old && patchRecording(old, event),
   );
 
   queryClient.setQueriesData<InfiniteData<Page<Recording>>>(
@@ -43,7 +43,7 @@ function applyStatus(queryClient: QueryClient, event: RecordingStatusEvent) {
           ...page,
           items: page.items.map((item) => patchRecording(item, event)),
         })),
-      }
+      },
   );
 }
 
@@ -80,8 +80,9 @@ export function useRealtimeSync() {
   });
 
   // Una clase empezó a transmitirse: "En vivo" y el aviso salen al instante, sin esperar al sondeo.
-  useSocketEvent("recording.live", () =>
-    void queryClient.invalidateQueries({ queryKey: queryKeys.recordings.liveAll })
+  useSocketEvent(
+    "recording.live",
+    () => void queryClient.invalidateQueries({ queryKey: queryKeys.recordings.liveAll }),
   );
 
   useSocketEvent<MembershipRequestedEvent>("membership.requested", refreshSpaces);

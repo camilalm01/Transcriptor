@@ -11,9 +11,7 @@ interface Props {
 
   onClose: () => void;
 
-  onConfirm: (
-    value: string
-  ) => void;
+  onConfirm: (value: string) => void;
 }
 
 interface RenameModalFormProps {
@@ -29,13 +27,8 @@ export default function RenameModal({
   onClose,
   onConfirm,
 }: Props) {
-
   return (
-    <Modal
-      isOpen={isOpen}
-      title={title}
-      onClose={onClose}
-    >
+    <Modal isOpen={isOpen} title={title} onClose={onClose}>
       {isOpen && (
         <RenameModalForm
           key={defaultValue}
@@ -48,11 +41,7 @@ export default function RenameModal({
   );
 }
 
-function RenameModalForm({
-  defaultValue,
-  onClose,
-  onConfirm,
-}: RenameModalFormProps) {
+function RenameModalForm({ defaultValue, onClose, onConfirm }: RenameModalFormProps) {
   const [value, setValue] = useState(defaultValue);
 
   return (
@@ -61,26 +50,11 @@ function RenameModalForm({
         autoFocus
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="
-          w-full
-          rounded-xl
-          border
-          border-(--border)
-          p-3
-        "
+        className="w-full rounded-xl border border-(--border) p-3"
       />
 
       <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onClose}
-          className="
-            flex-1
-            rounded-xl
-            border
-            py-3
-          "
-        >
+        <button type="button" onClick={onClose} className="flex-1 rounded-xl border py-3">
           Cancelar
         </button>
 
@@ -88,15 +62,7 @@ function RenameModalForm({
           type="button"
           disabled={!value.trim()}
           onClick={() => onConfirm(value.trim())}
-          className="
-            flex-1
-            rounded-xl
-            bg-(--primary)
-            py-3
-            font-bold
-            text-(--text-on-primary)
-            disabled:opacity-50
-          "
+          className="flex-1 rounded-xl bg-(--primary) py-3 font-bold text-(--text-on-primary) disabled:opacity-50"
         >
           Guardar
         </button>

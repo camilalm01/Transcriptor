@@ -16,9 +16,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
     <div className="min-h-dvh bg-app text-app">
       <EmailVerificationBanner />
 
-      <main className="pb-[calc(6rem+env(safe-area-inset-bottom))]">
-        {children}
-      </main>
+      <main className="pb-[calc(6rem+env(safe-area-inset-bottom))]">{children}</main>
 
       <Navbar />
     </div>

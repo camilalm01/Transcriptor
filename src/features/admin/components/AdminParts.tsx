@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { CursorList } from "../../../lib/useCursorQuery";
 import Button from "../../../shared/components/ui/buttons/Button";
 import { cn } from "../../../shared/utils/cn";
 import { errorText, type Tone } from "../utils/adminLabels";
@@ -33,18 +34,12 @@ const TONES: Record<Tone, string> = {
   purple: "bg-purple-100 text-purple-700",
 };
 
-export function Tag({
-  tone = "gray",
-  children,
-}: {
-  tone?: Tone;
-  children: ReactNode;
-}) {
+export function Tag({ tone = "gray", children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        TONES[tone]
+        TONES[tone],
       )}
     >
       {children}
@@ -66,7 +61,7 @@ export function Notice({
         "rounded-xl border px-4 py-3 text-sm",
         tone === "error"
           ? "border-red-200 bg-red-50 text-red-600"
-          : "border-blue-200 bg-blue-50 text-blue-700"
+          : "border-blue-200 bg-blue-50 text-blue-700",
       )}
     >
       {children}
@@ -122,8 +117,7 @@ export function AdminRow({
                 a.tone === "red" && "border-red-200 text-red-600 hover:bg-red-50",
                 a.tone === "green" && "border-green-200 text-green-700 hover:bg-green-50",
                 a.tone === "blue" && "border-blue-200 text-blue-700 hover:bg-blue-50",
-                (!a.tone || a.tone === "gray") &&
-                  "border-(--border) hover:bg-(--surface-hover)"
+                (!a.tone || a.tone === "gray") && "border-(--border) hover:bg-(--surface-hover)",
               )}
             >
               {a.label}
@@ -135,23 +129,13 @@ export function AdminRow({
   );
 }
 
-interface InfiniteLike {
-  isPending: boolean;
-  error: unknown;
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  fetchNextPage: () => unknown;
-}
-
 /** Tarjeta con la lista, su estado vacío/cargando/error y "Cargar más" (paginación por cursor). */
 export function PagedList({
   query,
-  count,
   empty,
   children,
 }: {
-  query: InfiniteLike;
-  count: number;
+  query: CursorList<unknown>;
   empty: { title: string; message: string };
   children: ReactNode;
 }) {
@@ -168,7 +152,7 @@ export function PagedList({
   return (
     <>
       <section className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface)">
-        {count === 0 ? (
+        {query.items.length === 0 ? (
           <div className="px-6 py-10 text-center">
             <h2 className="font-semibold">{empty.title}</h2>
             <p className="mt-1 text-(--text-secondary)">{empty.message}</p>
@@ -183,7 +167,7 @@ export function PagedList({
           variant="secondary"
           className="mx-auto mt-4"
           loading={query.isFetchingNextPage}
-          onClick={() => query.fetchNextPage()}
+          onClick={() => void query.fetchNextPage()}
         >
           Cargar más
         </Button>

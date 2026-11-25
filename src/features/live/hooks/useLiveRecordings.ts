@@ -12,7 +12,7 @@ import { queryKeys } from "../../../lib/queryKeys";
  */
 export function useLiveRecordings(
   spaceId?: string,
-  { enabled = true, pollMs = 10_000 }: { enabled?: boolean; pollMs?: number } = {}
+  { enabled = true, pollMs = 10_000 }: { enabled?: boolean; pollMs?: number } = {},
 ) {
   return useQuery({
     queryKey: queryKeys.recordings.live(spaceId),
@@ -24,7 +24,7 @@ export function useLiveRecordings(
           status: "RECORDING",
           spaceId,
           limit: 20,
-        })}`
+        })}`,
       );
       return page.items.filter((r) => r.liveCaptions && r.space);
     },

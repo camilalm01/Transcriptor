@@ -22,14 +22,14 @@ export function buildQuery(params: Record<string, QueryValue>): string {
 export async function fetchAllPages<T>(
   path: string,
   params: Record<string, QueryValue> = {},
-  maxPages = 10
+  maxPages = 10,
 ): Promise<T[]> {
   const all: T[] = [];
   let cursor: string | null = null;
 
   for (let i = 0; i < maxPages; i++) {
     const page: Page<T> = await api<Page<T>>(
-      `${path}${buildQuery({ ...params, limit: 100, cursor })}`
+      `${path}${buildQuery({ ...params, limit: 100, cursor })}`,
     );
     all.push(...page.items);
     if (!page.nextCursor) break;

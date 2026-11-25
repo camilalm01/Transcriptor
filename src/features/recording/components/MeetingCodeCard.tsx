@@ -15,33 +15,14 @@ interface Props {
  * Tarjeta del código de acceso. Usa --surface/--text para leerse igual sobre el
  * fondo de grabación en los temas claro, oscuro y alto contraste.
  */
-export default function MeetingCodeCard({
-  code,
-  onShowQr,
-  onShowUsers,
-  pendingCount = 0,
-}: Props) {
+export default function MeetingCodeCard({ code, onShowQr, onShowUsers, pendingCount = 0 }: Props) {
   return (
     <section
       aria-label="Código de acceso"
-      className="
-        rounded-2xl
-        border
-        border-(--border)
-        bg-(--surface)
-        p-5
-        text-app
-      "
+      className="rounded-2xl border border-(--border) bg-(--surface) p-5 text-app"
     >
       <div className="flex items-center justify-between gap-3">
-        <p
-          className="
-            text-sm
-            text-(--text-secondary)
-          "
-        >
-          Código de acceso
-        </p>
+        <p className="text-md text-(--text-secondary)">Código de acceso</p>
 
         {onShowUsers && (
           <button
@@ -62,27 +43,11 @@ export default function MeetingCodeCard({
       </div>
 
       {/* Atkinson Hyperlegible Mono: distingue 0/O y 1/I al dictar el código */}
-      <p
-        className="
-          mt-1
-
-          font-mono
-          text-4xl
-          font-semibold
-          tracking-[0.15em]
-          text-(--heading)
-        "
-      >
+      <p className="mt-1 font-mono text-3xl font-semibold tracking-[0.15em] text-(--heading)">
         {code}
       </p>
 
-      <p
-        className="
-          mt-2
-          text-sm
-          text-(--text-secondary)
-        "
-      >
+      <p className="mt-2 text-sm text-(--text-secondary)">
         Compártelo o muestra el QR para que otros se unan a la sesión.
       </p>
 

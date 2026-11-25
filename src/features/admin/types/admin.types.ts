@@ -1,11 +1,8 @@
-import type { Page } from "../../../api/pagination";
 import type {
   RecordingStatus,
   SummaryContent,
   TranscriptSegment,
 } from "../../recordings/types/recordings.types";
-
-export type { Page };
 
 export type UserStatus = "ACTIVE" | "PENDING_VERIFICATION" | "SUSPENDED";
 export type SpaceStatus = "ACTIVE" | "DISABLED_BY_ADMIN";
@@ -44,7 +41,7 @@ export interface AdminStats {
   queues: Record<string, QueueCounts>;
 }
 
-export type Person = { id: string; name: string; email: string };
+type Person = { id: string; name: string; email: string };
 
 export interface AdminUser {
   id: string;

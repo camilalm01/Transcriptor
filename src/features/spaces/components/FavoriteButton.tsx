@@ -25,9 +25,7 @@ export default function FavoriteButton({ space }: Props) {
       type="button"
       onClick={toggle}
       aria-pressed={on}
-      aria-label={
-        on ? `Quitar ${space.name} de favoritos` : `Añadir ${space.name} a favoritos`
-      }
+      aria-label={on ? `Quitar ${space.name} de favoritos` : `Añadir ${space.name} a favoritos`}
       title={on ? "Quitar de favoritos" : "Añadir a favoritos"}
       disabled={favorite.isPending}
       className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-(--surface-hover)"

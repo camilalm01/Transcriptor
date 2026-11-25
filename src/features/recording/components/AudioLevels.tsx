@@ -9,12 +9,7 @@ interface AudioLevelsProps {
 }
 
 /** Onda del micrófono: confirma de un vistazo que el audio se está captando. */
-export default function AudioLevels({
-  levels,
-  active,
-  bars = 24,
-  className,
-}: AudioLevelsProps) {
+export default function AudioLevels({ levels, active, bars = 24, className }: AudioLevelsProps) {
   const padded = [...Array(Math.max(0, bars - levels.length)).fill(0), ...levels].slice(-bars);
 
   return (
@@ -28,7 +23,7 @@ export default function AudioLevels({
           className={cn(
             "w-1.5 rounded-full transition-[height] duration-100",
             "bg-(--live-wave)",
-            !active && "opacity-40"
+            !active && "opacity-40",
           )}
           style={{ height: `${active ? 12 + level * 88 : 12}%` }}
         />

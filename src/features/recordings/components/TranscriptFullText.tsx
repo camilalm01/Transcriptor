@@ -59,15 +59,11 @@ export default function TranscriptFullText({ segments, query }: Props) {
   };
 
   if (paragraphs.length === 0) {
-    return (
-      <p className="text-(--text-secondary)">
-        No hay texto para mostrar.
-      </p>
-    );
+    return <p className="text-(--text-secondary)">No hay texto para mostrar.</p>;
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 rounded-2xl border border-(--border) bg-(--surface) p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-(--text-secondary)">
           {paragraphs.length} {paragraphs.length === 1 ? "párrafo" : "párrafos"}

@@ -1,10 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import {
-  RecordingContext,
-  type RecordingState,
-} from "./recordingContext";
+import { RecordingContext, type RecordingState } from "./recordingContext";
 
 interface RecordingProviderProps {
   children: ReactNode;
@@ -21,79 +18,68 @@ const initialState: RecordingState = {
   comment: "",
 };
 
-export function RecordingProvider({
-  children,
-}: RecordingProviderProps) {
+export function RecordingProvider({ children }: RecordingProviderProps) {
+  const [recording, setRecording] = useState<RecordingState>(initialState);
 
-  const [recording, setRecording ] = useState<RecordingState>(initialState);
-
-  const setAudioBlob = (audioBlob: Blob | null
-  ) => {
+  const setAudioBlob = (audioBlob: Blob | null) => {
     setRecording((prev) => ({
       ...prev,
       audioBlob,
     }));
   };
 
-  const setDuration = ( duration: number
-  ) => {
-
+  const setDuration = (duration: number) => {
     setRecording((prev) => ({
       ...prev,
       duration,
     }));
   };
 
-  const setSpaceId = (spaceId: string | null
-  ) => {
+  const setSpaceId = (spaceId: string | null) => {
     setRecording((prev) => ({
       ...prev,
       spaceId,
     }));
   };
 
-  const setSpaceName = ( spaceName: string | null
-  ) => {
+  const setSpaceName = (spaceName: string | null) => {
     setRecording((prev) => ({
       ...prev,
       spaceName,
     }));
   };
 
-  const setInviteCode = ( inviteCode: string | null
-  ) => {
+  const setInviteCode = (inviteCode: string | null) => {
     setRecording((prev) => ({
       ...prev,
       inviteCode,
     }));
   };
 
-  const setRecordingId = (
-    recordingId: string | null
-  ) => {
+  const setRecordingId = (recordingId: string | null) => {
     setRecording((prev) => ({
       ...prev,
       recordingId,
     }));
   };
 
-  const setSessionTitle = ( sessionTitle: string
-  ) => {
+  const setSessionTitle = (sessionTitle: string) => {
     setRecording((prev) => ({
       ...prev,
       sessionTitle,
     }));
   };
 
-  const setComment = ( comment: string
-  ) => {
+  const setComment = (comment: string) => {
     setRecording((prev) => ({
       ...prev,
       comment,
     }));
   };
 
-  const clearRecording = () => { setRecording(initialState);};
+  const clearRecording = () => {
+    setRecording(initialState);
+  };
 
   return (
     <RecordingContext.Provider

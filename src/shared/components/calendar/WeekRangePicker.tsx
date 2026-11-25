@@ -1,111 +1,46 @@
 import { useState } from "react";
-
-import {
-  CalendarDays,
-  ChevronDown,
-} from "lucide-react";
-
-import Modal from "../ui/modals/Modal";
-
-import WeekRangeCalendar, {
-  type DateRange,
-} from "./WeekRangeCalendar";
+import { CalendarDays, ChevronDown, Eraser } from "lucide-react";
 
 import Button from "../ui/buttons/Button";
+import Modal from "../ui/modals/Modal";
+import { EMPTY_RANGE, type DateRange } from "./dateRange";
+import WeekRangeCalendar from "./WeekRangeCalendar";
 
 interface WeekRangePickerProps {
   value?: DateRange;
-
-  onChange: (
-    range: DateRange
-  ) => void;
+  onChange: (range: DateRange) => void;
 }
 
-export default function WeekRangePicker({
-  value,
-  onChange,
-}: WeekRangePickerProps) {
+const short = (date: Date) =>
+  date.toLocaleDateString("es-EC", { day: "numeric", month: "short", year: "numeric" });
 
-  const [open, setOpen] =
-    useState(false);
+export default function WeekRangePicker({ value = EMPTY_RANGE, onChange }: WeekRangePickerProps) {
+  const [open, setOpen] = useState(false);
+  // El rango se edita aparte y solo se aplica al confirmar.
+  const [draft, setDraft] = useState<DateRange>(value);
+  const complete = !!draft.startDate && !!draft.endDate;
+  const hasSelection = !!draft.startDate || !!draft.endDate;
 
-  const [tempRange, setTempRange] =
-  useState<DateRange>(
-    value ?? {
-      startDate: null,
-      endDate: null,
-    }
-  );
+  const label =
+    value.startDate && value.endDate
+      ? `${short(value.startDate)} - ${short(value.endDate)}`
+      : "Seleccionar rango";
 
-  const formatDate = (
-    date: Date | null
-  ) => {
-
-    if (!date) {
-      return "";
-    }
-
-    return date.toLocaleDateString(
-      "es-EC",
-      {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }
-    );
-  };
-
-  const getLabel = () => {
-
-    if (
-      !value?.startDate ||
-      !value?.endDate
-    ) {
-      return "Seleccionar rango";
-    }
-
-    return `${formatDate(
-      value.startDate
-    )} - ${formatDate(
-      value.endDate
-    )}`;
-  };
-
-  const handleOpen = () => {
-
-    setTempRange(
-      value ?? {
-        startDate: null,
-        endDate: null,
-      }
-    );
-
+  const openPicker = () => {
+    setDraft(value);
     setOpen(true);
   };
 
-  const handleCancel = () => {
-
-    setTempRange(
-      value ?? {
-        startDate: null,
-        endDate: null,
-      }
-    );
-
+  const apply = () => {
+    if (!complete) return;
+    onChange(draft);
     setOpen(false);
   };
 
-  const handleApply = () => {
-
-    if (
-      !tempRange.startDate ||
-      !tempRange.endDate
-    ) {
-      return;
-    }
-
-    onChange(tempRange);
-
+  /** Quita el filtro por fechas: se vuelven a ver todas. */
+  const clear = () => {
+    setDraft(EMPTY_RANGE);
+    onChange(EMPTY_RANGE);
     setOpen(false);
   };
 
@@ -113,128 +48,49 @@ export default function WeekRangePicker({
     <>
       <button
         type="button"
-        onClick={handleOpen}
-        className="
-          w-full
-
-          rounded-3xl
-
-          border
-          border-(--border)
-
-          bg-(--surface)
-
-          px-6
-          py-5
-
-          shadow-sm
-
-          hover:shadow-md
-
-          flex
-          items-center
-          justify-between
-        "
+        onClick={openPicker}
+        className="w-full rounded-3xl border border-(--border) bg-(--surface) px-6 py-5 shadow-sm hover:shadow-md flex items-center justify-between"
       >
-        <div
-          className="
-            flex
-            items-center
-            gap-4
-          "
-        >
-          <CalendarDays
-            size={30}
-            className="
-              text-(--primary)
-            "
-          />
+        <div className="flex items-center gap-4">
+          <CalendarDays size={30} className="text-(--primary)" />
 
           <div className="text-left">
-            <p
-              className="
-                text-lg
-                font-semibold
-              "
-            >
-              {getLabel()}
-            </p>
-
-            <p
-              className="
-                text-sm
-                text-(--text-secondary)
-              "
-            >
-              Rango de fechas seleccionado
-            </p>
+            <p className="text-lg font-semibold">{label}</p>
+            <p className="text-sm text-(--text-secondary)">Rango de fechas seleccionado</p>
           </div>
         </div>
 
-        <ChevronDown
-          className="
-            text-(--text-secondary)
-          "
-        />
+        <ChevronDown className="text-(--text-secondary)" />
       </button>
 
-      <Modal
-        isOpen={open}
-        title="Seleccionar rango"
-        onClose={handleCancel}
-      >
-        <WeekRangeCalendar
-          value={tempRange}
-          onChange={setTempRange}
-        />
+      <Modal isOpen={open} title="Seleccionar rango" onClose={() => setOpen(false)}>
+        <WeekRangeCalendar value={draft} onChange={setDraft} />
 
-        <div
-          className="
-            mt-5
-            space-y-2
-          "
-        >
-          <p className="text-sm text-(--text-secondary)">
-            <strong>Desde:</strong>{" "}
-            {tempRange.startDate
-              ? tempRange.startDate.toLocaleDateString(
-                  "es-EC"
-                )
-              : "--"}
-          </p>
-
-          <p className="text-sm text-(--text-secondary)">
-            <strong>Hasta:</strong>{" "}
-            {tempRange.endDate
-              ? tempRange.endDate.toLocaleDateString(
-                  "es-EC"
-                )
-              : "--"}
-          </p>
+        <div className="mt-5 space-y-2">
+          {(
+            [
+              ["Desde", draft.startDate],
+              ["Hasta", draft.endDate],
+            ] as const
+          ).map(([name, date]) => (
+            <p key={name} className="text-sm text-(--text-secondary)">
+              <strong>{name}:</strong> {date ? date.toLocaleDateString("es-EC") : "--"}
+            </p>
+          ))}
         </div>
 
-        <div
-          className="
-            mt-6
-            flex
-            justify-end
-            gap-3
-          "
-        >
-          <Button
-            variant="secondary"
-            onClick={handleCancel}
-          >
+        {hasSelection && (
+          <Button fullWidth variant="secondary" icon={Eraser} className="mt-5" onClick={clear}>
+            Borrar selección
+          </Button>
+        )}
+
+        <div className="mt-4 flex justify-end gap-3">
+          <Button variant="secondary" onClick={() => setOpen(false)}>
             Cancelar
           </Button>
 
-          <Button
-            disabled={
-              !tempRange.startDate ||
-              !tempRange.endDate
-            }
-            onClick={handleApply}
-          >
+          <Button disabled={!complete} onClick={apply}>
             Aplicar
           </Button>
         </div>

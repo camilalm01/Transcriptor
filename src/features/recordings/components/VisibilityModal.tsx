@@ -17,10 +17,7 @@ interface Props {
 export default function VisibilityModal({ recording, isOpen, onClose }: Props) {
   const spaceId = recording.space?.id ?? recording.spaceId;
 
-  const { data: members = [], isLoading } = useMembers(
-    isOpen ? spaceId : "",
-    "APPROVED"
-  );
+  const { data: members = [], isLoading } = useMembers(isOpen ? spaceId : "", "APPROVED");
 
   const { updateRecording, setHiddenFrom } = useRecordingActions();
 
@@ -66,9 +63,7 @@ export default function VisibilityModal({ recording, isOpen, onClose }: Props) {
             <strong>Publicada en la reunión</strong>
 
             <span className="block text-sm text-(--text-secondary)">
-              {published
-                ? "Los miembros de la reunión la ven."
-                : "Solo tú la ves."}
+              {published ? "Los miembros de la reunión la ven." : "Solo tú la ves."}
             </span>
           </span>
         </label>
@@ -80,9 +75,7 @@ export default function VisibilityModal({ recording, isOpen, onClose }: Props) {
             {isLoading && <p role="status">Cargando miembros...</p>}
 
             {!isLoading && members.length === 0 && (
-              <p className="text-sm text-(--text-secondary)">
-                Esta reunión aún no tiene miembros.
-              </p>
+              <p className="text-sm text-(--text-secondary)">Esta reunión aún no tiene miembros.</p>
             )}
 
             <ul className="space-y-2">

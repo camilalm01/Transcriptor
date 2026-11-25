@@ -3,14 +3,14 @@ import { useCallback, useState } from "react";
 import type { Recording } from "../types/recordings.types";
 import type { RecordingCardActions } from "../utils/recordingMenu";
 
-export type RecordingDialogKind = "rename" | "delete" | "resources";
+type RecordingDialogKind = "rename" | "delete";
 
 export interface RecordingDialogTarget {
   kind: RecordingDialogKind;
   recording: Recording;
 }
 
-/** Qué diálogo (renombrar, eliminar, enlaces) está abierto y para qué grabación. */
+/** Qué diálogo (renombrar, eliminar) está abierto y para qué grabación. */
 export function useRecordingDialogs() {
   const [target, setTarget] = useState<RecordingDialogTarget | null>(null);
 
@@ -20,9 +20,8 @@ export function useRecordingDialogs() {
     (recording: Recording): RecordingCardActions => ({
       onRename: () => setTarget({ kind: "rename", recording }),
       onDelete: () => setTarget({ kind: "delete", recording }),
-      onAddResource: () => setTarget({ kind: "resources", recording }),
     }),
-    []
+    [],
   );
 
   return { target, close, actionsFor };

@@ -23,9 +23,10 @@ export default function RecordingCardStandard({ recording, onOpen, ...actions }:
         </span>
 
         <span className="min-w-0 flex-1">
-          <span className="block break-words font-semibold">{recording.title}</span>
+          <span className="block wrap-break-words font-semibold">{recording.title}</span>
           <span className="block text-sm text-(--text-secondary)">
-            {new Date(recording.createdAt).toLocaleDateString()} · {Math.max(1, Math.round(recording.durationSec / 60))} min
+            {new Date(recording.createdAt).toLocaleDateString()} ·{" "}
+            {Math.max(1, Math.round(recording.durationSec / 60))} min
           </span>
         </span>
       </button>

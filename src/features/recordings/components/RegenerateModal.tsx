@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 
 import Modal from "../../../shared/components/ui/modals/Modal";
 import Button from "../../../shared/components/ui/buttons/Button";
+import ChoiceGroup from "../../../shared/components/ui/selection/ChoiceGroup";
 import { useRecordingActions } from "../hooks/useRecordingActions";
 
 interface Props {
@@ -26,31 +27,19 @@ export default function RegenerateModal({ recordingId, isOpen, onClose }: Props)
     <Modal isOpen={isOpen} title="Regenerar resumen" onClose={onClose}>
       <div className="space-y-5">
         <p className="text-(--text-secondary)">
-          La IA vuelve a escribir el resumen. Se guarda como versión nueva: la
-          actual no se pierde. Puedes regenerarlo hasta 5 veces.
+          La IA vuelve a escribir el resumen. Se guarda como versión nueva: la actual no se pierde.
+          Puedes regenerarlo hasta 5 veces.
         </p>
 
         <div className="space-y-2">
           <p className="font-semibold">A partir de</p>
 
-          <div role="radiogroup" aria-label="A partir de" className="flex flex-wrap gap-2">
-            {OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={basedOn === option.value}
-                onClick={() => setBasedOn(option.value)}
-                className={`flex-1 rounded-xl border px-3 py-3 text-sm font-semibold ${
-                  basedOn === option.value
-                    ? "border-(--primary) bg-(--primary) text-(--text-on-primary)"
-                    : "border-(--border) bg-(--surface)"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <ChoiceGroup
+            label="A partir de"
+            value={basedOn}
+            options={OPTIONS}
+            onChange={setBasedOn}
+          />
 
           <p className="text-sm text-(--text-secondary)">
             Si no corregiste la transcripción, las dos opciones dan lo mismo.
@@ -68,10 +57,7 @@ export default function RegenerateModal({ recordingId, isOpen, onClose }: Props)
           icon={RefreshCw}
           loading={regenerateSummary.isPending}
           onClick={() =>
-            regenerateSummary.mutate(
-              { id: recordingId, basedOn },
-              { onSuccess: onClose }
-            )
+            regenerateSummary.mutate({ id: recordingId, basedOn }, { onSuccess: onClose })
           }
         >
           Regenerar

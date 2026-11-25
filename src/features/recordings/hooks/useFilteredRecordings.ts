@@ -10,27 +10,10 @@ interface Params {
   search?: string;
 }
 
+/** Las grabaciones de una reunión que corresponden a una pestaña (publicadas, por publicar, procesando). */
 export function useFilteredRecordings({ spaceId, tab, search }: Params) {
-  const {
-    data: recordings = [],
-    isLoading,
-    error,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-  } = useRecordings({ spaceId, q: search });
+  const { items, ...rest } = useRecordings({ spaceId, q: search });
+  const recordings = useMemo(() => filterRecordings(items, tab), [items, tab]);
 
-  const filtered = useMemo(
-    () => filterRecordings(recordings, tab),
-    [recordings, tab]
-  );
-
-  return {
-    recordings: filtered,
-    isLoading,
-    error,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-  };
+  return { ...rest, recordings };
 }

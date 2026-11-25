@@ -28,11 +28,9 @@ export const spacesService = {
     role: "owner" | "member",
     filters: SpaceFilters = {},
     cursor: string | null = null,
-    limit = 20
+    limit = 20,
   ): Promise<Page<Space>> {
-    return api<Page<Space>>(
-      `/spaces${buildQuery({ role, ...filters, limit, cursor })}`
-    );
+    return api<Page<Space>>(`/spaces${buildQuery({ role, ...filters, limit, cursor })}`);
   },
 
   getById(id: string): Promise<Space> {
@@ -62,13 +60,13 @@ export const spacesService = {
     return api<Space>(`/spaces/${id}`, { method: "PATCH", json: { settings } });
   },
 
-  update(id: string, data: { name?: string; description?: string;   }): Promise<Space> {
-    return api<Space>(`/spaces/${id}`, {method: "PATCH", json: data,});
+  update(id: string, data: { name?: string; description?: string }): Promise<Space> {
+    return api<Space>(`/spaces/${id}`, { method: "PATCH", json: data });
   },
 
   delete(id: string): Promise<void> {
-    return api<void>(`/spaces/${id}`, {method: "DELETE"});
-  }, 
+    return api<void>(`/spaces/${id}`, { method: "DELETE" });
+  },
 
   /* ---------------- Preferencias personales ---------------- */
 
@@ -91,11 +89,10 @@ export const spacesService = {
   /** Historial: quién pidió unirse, quién aprobó, expulsiones y abandonos. */
   async listMemberEvents(spaceId: string): Promise<MembershipEvent[]> {
     const page = await api<{ items: MembershipEvent[] }>(
-      `/spaces/${spaceId}/members/events?limit=50`
+      `/spaces/${spaceId}/members/events?limit=50`,
     );
     return page.items;
   },
-
 
   listMembers(spaceId: string, status?: MembershipStatus): Promise<SpaceMember[]> {
     return fetchAllPages<SpaceMember>(`/spaces/${spaceId}/members`, { status });
@@ -111,7 +108,7 @@ export const spacesService = {
   bulkDecision(
     spaceId: string,
     action: "approve" | "reject",
-    userIds: string[]
+    userIds: string[],
   ): Promise<BulkDecisionResult> {
     return api<BulkDecisionResult>(`/spaces/${spaceId}/members/bulk`, {
       method: "POST",
@@ -127,7 +124,7 @@ export const spacesService = {
 
   updateInvite(
     spaceId: string,
-    patch: { active?: boolean; expiresAt?: string | null; maxUses?: number | null }
+    patch: { active?: boolean; expiresAt?: string | null; maxUses?: number | null },
   ): Promise<SpaceInvite> {
     return api<SpaceInvite>(`/spaces/${spaceId}/invite`, { method: "PATCH", json: patch });
   },

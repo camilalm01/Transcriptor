@@ -1,6 +1,6 @@
 /** En la API una "reunión" del front es un Space (espacio) y el dueño es el orador. */
 
-export type SpaceRole = "OWNER" | "MEMBER";
+type SpaceRole = "OWNER" | "MEMBER";
 
 export interface SpaceInvite {
   code: string;
@@ -54,24 +54,14 @@ export interface Space {
   updatedAt: string;
 }
 
-export type SpaceSort =
-  | "createdAt:desc"
-  | "createdAt:asc"
-  | "name:asc"
-  | "name:desc";
+type SpaceSort = "createdAt:desc" | "createdAt:asc" | "name:asc" | "name:desc";
 
 export interface SpaceFilters {
   q?: string;
   sort?: SpaceSort;
 }
 
-export type MembershipStatus =
-  | "PENDING"
-  | "APPROVED"
-  | "REJECTED"
-  | "REMOVED"
-  | "BLOCKED"
-  | "LEFT";
+export type MembershipStatus = "PENDING" | "APPROVED" | "REJECTED" | "REMOVED" | "BLOCKED" | "LEFT";
 
 export interface SpaceMember {
   userId: string;
@@ -100,12 +90,7 @@ export interface JoinResult {
   message: string;
 }
 
-export type MemberAction =
-  | "approve"
-  | "reject"
-  | "remove"
-  | "block"
-  | "unblock";
+export type MemberAction = "approve" | "reject" | "remove" | "block" | "unblock";
 
 export interface BulkDecisionResult {
   updated: string[];
@@ -113,13 +98,7 @@ export interface BulkDecisionResult {
 }
 
 export type MembershipEventType =
-  | "JOIN_REQUESTED"
-  | "APPROVED"
-  | "REJECTED"
-  | "REMOVED"
-  | "BLOCKED"
-  | "UNBLOCKED"
-  | "LEFT";
+  "JOIN_REQUESTED" | "APPROVED" | "REJECTED" | "REMOVED" | "BLOCKED" | "UNBLOCKED" | "LEFT";
 
 export interface MembershipEvent {
   type: MembershipEventType;

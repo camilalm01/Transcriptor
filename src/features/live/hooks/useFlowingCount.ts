@@ -18,7 +18,8 @@ const BASE_WORDS_PER_SEC = 3;
 const CATCH_UP_SEC = 6;
 const TICK_MS = 100;
 
-const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () =>
+  typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function useFlowingCount(total: number, enabled: boolean): number {
   const [shown, setShown] = useState(total);

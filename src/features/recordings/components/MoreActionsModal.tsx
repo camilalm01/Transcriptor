@@ -34,11 +34,9 @@ export default function MoreActionsModal({ recording, isOpen, onClose }: Props) 
   const { data: spaces = [] } = useAllSpaces(user?.id ?? "", "speaker");
   const { updateRecording, deleteAudio, deleteRecording } = useRecordingActions();
 
-  const changed =
-    title.trim() !== recording.title || spaceId !== currentSpaceId;
+  const changed = title.trim() !== recording.title || spaceId !== currentSpaceId;
 
-  const error =
-    updateRecording.error ?? deleteAudio.error ?? deleteRecording.error;
+  const error = updateRecording.error ?? deleteAudio.error ?? deleteRecording.error;
 
   const save = () =>
     updateRecording.mutate(
@@ -46,7 +44,7 @@ export default function MoreActionsModal({ recording, isOpen, onClose }: Props) 
         id: recording.id,
         data: { title: title.trim(), spaceId: spaceId || null },
       },
-      { onSuccess: onClose }
+      { onSuccess: onClose },
     );
 
   return (
@@ -58,11 +56,7 @@ export default function MoreActionsModal({ recording, isOpen, onClose }: Props) 
               Título
             </label>
 
-            <Input
-              id="rec-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
+            <Input id="rec-title" value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
 
           <div className="space-y-2">
@@ -114,20 +108,14 @@ export default function MoreActionsModal({ recording, isOpen, onClose }: Props) 
                 </Button>
 
                 <p className="text-sm text-(--text-secondary)">
-                  Se borra solo el{" "}
-                  {retentionEnd(recording.createdAt).toLocaleDateString()}. La
+                  Se borra solo el {retentionEnd(recording.createdAt).toLocaleDateString()}. La
                   transcripción y el resumen se quedan.
                 </p>
               </div>
             )}
 
             <div className="space-y-1">
-              <Button
-                fullWidth
-                variant="danger"
-                icon={Trash2}
-                onClick={() => setConfirm("trash")}
-              >
+              <Button fullWidth variant="danger" icon={Trash2} onClick={() => setConfirm("trash")}>
                 Mover a la papelera
               </Button>
 

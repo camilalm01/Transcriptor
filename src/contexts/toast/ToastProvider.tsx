@@ -30,15 +30,18 @@ export function ToastProvider({ children }: Props) {
       clearTimer(id);
       setToasts((current) => current.filter((toast) => toast.id !== id));
     },
-    [clearTimer]
+    [clearTimer],
   );
 
   const schedule = useCallback(
     (id: number) => {
       clearTimer(id);
-      timers.current.set(id, window.setTimeout(() => dismiss(id), DURATION_MS));
+      timers.current.set(
+        id,
+        window.setTimeout(() => dismiss(id), DURATION_MS),
+      );
     },
-    [clearTimer, dismiss]
+    [clearTimer, dismiss],
   );
 
   const push = useCallback<PushToast>(
@@ -49,7 +52,7 @@ export function ToastProvider({ children }: Props) {
       setToasts((current) => {
         // Un aviso idéntico al que ya se ve no se repite: solo reinicia su tiempo.
         const duplicate = current.find(
-          (item) => item.title === toast.title && item.body === toast.body
+          (item) => item.title === toast.title && item.body === toast.body,
         );
 
         if (duplicate) {
@@ -69,7 +72,7 @@ export function ToastProvider({ children }: Props) {
 
       schedule(id);
     },
-    [clearTimer, schedule]
+    [clearTimer, schedule],
   );
 
   // Al desmontar no queda ningún temporizador vivo.

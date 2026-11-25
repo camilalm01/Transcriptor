@@ -2,7 +2,6 @@ import { ChevronRight } from "lucide-react";
 
 import type { Recording } from "../types/recordings.types";
 import RecordingStatusBadge from "./RecordingStatusBadge";
-import RecordingCardMenu from "./RecordingCardMenu";
 import type { RecordingCardActions } from "../utils/recordingMenu";
 
 interface Props extends RecordingCardActions {
@@ -10,7 +9,7 @@ interface Props extends RecordingCardActions {
   onOpen?: () => void;
 }
 
-export default function RecordingCardSimple({ recording, onOpen, ...actions }: Props) {
+export default function RecordingCardSimple({ recording, onOpen }: Props) {
   return (
     <article className="w-full space-y-3 rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-(--shadow-card) transition-colors hover:bg-(--surface-hover)">
       <div className="flex items-center gap-2">
@@ -25,14 +24,13 @@ export default function RecordingCardSimple({ recording, onOpen, ...actions }: P
               {new Date(recording.createdAt).toLocaleDateString()}
             </span>
           </span>
-          
+
           <RecordingStatusBadge recording={recording} />
 
           <ChevronRight size={24} className="shrink-0" aria-hidden="true" />
           <span className="sr-only">Abrir</span>
         </button>
       </div>
-
     </article>
   );
 }

@@ -57,9 +57,7 @@ export function useLiveCaptions(recordingId: string) {
     let cancelled = false;
 
     const patch = (change: (previous: Tracked) => Tracked) =>
-      setTracked((previous) =>
-        change(previous.id === recordingId ? previous : empty(recordingId))
-      );
+      setTracked((previous) => change(previous.id === recordingId ? previous : empty(recordingId)));
 
     const onCaption = (event: CaptionEvent) => {
       if (event.recordingId !== recordingId || !Array.isArray(event.segments)) return;
@@ -137,7 +135,7 @@ export function useLiveCaptions(recordingId: string) {
       Object.entries(current.bySeq)
         .sort(([left], [right]) => Number(left) - Number(right))
         .flatMap(([, segments]) => segments),
-    [current.bySeq]
+    [current.bySeq],
   );
 
   const finalSegments = finalTranscript.data?.segments ?? null;

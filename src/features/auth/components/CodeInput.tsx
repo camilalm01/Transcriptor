@@ -108,7 +108,7 @@ export default function CodeInput({
             className={cn(
               "h-14 w-11 rounded-xl border bg-(--bg) text-center text-xl font-semibold",
               "outline-none focus:border-(--primary) disabled:opacity-50",
-              invalid && !value ? "border-red-400" : "border-(--border)"
+              invalid && !value ? "border-red-400" : "border-(--border)",
             )}
           />
         </span>

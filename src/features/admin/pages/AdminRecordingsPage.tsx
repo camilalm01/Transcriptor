@@ -80,8 +80,7 @@ export default function AdminRecordingsPage() {
 
         {(ownerId || spaceId) && (
           <span className="inline-flex items-center gap-2 rounded-full bg-(--primary-surface) px-3 py-1.5 text-sm">
-            {ownerId ? "De" : "En"}{" "}
-            {scopeName ?? (ownerId ? "un usuario" : "un espacio")}
+            {ownerId ? "De" : "En"} {scopeName ?? (ownerId ? "un usuario" : "un espacio")}
             <button
               type="button"
               aria-label="Quitar filtro"
@@ -97,7 +96,6 @@ export default function AdminRecordingsPage() {
 
       <PagedList
         query={list}
-        count={list.items.length}
         empty={{
           title: filtered ? "Nada coincide" : "Aún no hay grabaciones",
           message: filtered
@@ -110,24 +108,14 @@ export default function AdminRecordingsPage() {
         ))}
       </PagedList>
 
-      <Modal
-        isOpen={!!accessFor}
-        title="Acceso al contenido"
-        onClose={() => setAccessFor(null)}
-      >
+      <Modal isOpen={!!accessFor} title="Acceso al contenido" onClose={() => setAccessFor(null)}>
         {accessFor && <ContentAccessFlow rec={accessFor} />}
       </Modal>
     </div>
   );
 }
 
-function RecordingRow({
-  rec: r,
-  onAccess,
-}: {
-  rec: AdminRecording;
-  onAccess: () => void;
-}) {
+function RecordingRow({ rec: r, onAccess }: { rec: AdminRecording; onAccess: () => void }) {
   const toggle = useSetRecordingDisabled(r.id);
   const [confirm, setConfirm] = useState(false);
 
@@ -150,9 +138,7 @@ function RecordingRow({
         icon={
           <span
             aria-hidden="true"
-            className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-              r.adminDisabled ? "bg-red-100 text-red-700" : "bg-purple-100 text-purple-700"
-            }`}
+            className={`flex h-10 w-10 items-center justify-center rounded-xl ${r.adminDisabled ? "bg-red-100 text-red-700" : "bg-purple-100 text-purple-700"}`}
           >
             ♪
           </span>
@@ -175,12 +161,8 @@ function RecordingRow({
         ]}
         side={
           <>
-            <Tag tone={STATUS_TAG[r.status]?.tone}>
-              {STATUS_TAG[r.status]?.label ?? r.status}
-            </Tag>
-            <span className="text-xs text-(--text-secondary)">
-              {formatDay(r.createdAt)}
-            </span>
+            <Tag tone={STATUS_TAG[r.status]?.tone}>{STATUS_TAG[r.status]?.label ?? r.status}</Tag>
+            <span className="text-xs text-(--text-secondary)">{formatDay(r.createdAt)}</span>
           </>
         }
       >
@@ -196,10 +178,7 @@ function RecordingRow({
         {topics.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1" aria-label="Temas">
             {topics.map((t) => (
-              <span
-                key={t}
-                className="rounded-full bg-(--primary-surface) px-2 py-0.5 text-xs"
-              >
+              <span key={t} className="rounded-full bg-(--primary-surface) px-2 py-0.5 text-xs">
                 {t}
               </span>
             ))}
@@ -245,8 +224,8 @@ function ContentAccessFlow({ rec }: { rec: AdminRecording }) {
     <form className="space-y-3" onSubmit={submit} noValidate>
       <Notice>
         Vas a leer la transcripción y el resumen de «{rec.title}»
-        {rec.owner && ` de ${rec.owner.name}`}. Tu nombre, la hora, tu IP y el
-        motivo quedarán registrados en la auditoría.
+        {rec.owner && ` de ${rec.owner.name}`}. Tu nombre, la hora, tu IP y el motivo quedarán
+        registrados en la auditoría.
       </Notice>
 
       {access.error && <Notice tone="error">{errorText(access.error)}</Notice>}
@@ -320,9 +299,7 @@ function ContentView({ data }: { data: ContentAccess }) {
           <div className="space-y-2">
             {data.transcript.map((seg, i) => (
               <p key={i} className="flex gap-3 text-sm">
-                <time className="shrink-0 text-(--text-secondary)">
-                  {clock(seg.start)}
-                </time>
+                <time className="shrink-0 text-(--text-secondary)">{clock(seg.start)}</time>
                 <span>{seg.text}</span>
               </p>
             ))}

@@ -12,11 +12,7 @@ import {
   PagedList,
   Tag,
 } from "../components/AdminParts";
-import {
-  PAGE_SIZE,
-  useAdminSpaces,
-  useUpdateSpaceStatus,
-} from "../hooks/useAdmin";
+import { PAGE_SIZE, useAdminSpaces, useUpdateSpaceStatus } from "../hooks/useAdmin";
 import type { AdminSpace, SpaceStatus } from "../types/admin.types";
 import { fmtNumber, formatDay, errorText } from "../utils/adminLabels";
 
@@ -59,7 +55,6 @@ export default function AdminSpacesPage() {
 
       <PagedList
         query={list}
-        count={list.items.length}
         empty={{
           title: filtered ? "Nada coincide" : "Aún no hay espacios",
           message: filtered
@@ -89,9 +84,7 @@ function SpaceRow({ space: s }: { space: AdminSpace }) {
         icon={
           <span
             aria-hidden="true"
-            className={`flex h-10 w-10 items-center justify-center rounded-xl font-bold ${
-              disabled ? "bg-red-100 text-red-700" : "bg-(--primary-surface) text-(--primary)"
-            }`}
+            className={`flex h-10 w-10 items-center justify-center rounded-xl font-bold ${disabled ? "bg-red-100 text-red-700" : "bg-(--primary-surface) text-(--primary)"}`}
           >
             {s.name.trim().charAt(0).toUpperCase() || "?"}
           </span>
@@ -100,9 +93,7 @@ function SpaceRow({ space: s }: { space: AdminSpace }) {
           {
             label: "Ver grabaciones",
             onAction: () =>
-              navigate(
-                `/admin/grabaciones?espacio=${s.id}&nombre=${encodeURIComponent(s.name)}`
-              ),
+              navigate(`/admin/grabaciones?espacio=${s.id}&nombre=${encodeURIComponent(s.name)}`),
           },
           disabled
             ? {
@@ -131,10 +122,7 @@ function SpaceRow({ space: s }: { space: AdminSpace }) {
         {s.topTopics.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1" aria-label="Temas">
             {s.topTopics.slice(0, 5).map((t) => (
-              <span
-                key={t}
-                className="rounded-full bg-(--primary-surface) px-2 py-0.5 text-xs"
-              >
+              <span key={t} className="rounded-full bg-(--primary-surface) px-2 py-0.5 text-xs">
                 {t}
               </span>
             ))}

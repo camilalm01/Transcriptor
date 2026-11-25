@@ -1,23 +1,23 @@
 import { useState } from "react";
-import { ArrowLeft, Calendar, Clock3, Link2 } from "lucide-react";
-
+import { Calendar, Clock3 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AudioPlayer from "../components/AudioPlayer";
 import ProcessingCard from "../components/ProcessingCard";
+import RecordingPageShell from "../components/RecordingPageShell";
 import SummaryCard from "../components/SummaryCard";
 import TranscriptPreview from "../components/TranscriptPreview";
 import RecordingActions from "../components/RecordingActions";
-import ResourceLinksList from "../components/ResourceLinksList";
-import ResourceLinksModal from "../components/ResourceLinksModal";
 import PageLoader from "../../../shared/components/ui/feedback/PageLoader";
-import { isPublished } from "../utils/recordingFilters";
+import Tabs from "../../../shared/components/ui/navigation/Tabs";
+import PublishToggleButton from "../components/PublishToggleButton";
 
-import { useRecordingActions } from "../hooks/useRecordingActions";
 import { useRecordingDetails } from "../hooks/useRecordingDetails";
 import { useTranscript } from "../hooks/useTranscript";
 import { useSummary } from "../hooks/useSummary";
 import { isExportable } from "../../../shared/utils/format";
+
+type DetailTab = "summary" | "transcript";
 
 export default function RecordingDetailsPage() {
   const navigate = useNavigate();
@@ -34,8 +34,8 @@ export default function RecordingDetailsPage() {
 
   const { data: summary } = useSummary(recordingId, undefined, hasSummary);
 
-  const { retry } = useRecordingActions();
-  const [resourcesOpen, setResourcesOpen] = useState(false);
+  // null = la persona aún no eligió: se abre el resumen y, si no hay, la transcripción.
+  const [chosenTab, setChosenTab] = useState<DetailTab | null>(null);
 
   if (isLoading) {
     return <PageLoader label="Cargando grabación..." />;
@@ -49,20 +49,25 @@ export default function RecordingDetailsPage() {
     );
   }
 
-  const transcriptText =
-    transcript?.segments?.map((segment) => segment.text).join("\n\n") ?? "";
+  const transcriptText = transcript?.segments?.map((segment) => segment.text).join("\n\n") ?? "";
+
+  const tabs: { value: DetailTab; label: string }[] = [
+    ...(hasSummary ? [{ value: "summary" as const, label: "Resumen" }] : []),
+    ...(hasTranscript ? [{ value: "transcript" as const, label: "Transcripción" }] : []),
+  ];
+  const tab = tabs.find((option) => option.value === chosenTab)?.value ?? tabs[0]?.value;
+
+  // Publicar o dejar "Por publicar": solo el dueño, y solo en grabaciones dentro de una reunión.
+  const canPublish =
+    isOwner &&
+    recording.status !== "RECORDING" &&
+    Boolean(recording.space?.id ?? recording.spaceId);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-5">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="flex min-h-12 items-center gap-2"
-      >
-        <ArrowLeft size={20} aria-hidden="true" />
-        Volver
-      </button>
-
+    <RecordingPageShell
+      title="Detalles de la grabación"
+      headerActions={canPublish && <PublishToggleButton recording={recording} />}
+    >
       <div>
         <h1 className="text-3xl font-bold">{recording.title}</h1>
 
@@ -75,58 +80,51 @@ export default function RecordingDetailsPage() {
 
           <span className="flex items-center gap-1">
             <Clock3 size={16} />
-
             {Math.floor(recording.durationSec / 60)} min
           </span>
         </div>
       </div>
 
       {/* Mientras se procesa (o si falló) se muestra el avance en vez de un detalle vacío */}
-      <ProcessingCard
-        recording={recording}
-        canRetry={isOwner}
-        retrying={retry.isPending}
-        onRetry={() => retry.mutate(recording.id)}
-      />
+      <ProcessingCard recording={recording} />
 
       {isOwner && hasTranscript && <AudioPlayer recordingId={recording.id} />}
 
-      {summary && (
-        <SummaryCard
-          summary={summary}
-          onOpen={() => navigate(`/recordings/${recording.id}/summary`)}
+      {tab && tabs.length > 1 && (
+        <Tabs
+          singleRow
+          label="Contenido de la grabación"
+          value={tab}
+          options={tabs}
+          onChange={setChosenTab}
         />
       )}
 
-      {hasTranscript && transcriptText && (
-        <TranscriptPreview
-          text={transcriptText}
-          onOpen={() => navigate(`/recordings/${recording.id}/transcript`)}
-        />
-      )}
+      <div role="tabpanel" className="space-y-3">
+        {tab === "summary" &&
+          (summary ? (
+            <SummaryCard
+              summary={summary}
+              onOpen={() => navigate(`/recordings/${recording.id}/summary`)}
+            />
+          ) : (
+            <p role="status">Cargando resumen...</p>
+          ))}
 
-      <ResourceLinksList recordingId={recording.id} />
-
-      {isOwner && isPublished(recording) && (
-        <>
-          <button
-            type="button"
-            onClick={() => setResourcesOpen(true)}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-(--border) px-4 font-semibold text-(--primary) hover:bg-(--surface-hover)"
-          >
-            <Link2 size={18} aria-hidden="true" />
-            Añadir enlace de recursos
-          </button>
-
-          <ResourceLinksModal
-            recording={recording}
-            isOpen={resourcesOpen}
-            onClose={() => setResourcesOpen(false)}
-          />
-        </>
-      )}
+        {tab === "transcript" &&
+          (!transcript ? (
+            <p role="status">Cargando transcripción...</p>
+          ) : transcriptText ? (
+            <TranscriptPreview
+              text={transcriptText}
+              onOpen={() => navigate(`/recordings/${recording.id}/transcript`)}
+            />
+          ) : (
+            <p className="text-(--text-secondary)">Esta grabación no tiene texto transcrito.</p>
+          ))}
+      </div>
 
       <RecordingActions recording={recording} />
-    </div>
+    </RecordingPageShell>
   );
 }

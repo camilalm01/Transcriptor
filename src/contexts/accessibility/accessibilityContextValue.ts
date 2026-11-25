@@ -1,9 +1,6 @@
 import { createContext } from "react";
 
-import type {
-  AccessibilitySettings,
-  NavigationMode,
-} from "../../shared/types/accessibility";
+import type { AccessibilitySettings, NavigationMode } from "../../shared/types/accessibility";
 
 export interface AccessibilityContextType {
   settings: AccessibilitySettings;
