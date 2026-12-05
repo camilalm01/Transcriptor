@@ -1,0 +1,2 @@
+#!/bin/sh
+export API_WS_ORIGIN="$(printf '%s' "$API_ORIGIN" | sed -e 's#^https://#wss://#' -e 's#^http://#ws://#')"
