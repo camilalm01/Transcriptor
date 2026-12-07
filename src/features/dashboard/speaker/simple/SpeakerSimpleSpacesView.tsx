@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Plus, Upload } from "lucide-react";
+import { Mic, Upload } from "lucide-react";
 
 import MainLayout from "../../../../app/layouts/MainLayout";
 import Button from "../../../../shared/components/ui/buttons/Button";
@@ -23,7 +23,7 @@ export default function SpeakerSimpleSpacesView() {
 
         <div className="space-y-3">
           <Button onClick={() => navigate("/recording/start")} fullWidth size="lg">
-            <Plus />
+            <Mic />
             Nueva grabación
           </Button>
 

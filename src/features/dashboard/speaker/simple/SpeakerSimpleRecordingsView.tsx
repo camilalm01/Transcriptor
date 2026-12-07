@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Pencil, Plus, Trash2, UserRoundPlus } from "lucide-react";
+import { Mic, Pencil, Trash2, UserRoundPlus } from "lucide-react";
 
 import MainLayout from "../../../../app/layouts/MainLayout";
 import Header from "../../../../shared/components/ui/navigation/Header";
@@ -47,7 +47,7 @@ export default function SpeakerSimpleRecordingsView() {
         <Button
           fullWidth
           size="lg"
-          icon={Plus}
+          icon={Mic}
           onClick={() => navigate(`/recording/start?spaceId=${spaceId}`)}
         >
           Nueva grabación

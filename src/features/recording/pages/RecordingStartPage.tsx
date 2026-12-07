@@ -10,6 +10,7 @@ import { useMicrophone } from "../hooks/useMicrophone";
 import MicrophoneStatusCard from "../components/MicrophoneStatusCard";
 import RecordingReminderCard from "../components/RecordingReminderCard";
 import RedirectIfRecording from "../components/RedirectIfRecording";
+import { Mic } from "lucide-react";
 
 function RecordingStartContent() {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ function RecordingStartContent() {
 
   return (
     <MainLayout>
-      <Header title="Volver" showBackButton backTo="/spaces" />
+      <Header title="Grabar"/>
 
       <div className="space-y-2 p-4">
         <p className="text-center text-sm text-(--text-secondary)">
@@ -37,19 +38,16 @@ function RecordingStartContent() {
           onRetry={requestMicrophone}
         />
 
-        <Button
-          fullWidth
-          size="lg"
-          disabled={!ready}
-          variant="danger"
-          onClick={() => navigate(`/recording/setup${query}`)}
-        >
-          Grabar
-        </Button>
-
-        <Button fullWidth size="lg" variant="secondary" onClick={() => navigate(-1)}>
-          Cancelar
-        </Button>
+        <div className="flex justify-center">
+          <Button
+            round
+            aria-label="Grabar"
+            icon={Mic}
+            disabled={!ready}
+            variant="danger"
+            onClick={() => navigate(`/recording/setup${query}`)}
+          />
+        </div>       
 
         <RecordingReminderCard />
       </div>
