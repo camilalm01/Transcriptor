@@ -57,6 +57,10 @@ const TrashPage = lazy(() => import("../../features/recordings/pages/TrashPage")
 const LiveNowPage = lazy(() => import("../../features/live/pages/LiveNowPage"));
 const LiveRecordingPage = lazy(() => import("../../features/live/pages/LiveRecordingPage"));
 
+const UsabilityTestPage = lazy(
+  () => import("../../features/usability-test/pages/UsabilityTestPage"),
+);
+
 const AdminMetricsPage = lazy(() => import("../../features/admin/pages/AdminMetricsPage"));
 const AdminUsersPage = lazy(() => import("../../features/admin/pages/AdminUsersPage"));
 const AdminSpacesPage = lazy(() => import("../../features/admin/pages/AdminSpacesPage"));
@@ -88,6 +92,7 @@ export default function AppRoutes() {
         <Route path="/olvide-contrasena" element={<ForgotPasswordPage />} />
         <Route path="/restablecer-contrasena" element={<ResetPasswordPage />} />
         <Route path="/setup" element={<InitialSetupPage />} />
+        <Route path="/prueba" element={<UsabilityTestPage />} />
         <Route
           path="/roles"
           element={protectedPage(
