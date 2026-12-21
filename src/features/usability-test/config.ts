@@ -7,23 +7,24 @@
  * Si formAction está vacío, los datos solo se guardan en el dispositivo y se descargan en CSV.
  */
 export const TEST_FORM = {
-  formAction: "",
+  formAction:
+    "https://docs.google.com/forms/d/e/1FAIpQLSfJBLfxt9oWaZnyKFc8Gj8PkuufpG2UHY9K6nqWUwjgzEFuAw/formResponse",
   fields: {
-    codigo: "entry.0000000001",
-    grupo: "entry.0000000002",
-    dispositivo: "entry.0000000003",
-    ronda: "entry.0000000004",
-    modo: "entry.0000000005",
-    registro: "entry.0000000006",
-    tarea: "entry.0000000007",
-    inicio: "entry.0000000008",
-    fin: "entry.0000000009",
-    segundos: "entry.0000000010",
-    resultado: "entry.0000000011",
-    respuesta: "entry.0000000012",
-    errores: "entry.0000000013",
-    seq: "entry.0000000014",
-    extra: "entry.0000000015",
+    codigo: "entry.1690920884",
+    grupo: "entry.2042610429",
+    dispositivo: "entry.551296665",
+    ronda: "entry.1891457442",
+    modo: "entry.1876906066",
+    registro: "entry.669589202",
+    tarea: "entry.1394739667",
+    inicio: "entry.1821237928",
+    fin: "entry.1831965151",
+    segundos: "entry.901653275",
+    resultado: "entry.1323203174",
+    respuesta: "entry.98070593",
+    errores: "entry.2138373967",
+    seq: "entry.1987490412",
+    extra: "entry.1870066346",
   },
 } as const;
 
