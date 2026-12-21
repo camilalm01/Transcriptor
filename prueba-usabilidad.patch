@@ -1,0 +1,1335 @@
+From 9a91b2c9240389a7f6c3946cd37573019bd58711 Mon Sep 17 00:00:00 2001
+From: Paula <paula@example.com>
+Date: Mon, 14 Dec 2026 21:54:03 -0500
+Subject: [PATCH] =?UTF-8?q?M=C3=B3dulo=20de=20prueba=20de=20usabilidad=20(?=
+ =?UTF-8?q?solo=20para=20la=20rama=20de=20la=20prueba)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ deploy/security-headers.conf.template         |   2 +-
+ src/App.tsx                                   |   9 +-
+ src/app/routes/AppRoutes.tsx                  |   5 +
+ .../usability-test/components/TestForms.tsx   | 342 ++++++++++++++++
+ .../components/UsabilityTestPanel.tsx         | 364 ++++++++++++++++++
+ src/features/usability-test/config.ts         |  41 ++
+ src/features/usability-test/content.ts        | 161 ++++++++
+ .../pages/UsabilityTestPage.tsx               | 132 +++++++
+ src/features/usability-test/store.ts          | 176 +++++++++
+ 9 files changed, 1230 insertions(+), 2 deletions(-)
+ create mode 100644 src/features/usability-test/components/TestForms.tsx
+ create mode 100644 src/features/usability-test/components/UsabilityTestPanel.tsx
+ create mode 100644 src/features/usability-test/config.ts
+ create mode 100644 src/features/usability-test/content.ts
+ create mode 100644 src/features/usability-test/pages/UsabilityTestPage.tsx
+ create mode 100644 src/features/usability-test/store.ts
+
+diff --git a/deploy/security-headers.conf.template b/deploy/security-headers.conf.template
+index e5827d3..b301fc4 100644
+--- a/deploy/security-headers.conf.template
++++ b/deploy/security-headers.conf.template
+@@ -1,4 +1,4 @@
+-add_header Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: ${API_ORIGIN}; media-src 'self' blob: ${API_ORIGIN}; connect-src 'self' ${API_ORIGIN} ${API_WS_ORIGIN}; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
++add_header Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: ${API_ORIGIN}; media-src 'self' blob: ${API_ORIGIN}; connect-src 'self' ${API_ORIGIN} ${API_WS_ORIGIN} https://docs.google.com; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+ add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+ add_header X-Content-Type-Options "nosniff" always;
+ add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+diff --git a/src/App.tsx b/src/App.tsx
+index 99b313b..14da6c3 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,7 +1,14 @@
+ import AppRoutes from "./app/routes/AppRoutes";
++import UsabilityTestPanel from "./features/usability-test/components/UsabilityTestPanel";
+ 
+ function App() {
+-  return <AppRoutes />;
++  return (
++    <>
++      <AppRoutes />
++      {/* Solo en la rama de la prueba de usabilidad: invisible hasta activarla en /prueba. */}
++      <UsabilityTestPanel />
++    </>
++  );
+ }
+ 
+ export default App;
+diff --git a/src/app/routes/AppRoutes.tsx b/src/app/routes/AppRoutes.tsx
+index 93ddd12..bff7b4a 100644
+--- a/src/app/routes/AppRoutes.tsx
++++ b/src/app/routes/AppRoutes.tsx
+@@ -57,6 +57,10 @@ const TrashPage = lazy(() => import("../../features/recordings/pages/TrashPage")
+ const LiveNowPage = lazy(() => import("../../features/live/pages/LiveNowPage"));
+ const LiveRecordingPage = lazy(() => import("../../features/live/pages/LiveRecordingPage"));
+ 
++const UsabilityTestPage = lazy(
++  () => import("../../features/usability-test/pages/UsabilityTestPage"),
++);
++
+ const AdminMetricsPage = lazy(() => import("../../features/admin/pages/AdminMetricsPage"));
+ const AdminUsersPage = lazy(() => import("../../features/admin/pages/AdminUsersPage"));
+ const AdminSpacesPage = lazy(() => import("../../features/admin/pages/AdminSpacesPage"));
+@@ -88,6 +92,7 @@ export default function AppRoutes() {
+         <Route path="/olvide-contrasena" element={<ForgotPasswordPage />} />
+         <Route path="/restablecer-contrasena" element={<ResetPasswordPage />} />
+         <Route path="/setup" element={<InitialSetupPage />} />
++        <Route path="/prueba" element={<UsabilityTestPage />} />
+         <Route
+           path="/roles"
+           element={protectedPage(
+diff --git a/src/features/usability-test/components/TestForms.tsx b/src/features/usability-test/components/TestForms.tsx
+new file mode 100644
+index 0000000..06d5eb1
+--- /dev/null
++++ b/src/features/usability-test/components/TestForms.tsx
+@@ -0,0 +1,342 @@
++import { useId, useState } from "react";
++
++import Button from "../../../shared/components/ui/buttons/Button";
++import Input from "../../../shared/components/ui/forms/Input";
++import Textarea from "../../../shared/components/ui/forms/Textarea";
++import ChoiceGroup from "../../../shared/components/ui/selection/ChoiceGroup";
++import { SUS_ITEMS } from "../content";
++
++const opts = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
++
++const scaleOpts = (n: number) =>
++  Array.from({ length: n }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
++
++function Question({ label, children }: { label: string; children: React.ReactNode }) {
++  return (
++    <div className="space-y-2">
++      <p className="font-semibold">{label}</p>
++      {children}
++    </div>
++  );
++}
++
++function ScaleEnds({ low, high }: { low: string; high: string }) {
++  return (
++    <div className="flex justify-between text-sm text-(--text-secondary)">
++      <span>{low}</span>
++      <span>{high}</span>
++    </div>
++  );
++}
++
++function FormError({ message }: { message: string | null }) {
++  return message ? (
++    <p role="alert" className="font-semibold text-red-600">
++      {message}
++    </p>
++  ) : null;
++}
++
++/** Datos del participante, al inicio. */
++export function ProfileForm({ onDone }: { onDone: (data: Record<string, string>) => void }) {
++  const ageId = useId();
++  const [edad, setEdad] = useState("");
++  const [frecuencia, setFrecuencia] = useState("");
++  const [experiencia, setExperiencia] = useState("");
++  const [transcriptores, setTranscriptores] = useState("");
++  const [condicion, setCondicion] = useState("");
++  const [error, setError] = useState<string | null>(null);
++
++  return (
++    <div className="space-y-5">
++      <div className="space-y-2">
++        <label htmlFor={ageId} className="font-semibold">
++          Edad
++        </label>
++        <Input
++          id={ageId}
++          inputMode="numeric"
++          value={edad}
++          onChange={(e) => setEdad(e.target.value)}
++        />
++      </div>
++
++      <Question label="¿Con qué frecuencia usas aplicaciones web o móviles?">
++        <ChoiceGroup
++          label="Frecuencia de uso"
++          value={frecuencia}
++          options={opts(["Todos los días", "Algunas veces por semana", "Rara vez"])}
++          onChange={setFrecuencia}
++        />
++      </Question>
++
++      <Question label="Tu experiencia con la tecnología es:">
++        <ChoiceGroup
++          label="Experiencia"
++          value={experiencia}
++          options={opts(["Básica", "Intermedia", "Avanzada"])}
++          onChange={setExperiencia}
++        />
++      </Question>
++
++      <Question label="¿Has usado subtítulos automáticos o transcriptores?">
++        <ChoiceGroup
++          label="Uso de transcriptores"
++          value={transcriptores}
++          options={opts(["Sí", "No"])}
++          onChange={setTranscriptores}
++        />
++      </Question>
++
++      <Question label="(Opcional) ¿Tienes alguna condición que influya en cómo usas la tecnología?">
++        <ChoiceGroup
++          label="Condición"
++          value={condicion}
++          options={opts(["No", "Prefiero no responder", "Auditiva", "Visual", "Motriz", "Otra"])}
++          onChange={setCondicion}
++        />
++      </Question>
++
++      <FormError message={error} />
++
++      <Button
++        fullWidth
++        onClick={() => {
++          if (!edad.trim() || !frecuencia || !experiencia || !transcriptores) {
++            setError("Responde las preguntas (la última es opcional).");
++            return;
++          }
++          onDone({ edad: edad.trim(), frecuencia, experiencia, transcriptores, condicion });
++        }}
++      >
++        Continuar
++      </Button>
++    </div>
++  );
++}
++
++export interface TaskAnswers {
++  respuesta: string;
++  errores: string;
++  seq: string;
++}
++
++/** Después de cada tarea: evidencia, errores autorreportados y SEQ. */
++export function TaskQuestions({
++  answer,
++  onDone,
++}: {
++  /** Pregunta de evidencia; null si la tarea no la pide o la persona no pudo hacerla. */
++  answer: string | null;
++  onDone: (answers: TaskAnswers) => void;
++}) {
++  const answerId = useId();
++  const [respuesta, setRespuesta] = useState("");
++  const [errores, setErrores] = useState("");
++  const [seq, setSeq] = useState("");
++  const [error, setError] = useState<string | null>(null);
++
++  return (
++    <div className="space-y-5">
++      {answer && (
++        <div className="space-y-2">
++          <label htmlFor={answerId} className="font-semibold">
++            {answer}
++          </label>
++          <Textarea
++            id={answerId}
++            rows={2}
++            value={respuesta}
++            onChange={(e) => setRespuesta(e.target.value)}
++          />
++        </div>
++      )}
++
++      <Question label="¿Tuviste que retroceder o te equivocaste de pantalla?">
++        <ChoiceGroup
++          label="Errores"
++          value={errores}
++          options={opts(["No", "Una vez", "Varias veces"])}
++          onChange={setErrores}
++        />
++      </Question>
++
++      <Question label="En general, ¿qué tan fácil o difícil fue esta tarea?">
++        <ChoiceGroup
++          label="Facilidad de la tarea"
++          value={seq}
++          options={scaleOpts(7)}
++          onChange={setSeq}
++        />
++        <ScaleEnds low="1 = Muy difícil" high="7 = Muy fácil" />
++      </Question>
++
++      <FormError message={error} />
++
++      <Button
++        fullWidth
++        onClick={() => {
++          if (!errores || !seq || (answer && !respuesta.trim())) {
++            setError("Responde todas las preguntas.");
++            return;
++          }
++          onDone({ respuesta: respuesta.trim(), errores, seq });
++        }}
++      >
++        Siguiente
++      </Button>
++    </div>
++  );
++}
++
++/** Cuestionario SUS al final de cada ronda. */
++export function SusForm({ forma, onDone }: { forma: string; onDone: (items: number[]) => void }) {
++  const [items, setItems] = useState<string[]>(() => SUS_ITEMS.map(() => ""));
++  const [error, setError] = useState<string | null>(null);
++
++  return (
++    <div className="space-y-5">
++      <p>
++        Piensa en la forma {forma} que acabas de usar. Marca de 1 (totalmente en desacuerdo) a 5
++        (totalmente de acuerdo). Si no estás seguro, marca 3.
++      </p>
++
++      {SUS_ITEMS.map((item, i) => (
++        <Question key={item} label={`${i + 1}. ${item}`}>
++          <ChoiceGroup
++            label={`Afirmación ${i + 1}`}
++            value={items[i]}
++            options={scaleOpts(5)}
++            onChange={(value) => setItems((prev) => prev.map((v, j) => (j === i ? value : v)))}
++          />
++        </Question>
++      ))}
++
++      <ScaleEnds low="1 = Totalmente en desacuerdo" high="5 = Totalmente de acuerdo" />
++
++      <FormError message={error} />
++
++      <Button
++        fullWidth
++        onClick={() => {
++          if (items.some((v) => !v)) {
++            setError("Responde las 10 afirmaciones.");
++            return;
++          }
++          onDone(items.map(Number));
++        }}
++      >
++        Continuar
++      </Button>
++    </div>
++  );
++}
++
++/** Comparación final entre las dos formas de la aplicación. */
++export function ComparisonForm({ onDone }: { onDone: (data: Record<string, string>) => void }) {
++  const whyId = useId();
++  const hardId = useId();
++  const changeId = useId();
++
++  const [prefiere, setPrefiere] = useState("");
++  const [porque, setPorque] = useState("");
++  const [encontrar, setEncontrar] = useState("");
++  const [seguro, setSeguro] = useState("");
++  const [vivo, setVivo] = useState("");
++  const [dificil, setDificil] = useState("");
++  const [cambiarias, setCambiarias] = useState("");
++  const [recomienda, setRecomienda] = useState("");
++  const [error, setError] = useState<string | null>(null);
++
++  const which = opts(["La primera", "La segunda", "Igual"]);
++
++  return (
++    <div className="space-y-5">
++      <Question label="¿Qué forma de la aplicación prefieres?">
++        <ChoiceGroup
++          label="Forma preferida"
++          value={prefiere}
++          options={opts(["La primera", "La segunda", "Me da igual"])}
++          onChange={setPrefiere}
++        />
++      </Question>
++
++      <div className="space-y-2">
++        <label htmlFor={whyId} className="font-semibold">
++          ¿Por qué?
++        </label>
++        <Textarea id={whyId} rows={2} value={porque} onChange={(e) => setPorque(e.target.value)} />
++      </div>
++
++      <Question label="¿En cuál fue más fácil encontrar las opciones?">
++        <ChoiceGroup
++          label="Encontrar opciones"
++          value={encontrar}
++          options={which}
++          onChange={setEncontrar}
++        />
++      </Question>
++
++      <Question label="¿En cuál te sentiste más seguro?">
++        <ChoiceGroup label="Seguridad" value={seguro} options={which} onChange={setSeguro} />
++      </Question>
++
++      <Question label="Durante la clase en vivo, ¿pudiste leer los subtítulos a tiempo?">
++        <ChoiceGroup
++          label="Subtítulos en vivo"
++          value={vivo}
++          options={opts(["Sí, sin problema", "Con dificultad", "No"])}
++          onChange={setVivo}
++        />
++      </Question>
++
++      <div className="space-y-2">
++        <label htmlFor={hardId} className="font-semibold">
++          ¿Qué fue lo más difícil o confuso?
++        </label>
++        <Textarea
++          id={hardId}
++          rows={2}
++          value={dificil}
++          onChange={(e) => setDificil(e.target.value)}
++        />
++      </div>
++
++      <div className="space-y-2">
++        <label htmlFor={changeId} className="font-semibold">
++          ¿Qué cambiarías o agregarías?
++        </label>
++        <Textarea
++          id={changeId}
++          rows={2}
++          value={cambiarias}
++          onChange={(e) => setCambiarias(e.target.value)}
++        />
++      </div>
++
++      <Question label="¿Recomendarías esta aplicación a una persona sorda o con hipoacusia?">
++        <ChoiceGroup
++          label="Recomendación"
++          value={recomienda}
++          options={opts(["Sí", "No", "No sé"])}
++          onChange={setRecomienda}
++        />
++      </Question>
++
++      <FormError message={error} />
++
++      <Button
++        fullWidth
++        onClick={() => {
++          if (!prefiere || !encontrar || !seguro || !vivo || !recomienda) {
++            setError("Responde las preguntas de opción.");
++            return;
++          }
++          onDone({ prefiere, porque, encontrar, seguro, vivo, dificil, cambiarias, recomienda });
++        }}
++      >
++        Enviar
++      </Button>
++    </div>
++  );
++}
+diff --git a/src/features/usability-test/components/UsabilityTestPanel.tsx b/src/features/usability-test/components/UsabilityTestPanel.tsx
+new file mode 100644
+index 0000000..bf0a7aa
+--- /dev/null
++++ b/src/features/usability-test/components/UsabilityTestPanel.tsx
+@@ -0,0 +1,364 @@
++import { useEffect, useMemo, useState } from "react";
++import { ChevronDown, ChevronUp, ClipboardList } from "lucide-react";
++import { useLocation } from "react-router-dom";
++
++import Button from "../../../shared/components/ui/buttons/Button";
++import Modal from "../../../shared/components/ui/modals/Modal";
++import { useAccessibility } from "../../../contexts/accessibility/useAccessibility";
++import { useAuth } from "../../../contexts/auth/useAuth";
++import { TEST_FORM } from "../config";
++import { buildSteps, modeFor, stepKey, susScore } from "../content";
++import type { TestStep } from "../content";
++import { downloadCsv, nextStep, record, trackScreen, updateTiming, useTestSession } from "../store";
++import type { TestSession } from "../store";
++import { ComparisonForm, ProfileForm, SusForm, TaskQuestions } from "./TestForms";
++
++/** Ruta sin ids (uuid, códigos largos o números), para comparar recorridos entre personas. */
++function normalizePath(pathname: string) {
++  return pathname
++    .split("/")
++    .map((segment) =>
++      /^\d+$/.test(segment) || /^[0-9a-f-]{16,}$/i.test(segment) || /^[a-z0-9]{20,}$/i.test(segment)
++        ? ":id"
++        : segment,
++    )
++    .join("/");
++}
++
++const formaDe = (mode: string) =>
++  mode === "Estándar" ? "estándar (completa)" : "simplificada (más sencilla)";
++
++/**
++ * Panel de la prueba de usabilidad. Solo existe en la rama de la prueba y solo se muestra
++ * cuando la moderadora la activó en /prueba. Mide cada tarea sin salir de la aplicación.
++ */
++export default function UsabilityTestPanel() {
++  const session = useTestSession();
++  const { pathname } = useLocation();
++
++  const steps = useMemo(() => (session ? buildSteps(session.grupo) : []), [session]);
++  const step = session ? steps[Math.min(session.step, steps.length - 1)] : null;
++  const key = step ? stepKey(step) : "";
++  const path = normalizePath(pathname);
++  const taskInProgress = step?.type === "tarea";
++
++  // Cada cambio de pantalla durante una tarea queda en su recorrido.
++  useEffect(() => {
++    if (taskInProgress) trackScreen(key, path);
++  }, [taskInProgress, key, path]);
++
++  if (!session || !step || pathname === "/prueba") return null;
++
++  const totalTasks = steps.filter((s) => s.type === "tarea").length;
++  const doneTasks = steps.slice(0, session.step).filter((s) => s.type === "tarea").length;
++
++  // key: el estado visual (abierto, minimizado) empieza de cero en cada paso.
++  return (
++    <StepView
++      key={key}
++      session={session}
++      step={step}
++      stepId={key}
++      path={path}
++      progress={`${session.codigo} · tareas ${doneTasks} de ${totalTasks}`}
++    />
++  );
++}
++
++interface StepViewProps {
++  session: TestSession;
++  step: TestStep;
++  stepId: string;
++  path: string;
++  progress: string;
++}
++
++function StepView({ session, step, stepId, path, progress }: StepViewProps) {
++  const { settings } = useAccessibility();
++  const { role } = useAuth();
++  const isSimple = settings.navigationMode === "simple";
++
++  const [expanded, setExpanded] = useState(true);
++  const [minimized, setMinimized] = useState(false);
++
++  // Sobre la barra inferior (más alta en modo simplificado) y la zona segura del celular.
++  const position = {
++    bottom: `calc(${isSimple ? 5.75 : 4.75}rem + env(safe-area-inset-bottom))`,
++  };
++  const dock = "fixed right-3 z-[45] w-[min(24rem,calc(100%-1.5rem))] text-app";
++
++  const reopen = (label: string) => (
++    <div className={dock} style={position}>
++      <Button fullWidth size="sm" icon={ClipboardList} onClick={() => setMinimized(false)}>
++        {label}
++      </Button>
++    </div>
++  );
++
++  // ── Tareas ──
++  if (step.type === "tarea") {
++    const { task } = step;
++    const timing = session.timing[stepId] ?? {};
++    const title =
++      step.round === "cambio" ? `Tarea ${task.id}` : `Ronda ${step.round} · Tarea ${task.id} de 9`;
++
++    const finish = (resultado: "Lo hice" | "No pude hacerla") =>
++      updateTiming(stepId, {
++        fin: new Date().toISOString(),
++        resultado,
++        final: {
++          modoReal: settings.navigationMode === "simple" ? "Simplificado" : "Estándar",
++          escala: settings.scale,
++          rol: role,
++          pantalla: path,
++        },
++      });
++
++    if (timing.fin) {
++      if (minimized) return reopen("Responder las preguntas de la tarea");
++
++      return (
++        <Modal isOpen title={`${title} · preguntas`} onClose={() => setMinimized(true)}>
++          <TaskQuestions
++            answer={timing.resultado === "Lo hice" ? task.answer : null}
++            onDone={({ respuesta, errores, seq }) => {
++              const recorrido = timing.recorrido ?? [];
++
++              record({
++                registro: "tarea",
++                ronda: step.round,
++                modo: step.mode,
++                tarea: task.id,
++                inicio: timing.inicio,
++                fin: timing.fin,
++                segundos: Math.round(
++                  (new Date(timing.fin!).getTime() - new Date(timing.inicio!).getTime()) / 1000,
++                ),
++                resultado: timing.resultado,
++                respuesta,
++                errores,
++                seq,
++                extra: JSON.stringify({
++                  ...timing.final,
++                  pantallas: recorrido.length,
++                  recorrido,
++                }),
++              });
++              nextStep();
++            }}
++          />
++        </Modal>
++      );
++    }
++
++    if (timing.inicio) {
++      return (
++        <section
++          aria-label="Tarea en curso"
++          className={`${dock} rounded-2xl border-2 border-(--primary) bg-(--surface) p-2 shadow-xl`}
++          style={position}
++        >
++          {expanded && <p className="px-2 pb-2 pt-1 text-sm">{task.text}</p>}
++
++          <div className="flex items-center gap-2">
++            <button
++              type="button"
++              aria-expanded={expanded}
++              aria-label={expanded ? "Ocultar el texto de la tarea" : "Ver el texto de la tarea"}
++              onClick={() => setExpanded((v) => !v)}
++              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-(--surface-hover)"
++            >
++              {expanded ? (
++                <ChevronDown size={20} aria-hidden="true" />
++              ) : (
++                <ChevronUp size={20} aria-hidden="true" />
++              )}
++            </button>
++
++            <Button size="sm" className="flex-1" onClick={() => finish("Lo hice")}>
++              Terminé
++            </Button>
++
++            <Button
++              size="sm"
++              variant="secondary"
++              className="flex-1"
++              onClick={() => finish("No pude hacerla")}
++            >
++              No pude
++            </Button>
++          </div>
++        </section>
++      );
++    }
++
++    if (!expanded) {
++      return (
++        <div className={dock} style={position}>
++          <Button fullWidth size="sm" icon={ClipboardList} onClick={() => setExpanded(true)}>
++            Ver la siguiente tarea
++          </Button>
++        </div>
++      );
++    }
++
++    return (
++      <section
++        aria-label="Siguiente tarea"
++        className={`${dock} rounded-3xl border-2 border-(--primary) bg-(--surface) p-4 shadow-xl`}
++        style={position}
++      >
++        <div className="flex items-start justify-between gap-2">
++          <p className="text-sm font-semibold text-(--primary)">{title}</p>
++
++          <button
++            type="button"
++            aria-label="Ocultar la tarea"
++            onClick={() => setExpanded(false)}
++            className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-(--surface-hover)"
++          >
++            <ChevronDown size={20} aria-hidden="true" />
++          </button>
++        </div>
++
++        <p className="mt-1 font-semibold">{task.text}</p>
++
++        {task.sync && (
++          <p className="mt-2 rounded-xl border-2 border-yellow-400 bg-yellow-50 p-2 text-sm text-yellow-900">
++            Espera la indicación de la moderadora. Toca «Empezar» cuando anuncie que la clase en
++            vivo empezó.
++          </p>
++        )}
++
++        <Button
++          fullWidth
++          className="mt-3"
++          onClick={() =>
++            updateTiming(stepId, { inicio: new Date().toISOString(), recorrido: [path] })
++          }
++        >
++          Empezar
++        </Button>
++
++        <p className="mt-2 text-xs text-(--text-secondary)">{progress}</p>
++      </section>
++    );
++  }
++
++  // ── Pasos con formulario o aviso: se muestran en un diálogo ──
++  if (minimized) return reopen("Continuar la prueba");
++
++  const close = () => setMinimized(true);
++
++  switch (step.type) {
++    case "datos":
++      return (
++        <Modal isOpen wide title="Prueba de usabilidad · tus datos" onClose={close}>
++          <ProfileForm
++            onDone={(data) => {
++              record({ registro: "datos", extra: JSON.stringify(data) });
++              nextStep();
++            }}
++          />
++        </Modal>
++      );
++
++    case "intro-ronda":
++      return (
++        <Modal isOpen title={`Ronda ${step.round}`} onClose={close}>
++          <div className="space-y-4">
++            <p>
++              En esta ronda la aplicación está en su forma{" "}
++              {formaDe(modeFor(session.grupo, step.round))}. Harás 9 tareas.
++            </p>
++            <p className="text-(--text-secondary)">
++              Cada tarea aparece en un recuadro abajo de la pantalla. Léela, toca «Empezar», hazla
++              en la aplicación y toca «Terminé» o «No pude». No hay respuestas buenas ni malas:
++              evaluamos la aplicación, no a ti.
++            </p>
++            <Button fullWidth onClick={nextStep}>
++              Ir a la primera tarea
++            </Button>
++          </div>
++        </Modal>
++      );
++
++    case "intro-cambio":
++      return (
++        <Modal isOpen title="Cambio de forma" onClose={close}>
++          <div className="space-y-4">
++            <p>Antes de la segunda ronda harás 2 tareas cortas para preparar la aplicación.</p>
++            <Button fullWidth onClick={nextStep}>
++              Continuar
++            </Button>
++          </div>
++        </Modal>
++      );
++
++    case "sus":
++      return (
++        <Modal isOpen wide title={`Opinión sobre la ronda ${step.round}`} onClose={close}>
++          <SusForm
++            forma={formaDe(step.mode)}
++            onDone={(items) => {
++              record({
++                registro: "sus",
++                ronda: step.round,
++                modo: step.mode,
++                respuesta: susScore(items),
++                extra: JSON.stringify(items),
++              });
++              nextStep();
++            }}
++          />
++        </Modal>
++      );
++
++    case "comparacion": {
++      const first = modeFor(session.grupo, 1);
++      const second = modeFor(session.grupo, 2);
++      const toMode = (v: string) =>
++        v.startsWith("La primera") ? first : v === "La segunda" ? second : v;
++
++      return (
++        <Modal isOpen wide title="Para terminar" onClose={close}>
++          <ComparisonForm
++            onDone={(data) => {
++              const mapped = {
++                ...data,
++                prefiere: toMode(data.prefiere),
++                encontrar: toMode(data.encontrar),
++                seguro: toMode(data.seguro),
++              };
++              record({
++                registro: "comparacion",
++                respuesta: mapped.prefiere,
++                extra: JSON.stringify(mapped),
++              });
++              nextStep();
++            }}
++          />
++        </Modal>
++      );
++    }
++
++    case "fin":
++      return (
++        <Modal isOpen title="¡Gracias por participar!" onClose={close}>
++          <div className="space-y-4">
++            <p>Ya terminaste. Avísale a la moderadora.</p>
++            <p role="status" className="text-sm text-(--text-secondary)">
++              {!TEST_FORM.formAction
++                ? "El envío automático no está configurado: descarga la copia y entrégala a la moderadora."
++                : session.pending.length > 0
++                  ? `Enviando… quedan ${session.pending.length} registros. No cierres la aplicación.`
++                  : "Todos tus registros se enviaron."}
++            </p>
++            <Button fullWidth variant="secondary" onClick={downloadCsv}>
++              Descargar una copia (CSV)
++            </Button>
++          </div>
++        </Modal>
++      );
++  }
++}
+diff --git a/src/features/usability-test/config.ts b/src/features/usability-test/config.ts
+new file mode 100644
+index 0000000..9d22b6e
+--- /dev/null
++++ b/src/features/usability-test/config.ts
+@@ -0,0 +1,41 @@
++/**
++ * Configuración del módulo de prueba de usabilidad (solo en la rama de la prueba).
++ *
++ * Los datos se envían a un formulario de Google que los guarda en una hoja de cálculo.
++ * - formAction: dirección del formulario terminada en /formResponse.
++ * - fields: el entry.NÚMERO de cada pregunta (se obtiene con "Obtener vínculo previamente completado").
++ * Si formAction está vacío, los datos solo se guardan en el dispositivo y se descargan en CSV.
++ */
++export const TEST_FORM = {
++  formAction: "",
++  fields: {
++    codigo: "entry.0000000001",
++    grupo: "entry.0000000002",
++    dispositivo: "entry.0000000003",
++    ronda: "entry.0000000004",
++    modo: "entry.0000000005",
++    registro: "entry.0000000006",
++    tarea: "entry.0000000007",
++    inicio: "entry.0000000008",
++    fin: "entry.0000000009",
++    segundos: "entry.0000000010",
++    resultado: "entry.0000000011",
++    respuesta: "entry.0000000012",
++    errores: "entry.0000000013",
++    seq: "entry.0000000014",
++    extra: "entry.0000000015",
++  },
++} as const;
++
++export type TestField = keyof typeof TEST_FORM.fields;
++
++/** Códigos de los participantes: P01 a P10 forman el grupo A y P11 a P20 el grupo B. */
++export const PARTICIPANT_CODES = Array.from(
++  { length: 20 },
++  (_, i) => `P${String(i + 1).padStart(2, "0")}`,
++);
++
++export const DEVICES = ["Computadora del laboratorio", "Celular Android", "iPhone"] as const;
++
++/** Clave en localStorage: la prueba sobrevive a recargas de la página. */
++export const TEST_STORAGE_KEY = "usability-test-v1";
+diff --git a/src/features/usability-test/content.ts b/src/features/usability-test/content.ts
+new file mode 100644
+index 0000000..5d4bf3e
+--- /dev/null
++++ b/src/features/usability-test/content.ts
+@@ -0,0 +1,161 @@
++/** Contenido de la prueba: tareas por ronda, cuestionario SUS y secuencia de pasos. */
++
++export type Group = "A" | "B";
++export type PlannedMode = "Estándar" | "Simplificado";
++
++export interface TestTask {
++  id: string;
++  text: string;
++  /** Pregunta para dejar evidencia del éxito (null: no se pide respuesta). */
++  answer: string | null;
++  /** La tarea empieza cuando la moderadora lo anuncia (clase en vivo). */
++  sync?: boolean;
++}
++
++export type TestStep =
++  | { type: "datos" }
++  | { type: "intro-ronda"; round: 1 | 2 }
++  | { type: "intro-cambio" }
++  | { type: "tarea"; round: 1 | 2 | "cambio"; mode: string; task: TestTask }
++  | { type: "sus"; round: 1 | 2; mode: PlannedMode }
++  | { type: "comparacion" }
++  | { type: "fin" };
++
++const ROUND_DATA = {
++  1: {
++    espacio: "Matemáticas",
++    clase: "Clase de funciones",
++    palabra: "parábola",
++    audio: "audio_ronda1",
++    miClase: "Mi clase 1",
++    texto2: "El texto de la aplicación te parece pequeño. Déjalo en 150 %.",
++  },
++  2: {
++    espacio: "Historia",
++    clase: "Clase de la Independencia",
++    palabra: "Bolívar",
++    audio: "audio_ronda2",
++    miClase: "Mi clase 2",
++    texto2: "El texto quedó muy grande. Déjalo en 100 %.",
++  },
++} as const;
++
++export function roundTasks(round: 1 | 2): TestTask[] {
++  const d = ROUND_DATA[round];
++
++  return [
++    {
++      id: "1",
++      text: `Tu profesora te dio el código del espacio ${d.espacio} (está en el proyector). Pídele acceso.`,
++      answer: null,
++    },
++    { id: "2", text: d.texto2, answer: "¿Qué porcentaje muestra «Escalado»?" },
++    {
++      id: "3",
++      text: `La profesora está dando la clase de ${d.espacio} en vivo. Ábrela, agranda los subtítulos y escribe qué fecha dijo para la prueba.`,
++      answer: "¿Qué fecha dijo para la prueba?",
++      sync: true,
++    },
++    {
++      id: "4",
++      text: `Abre la “${d.clase}” del espacio ${d.espacio}. Según el resumen, ¿qué tarea dejó la profesora y para qué fecha?`,
++      answer: "Tarea y fecha:",
++    },
++    {
++      id: "5",
++      text: `En la transcripción de esa clase, busca la palabra “${d.palabra}” y copia la frase donde aparece.`,
++      answer: "Pega o escribe la frase:",
++    },
++    {
++      id: "6",
++      text: "Descarga el resumen y la transcripción de esa clase en un solo PDF.",
++      answer: "¿Cómo se llama el archivo que se descargó?",
++    },
++    {
++      id: "7",
++      text: "Ahora vas a ser quien da la clase. Cambia tu papel en la aplicación.",
++      answer: "¿Qué título aparece arriba en la pantalla a la que llegaste?",
++    },
++    {
++      id: "8",
++      text: `Tienes el audio de tu clase (${d.audio}). Súbelo para que se transcriba, en un espacio nuevo llamado “${d.miClase}”.`,
++      answer: null,
++    },
++    {
++      id: "9",
++      text: `Tus estudiantes necesitan entrar a “${d.miClase}”. Copia el código del espacio y pégalo aquí.`,
++      answer: "Pega el código:",
++    },
++  ];
++}
++
++function changeTasks(to: PlannedMode): TestTask[] {
++  const forma = to === "Simplificado" ? "simplificada (más sencilla)" : "estándar (completa)";
++
++  return [
++    {
++      id: "C1",
++      text: `Ahora usarás la aplicación en su forma ${forma}. Cámbiala tú mismo.`,
++      answer: null,
++    },
++    { id: "C2", text: "Vuelve a ser estudiante (espectador).", answer: null },
++  ];
++}
++
++export const SUS_ITEMS = [
++  "Creo que me gustaría usar este sistema con frecuencia.",
++  "Encontré el sistema innecesariamente complejo.",
++  "Pensé que el sistema era fácil de usar.",
++  "Creo que necesitaría el apoyo de una persona con conocimientos técnicos para usar este sistema.",
++  "Encontré que las distintas funciones del sistema estaban bien integradas.",
++  "Pensé que había demasiada inconsistencia en el sistema.",
++  "Imagino que la mayoría de las personas aprendería a usar este sistema muy rápido.",
++  "Encontré el sistema muy complicado de usar.",
++  "Me sentí muy seguro(a) usando el sistema.",
++  "Necesité aprender muchas cosas antes de poder usar este sistema.",
++] as const;
++
++/** Puntaje SUS (0–100): impares x−1, pares 5−x, suma × 2,5. */
++export const susScore = (items: number[]) =>
++  2.5 * items.reduce((sum, x, i) => sum + (i % 2 === 0 ? x - 1 : 5 - x), 0);
++
++export const groupFor = (code: string): Group => (Number(code.slice(1)) <= 10 ? "A" : "B");
++
++export function modeFor(group: Group, round: 1 | 2): PlannedMode {
++  const first: PlannedMode = group === "A" ? "Estándar" : "Simplificado";
++  const second: PlannedMode = group === "A" ? "Simplificado" : "Estándar";
++
++  return round === 1 ? first : second;
++}
++
++/** Secuencia completa: datos, ronda 1, SUS, cambio, ronda 2, SUS, comparación y fin. */
++export function buildSteps(group: Group): TestStep[] {
++  const steps: TestStep[] = [{ type: "datos" }];
++
++  ([1, 2] as const).forEach((round) => {
++    if (round === 2) {
++      steps.push({ type: "intro-cambio" });
++      changeTasks(modeFor(group, 2)).forEach((task) =>
++        steps.push({
++          type: "tarea",
++          round: "cambio",
++          mode: `${modeFor(group, 1)} → ${modeFor(group, 2)}`,
++          task,
++        }),
++      );
++    }
++
++    steps.push({ type: "intro-ronda", round });
++    roundTasks(round).forEach((task) =>
++      steps.push({ type: "tarea", round, mode: modeFor(group, round), task }),
++    );
++    steps.push({ type: "sus", round, mode: modeFor(group, round) });
++  });
++
++  steps.push({ type: "comparacion" }, { type: "fin" });
++
++  return steps;
++}
++
++export const stepKey = (step: TestStep) =>
++  step.type === "tarea" ? `t-${step.round}-${step.task.id}` : step.type;
+diff --git a/src/features/usability-test/pages/UsabilityTestPage.tsx b/src/features/usability-test/pages/UsabilityTestPage.tsx
+new file mode 100644
+index 0000000..2365607
+--- /dev/null
++++ b/src/features/usability-test/pages/UsabilityTestPage.tsx
+@@ -0,0 +1,132 @@
++import { useState } from "react";
++import { useNavigate } from "react-router-dom";
++
++import AuthLayout from "../../../app/layouts/AuthLayout";
++import Button from "../../../shared/components/ui/buttons/Button";
++import Select from "../../../shared/components/ui/forms/Select";
++import { DEVICES, PARTICIPANT_CODES } from "../config";
++import { groupFor, modeFor } from "../content";
++import { endSession, startSession, useTestSession } from "../store";
++
++/**
++ * /prueba: la moderadora activa la prueba en el dispositivo eligiendo el código del
++ * participante. Desde ahí el panel de la prueba aparece sobre toda la aplicación.
++ */
++export default function UsabilityTestPage() {
++  const navigate = useNavigate();
++  const session = useTestSession();
++
++  const [codigo, setCodigo] = useState("");
++  const [dispositivo, setDispositivo] = useState("");
++  const [error, setError] = useState<string | null>(null);
++
++  const start = () => {
++    if (!codigo || !dispositivo) {
++      setError("Elige el código y el dispositivo.");
++      return;
++    }
++
++    startSession(codigo, groupFor(codigo), dispositivo);
++    navigate("/spaces");
++  };
++
++  return (
++    <AuthLayout>
++      <div className="space-y-4 rounded-3xl bg-(--surface) p-5">
++        <h1 className="text-3xl font-bold">Prueba de usabilidad</h1>
++
++        {session ? (
++          <>
++            <p>
++              Prueba activa en este dispositivo: <strong>{session.codigo}</strong> (grupo{" "}
++              {session.grupo}, {session.dispositivo}).
++            </p>
++
++            <p className="text-sm text-(--text-secondary)">
++              Registros guardados: {session.rows.length} · pendientes de envío:{" "}
++              {session.pending.length}
++            </p>
++
++            <Button fullWidth onClick={() => navigate("/spaces")}>
++              Volver a la aplicación
++            </Button>
++
++            <Button
++              fullWidth
++              variant="danger"
++              onClick={() => {
++                if (
++                  window.confirm(
++                    "¿Terminar la prueba en este dispositivo y borrar sus datos locales?",
++                  )
++                ) {
++                  endSession();
++                }
++              }}
++            >
++              Terminar la prueba en este dispositivo
++            </Button>
++          </>
++        ) : (
++          <>
++            <p className="text-(--text-secondary)">
++              Antes de activar la prueba, inicia sesión con la cuenta de prueba y deja la aplicación
++              en el modo de la ronda 1 y en el rol de espectador.
++            </p>
++
++            <div>
++              <label htmlFor="test-code" className="font-semibold">
++                Código del participante
++              </label>
++
++              <Select
++                id="test-code"
++                className="mt-2"
++                value={codigo}
++                onChange={(e) => setCodigo(e.target.value)}
++              >
++                <option value="">Elegir código</option>
++                {PARTICIPANT_CODES.map((code) => (
++                  <option key={code} value={code}>
++                    {code} · grupo {groupFor(code)} · empieza en{" "}
++                    {modeFor(groupFor(code), 1).toLowerCase()}
++                  </option>
++                ))}
++              </Select>
++            </div>
++
++            <div>
++              <label htmlFor="test-device" className="font-semibold">
++                Dispositivo
++              </label>
++
++              <Select
++                id="test-device"
++                className="mt-2"
++                value={dispositivo}
++                onChange={(e) => setDispositivo(e.target.value)}
++              >
++                <option value="">Elegir dispositivo</option>
++                {DEVICES.map((device) => (
++                  <option key={device} value={device}>
++                    {device}
++                  </option>
++                ))}
++              </Select>
++            </div>
++
++            {error && (
++              <p role="alert" className="text-red-600">
++                {error}
++              </p>
++            )}
++
++            <Button fullWidth size="lg" onClick={start}>
++              Activar la prueba
++            </Button>
++          </>
++        )}
++      </div>
++    </AuthLayout>
++  );
++}
+diff --git a/src/features/usability-test/store.ts b/src/features/usability-test/store.ts
+new file mode 100644
+index 0000000..1bdcd5e
+--- /dev/null
++++ b/src/features/usability-test/store.ts
+@@ -0,0 +1,176 @@
++import { useSyncExternalStore } from "react";
++
++import { TEST_FORM, TEST_STORAGE_KEY } from "./config";
++import type { TestField } from "./config";
++import type { Group } from "./content";
++
++/** Una fila de la hoja de resultados (las mismas columnas que el formulario de Google). */
++export type TestRow = Partial<Record<TestField, string | number>>;
++
++export interface TaskTiming {
++  inicio?: string;
++  fin?: string;
++  resultado?: "Lo hice" | "No pude hacerla";
++  /** Pantallas por las que pasó la persona durante la tarea (rutas sin ids). */
++  recorrido?: string[];
++  /** Estado de la aplicación al terminar: modo, escala, rol y pantalla. */
++  final?: Record<string, string | number | null>;
++}
++
++export interface TestSession {
++  codigo: string;
++  grupo: Group;
++  dispositivo: string;
++  step: number;
++  timing: Record<string, TaskTiming>;
++  rows: TestRow[];
++  pending: TestRow[];
++}
++
++type Listener = () => void;
++
++const listeners = new Set<Listener>();
++
++function read(): TestSession | null {
++  try {
++    const raw = localStorage.getItem(TEST_STORAGE_KEY);
++    return raw ? (JSON.parse(raw) as TestSession) : null;
++  } catch {
++    return null;
++  }
++}
++
++let session: TestSession | null = read();
++
++function write(next: TestSession | null) {
++  session = next;
++
++  try {
++    if (next) localStorage.setItem(TEST_STORAGE_KEY, JSON.stringify(next));
++    else localStorage.removeItem(TEST_STORAGE_KEY);
++  } catch {
++    // Sin almacenamiento (modo privado): la prueba sigue en memoria.
++  }
++
++  listeners.forEach((listener) => listener());
++}
++
++const subscribe = (listener: Listener) => {
++  listeners.add(listener);
++  return () => listeners.delete(listener);
++};
++
++/** Sesión de prueba activa en este dispositivo (null si no hay prueba). */
++export const useTestSession = () => useSyncExternalStore(subscribe, () => session);
++
++export function startSession(codigo: string, grupo: Group, dispositivo: string) {
++  write({ codigo, grupo, dispositivo, step: 0, timing: {}, rows: [], pending: [] });
++}
++
++export function endSession() {
++  write(null);
++}
++
++export function nextStep() {
++  if (session) write({ ...session, step: session.step + 1 });
++}
++
++export function updateTiming(key: string, patch: Partial<TaskTiming>) {
++  if (!session) return;
++
++  write({
++    ...session,
++    timing: { ...session.timing, [key]: { ...session.timing[key], ...patch } },
++  });
++}
++
++/** Agrega una pantalla al recorrido de la tarea en curso (sin repetir la última). */
++export function trackScreen(key: string, path: string) {
++  const timing = session?.timing[key];
++  if (!session || !timing?.inicio || timing.fin) return;
++
++  const recorrido = timing.recorrido ?? [];
++  if (recorrido[recorrido.length - 1] === path) return;
++
++  updateTiming(key, { recorrido: [...recorrido, path] });
++}
++
++/** Guarda una fila y la envía al formulario de Google. */
++export function record(row: TestRow) {
++  if (!session) return;
++
++  const full: TestRow = {
++    codigo: session.codigo,
++    grupo: session.grupo,
++    dispositivo: session.dispositivo,
++    ...row,
++  };
++
++  write({ ...session, rows: [...session.rows, full], pending: [...session.pending, full] });
++  void flush();
++}
++
++let flushing = false;
++
++/** Envía las filas pendientes. Sin conexión, reintenta cada 5 s. */
++export async function flush() {
++  if (flushing || !TEST_FORM.formAction) return;
++  flushing = true;
++
++  try {
++    while (session && session.pending.length > 0) {
++      const row = session.pending[0];
++      const body = new URLSearchParams();
++
++      (Object.keys(TEST_FORM.fields) as TestField[]).forEach((field) => {
++        const value = row[field];
++        if (value !== undefined && value !== null)
++          body.append(TEST_FORM.fields[field], String(value));
++      });
++
++      try {
++        // Google no devuelve CORS: el envío es "a ciegas" (no-cors), pero llega a la hoja.
++        await fetch(TEST_FORM.formAction, { method: "POST", mode: "no-cors", body });
++      } catch {
++        setTimeout(() => void flush(), 5000);
++        return;
++      }
++
++      write({ ...session, pending: session.pending.slice(1) });
++    }
++  } finally {
++    flushing = false;
++  }
++}
++
++const COLUMNS = Object.keys(TEST_FORM.fields) as TestField[];
++
++export function toCsv(rows: TestRow[]) {
++  const escape = (value: unknown) => {
++    const text = value === undefined || value === null ? "" : String(value);
++    return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
++  };
++
++  return [
++    COLUMNS.join(","),
++    ...rows.map((row) => COLUMNS.map((c) => escape(row[c])).join(",")),
++  ].join("\n");
++}
++
++export function downloadCsv() {
++  if (!session) return;
++
++  const blob = new Blob(["﻿" + toCsv(session.rows)], { type: "text/csv;charset=utf-8" });
++  const link = document.createElement("a");
++
++  link.href = URL.createObjectURL(blob);
++  link.download = `usabilidad_${session.codigo}.csv`;
++  document.body.appendChild(link);
++  link.click();
++  link.remove();
++}
++
++if (typeof window !== "undefined") {
++  window.addEventListener("online", () => void flush());
++  void flush();
++}
+-- 
+2.43.0
+
